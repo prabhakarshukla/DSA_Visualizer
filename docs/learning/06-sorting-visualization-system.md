@@ -1,0 +1,120 @@
+# Sorting Visualization System
+
+## How Sorting Snapshots Work
+
+Sorting visualizers (Bubble Sort, and future Selection Sort, Insertion Sort, Merge Sort, Quick Sort, Heap Sort) follow the same **precomputed timeline** pattern established by Linear Search and Binary Search:
+
+1. Before playback, a pure function `generateSteps(array)` runs the algorithm logic and produces the complete sequence of snapshots.
+2. Each snapshot is an immutable record of the array state, cell highlighting, counters, explanation, pseudocode line, and result at one moment.
+3. During playback, the page simply walks through the snapshots one at a time, updating React state to re-render the canvas and panels.
+
+This keeps algorithm logic separate from rendering and ensures step forward/backward always shows a consistent, previously computed state.
+
+## Snapshot Structure (`BubbleSortStep`)
+
+Each snapshot in `app/sorting/bubble-sort/page.tsx` contains:
+
+| Field | Type | Meaning |
+|-------|------|---------|
+| `array` | `number[]` | Copy of the array at this moment |
+| `cellStates` | `Record<number, CellState>` | Per-index visual state |
+| `comparisons` | `number` | Total comparisons performed so far |
+| `swaps` | `number` | Total swaps performed so far |
+| `pass` | `number` | Current pass number (1-indexed) |
+| `explanation` | `string` | Human-readable description of this step |
+| `pseudocodeLine` | `string \| null` | Active pseudocode line |
+| `result` | `"running" \| "completed" \| null` | Algorithm result at this step |
+| `timestamp` | `number` | Monotonic step index |
+
+## Cell State Representation
+
+The `CellState` type in `components/array-visualizer/types.ts` includes these values used by sorting:
+
+| State | Meaning | Used by |
+|-------|---------|---------|
+| `default` | Not currently involved | All sorting algorithms |
+| `comparing` | Pair being compared (`arr[j]` vs `arr[j+1]`) | Bubble Sort, Insertion Sort, Quick Sort |
+| `swapping` | Pair currently being exchanged | Bubble Sort, Selection Sort, Quick Sort |
+| `sorted` | Element in final sorted position | Bubble Sort (suffix), Selection Sort (prefix), Insertion Sort (prefix) |
+
+The corresponding colors live in `CELL_STATE_COLORS`:
+- `default`: cream bg (`#F7F1DD`), cream border (`#D8CCA3`)
+- `comparing`: light cream bg (`#F1E8C7`), green border (`#7D8F3B`)
+- `swapping`: yellow bg (`#FED66A`), yellow border (`#AAB76A`)
+- `sorted`: light green bg (`#F1E8C7`), green border (`#7D8F3B`)
+
+No new cell states were needed for Bubble Sort — the existing `comparing`, `swapping`, and `sorted` states cover all sorting visualization needs. Linear Search and Binary Search remain unaffected because they only use `default`, `comparing`, `active`, `found`, and `eliminated`.
+
+## How Comparisons and Swaps Are Represented
+
+### Comparison Step
+When Bubble Sort compares `arr[j]` and `arr[j+1]`:
+- `cellStates[j] = "comparing"`
+- `cellStates[j+1] = "comparing"`
+- The `comparisons` counter increments by 1
+- Pseudocode line highlights `"if arr[j] > arr[j + 1]:"`
+
+### Swap Step
+When `arr[j] > arr[j+1]` and a swap occurs:
+- `cellStates[j] = "swapping"`
+- `cellStates[j+1] = "swapping"`
+- The array values are exchanged
+- The `swaps` counter increments by 1
+- Pseudocode line highlights `"swap(arr[j], arr[j + 1])"`
+
+### Sorted Suffix
+After each pass completes, the last unsorted element (`arr[n-1-i]`) is marked `"sorted"`. All positions from `n-1-i` to `n-1` show the `"sorted"` state, visually indicating the sorted suffix that no longer participates in comparisons.
+
+## How Statistics Are Calculated
+
+Statistics are derived directly from each precomputed snapshot, not recomputed during playback:
+
+- **Comparisons**: `step.comparisons` — cumulative count of `arr[j] > arr[j+1]` evaluations up to this step.
+- **Swaps**: `step.swaps` — cumulative count of element exchanges up to this step.
+- **Passes**: `step.pass` — the current 1-indexed pass number.
+
+When stepping backward or forward, the page sets `comparisons`, `swaps`, and `passes` from the target snapshot, guaranteeing that statistics always match the displayed array state.
+
+## How Playback Reconstructs Previous States
+
+Playback is driven entirely by `currentStepIndex`:
+
+1. **Start**: `generateSteps(array)` builds the full snapshot array; `currentStepIndex` is set to 0.
+2. **Forward step**: `currentStepIndex` increments; the page reads `steps[currentStepIndex]` and re-renders the canvas, statistics, explanation, and pseudocode from that snapshot.
+3. **Backward step**: `currentStepIndex` decrements; same reconstruction from the earlier snapshot.
+4. **Pause/Resume**: `algorithmState` toggles between `"running"` and `"paused"`; the playback loop respects the pause flag between snapshot advances.
+5. **Reset**: All state (`steps`, `currentStepIndex`, counters, `algorithmState`) clears to initial values.
+
+Because every frame's data is precomputed and stored, stepping backward shows the exact same array state, cell highlighting, and statistics that were shown when that step was first reached — no drift or desync is possible.
+
+## Reusable Components for Future Sorting Algorithms
+
+All sorting algorithms in Phase 2 can reuse the following without modification:
+
+| Component | File | Role in sorting |
+|-----------|------|-----------------|
+| `ArrayCanvas` | `components/array-visualizer/array-canvas.tsx` | Renders the array as a row of motion cells with `layout` animations for position changes during swaps |
+| `ArrayCell` | `components/array-visualizer/array-cell.tsx` | Single cell with `CellState`-based styling (colors, enter/exit animation) |
+| `AlgorithmControls` | `components/algorithm-controls/algorithm-controls.tsx` | Start/Pause/Resume/Reset/Step Back/Step Forward/speed slider |
+| `GraphCard` | `components/graph-engine/graph-card.tsx` | Styled card container for sections |
+| `ExplanationPanel` / `AlgorithmPanel` | `components/graph-engine/*-panel.tsx` | Titled cards for step explanation and pseudocode |
+| `StatisticsCards` | `components/graph-engine/statistics-cards.tsx` | Metric tiles (comparisons, swaps, passes) |
+| `cn()` | `lib/utils.ts` | Class merging for conditional styles |
+
+### Cell States Available for Future Algorithms
+
+| State | Suitable for |
+|-------|--------------|
+| `comparing` | Any algorithm that compares two elements (Bubble, Insertion, Quick, Merge) |
+| `swapping` | Any algorithm that exchanges elements (Bubble, Selection, Quick) |
+| `sorted` | Any algorithm that produces a sorted prefix/suffix (Bubble suffix, Selection prefix, Insertion prefix) |
+| `default` | Elements not currently involved |
+
+### Adding a New Sorting Algorithm
+
+1. Create `app/sorting/<algorithm-name>/page.tsx`.
+2. Follow the Bubble Sort pattern: define a step type, write a `generateSteps(array)` pure function, own `useState` for array/steps/currentStepIndex/algorithmState/speed, and use `AlgorithmControls` + `ArrayCanvas` for playback and rendering.
+3. Add an entry to the `sortingOptions` array in `app/sorting/page.tsx`.
+4. Add documentation to `docs/algorithms/<algorithm-name>.md`.
+
+No changes to `ArrayCanvas`, `ArrayCell`, or `AlgorithmControls` are needed for future sorting algorithms — all required cell states (`default`, `comparing`, `swapping`, `sorted`) already exist.

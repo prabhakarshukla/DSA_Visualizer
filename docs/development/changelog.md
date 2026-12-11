@@ -263,6 +263,6 @@ The following were identified but intentionally left for a future phase:
 
 ### Remaining Issues (Documented, Not Fixed)
 
-- Sorting module (`/sorting`) still shows "coming soon" — planned for Milestones 3-4.
-- 85 lint warnings (unused imports/variables — non-critical).
+- Sorting module (`/sorting`): Bubble Sort implemented; Selection, Insertion, Merge, Quick, Heap still "coming soon" — planned for Milestones 3-4.
+- 91 lint warnings (unused imports/variables — non-critical).
 - No automated test suite — manual verification only.
