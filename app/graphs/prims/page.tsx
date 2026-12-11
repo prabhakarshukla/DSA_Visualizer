@@ -23,8 +23,9 @@ import {
   Upload,
   Zap,
 } from "lucide-react";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, EDGE_STROKE_WIDTH_SELECTED, EDGE_STROKE_WIDTH_MST } from "@/components/graph-engine";
+import { pseudoRandom } from "@/lib/utils";
 
 type GraphNode = {
   id: number;
@@ -70,6 +71,7 @@ export default function PrimsVisualizer() {
   const [nodes, setNodes] = useState<GraphNode[]>([]);
   const [edges, setEdges] = useState<WeightedEdge[]>([]);
   const [nextNodeId, setNextNodeId] = useState(1);
+  const generateSeedRef = useRef(0);
 
   // Algorithm state
   const [algorithmState, setAlgorithmState] = useState<AlgorithmState>("idle");
@@ -171,8 +173,8 @@ export default function PrimsVisualizer() {
     for (let i = 0; i < count; i++) {
       const col = i % cols;
       const row = Math.floor(i / cols);
-      const x = 20 + col * spacing + (Math.random() - 0.5) * 5;
-      const y = 20 + row * spacing + (Math.random() - 0.5) * 5;
+      const x = 20 + col * spacing + (pseudoRandom(generateSeedRef.current++) - 0.5) * 5;
+      const y = 20 + row * spacing + (pseudoRandom(generateSeedRef.current++) - 0.5) * 5;
       newNodes.push({ id: i + 1, x: Math.max(5, Math.min(95, x)), y: Math.max(5, Math.min(95, y)) });
     }
 
@@ -180,9 +182,9 @@ export default function PrimsVisualizer() {
 
     // First: Create a spanning tree to ensure connectivity
     for (let i = 1; i < count; i++) {
-      const from = Math.floor(Math.random() * i) + 1;
+      const from = Math.floor(pseudoRandom(generateSeedRef.current++) * i) + 1;
       const to = i + 1;
-      const weight = Math.floor(Math.random() * 14) + 1;
+      const weight = Math.floor(pseudoRandom(generateSeedRef.current++) * 14) + 1;
       newEdges.push({ from, to, weight });
     }
 
@@ -191,9 +193,9 @@ export default function PrimsVisualizer() {
     let edgesAdded = 0;
 
     for (let i = 0; i < maxAdditionalEdges * 2 && edgesAdded < maxAdditionalEdges; i++) {
-      const from = newNodes[Math.floor(Math.random() * newNodes.length)].id;
-      const to = newNodes[Math.floor(Math.random() * newNodes.length)].id;
-      const weight = Math.floor(Math.random() * 14) + 1;
+      const from = newNodes[Math.floor(pseudoRandom(generateSeedRef.current++) * newNodes.length)].id;
+      const to = newNodes[Math.floor(pseudoRandom(generateSeedRef.current++) * newNodes.length)].id;
+      const weight = Math.floor(pseudoRandom(generateSeedRef.current++) * 14) + 1;
 
       if (from !== to) {
         const exists = newEdges.some(
@@ -544,7 +546,7 @@ export default function PrimsVisualizer() {
             <Link href="/graphs" className="text-sm text-[#7D8F3B] hover:text-[#556B2F] flex items-center gap-1 mb-2">
               ← Back to graphs
             </Link>
-            <h1 className="text-4xl font-bold text-[#4B5320] mb-2">Prim's Algorithm Visualizer</h1>
+            <h1 className="text-4xl font-bold text-[#4B5320] mb-2">Prim&apos;s Algorithm Visualizer</h1>
             <p className="text-[#556B2F]">Premium MST simulation platform. Build minimum spanning trees step-by-step.</p>
           </div>
           <div className="text-right">
@@ -626,7 +628,7 @@ export default function PrimsVisualizer() {
                           (e.from === edge.to && e.to === edge.from)
                       );
 
-                      let strokeColor = GRAPH_COLORS.edge.normal;
+                      let strokeColor: string = GRAPH_COLORS.edge.normal;
                       let strokeWidthVal = EDGE_STROKE_WIDTH;
                       let filterUrl = "none";
                       let opacity = 0.6;
@@ -690,8 +692,8 @@ export default function PrimsVisualizer() {
                       const isSelectedForEdge = edgeFrom === node.id;
                       const isSelectedForDeletion = selectedNodeForDeletion === node.id;
 
-                      let fillColor = GRAPH_COLORS.node.default.fill;
-                      let strokeColor = GRAPH_COLORS.node.default.stroke;
+                      let fillColor: string = GRAPH_COLORS.node.default.fill;
+                      let strokeColor: string = GRAPH_COLORS.node.default.stroke;
 
                       if (isSelectedForDeletion) {
                         fillColor = GRAPH_COLORS.node.current.fill;
@@ -1065,7 +1067,7 @@ export default function PrimsVisualizer() {
                     <p className="text-blue-800 text-xs">A minimum spanning tree is a connected acyclic subgraph that connects all vertices with minimum total edge weight.</p>
                   </div>
                   <div className="p-2 rounded bg-green-50 border border-green-200">
-                    <p className="font-semibold text-green-900 mb-1">Why Prim's Works?</p>
+                    <p className="font-semibold text-green-900 mb-1">Why Prim&apos;s Works?</p>
                     <p className="text-green-800 text-xs">Greedy choice: always add minimum weight edge connecting tree to unvisited node. Proven optimal by exchange argument.</p>
                   </div>
                   <div className="p-2 rounded bg-purple-50 border border-purple-200">

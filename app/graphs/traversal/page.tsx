@@ -438,8 +438,8 @@ export default function GraphTraversalPage() {
                         const isVisited = visitedNodes.includes(node.id);
                         const isActive = activeNode === node.id;
                         const isSourceOrDest = sourceNode === node.id || destNode === node.id;
-                        let fillColor = GRAPH_COLORS.node.default.fill;
-                        let strokeColor = GRAPH_COLORS.node.default.stroke;
+                        let fillColor: string = GRAPH_COLORS.node.default.fill;
+                        let strokeColor: string = GRAPH_COLORS.node.default.stroke;
 
                         if (isActive) {
                           fillColor = GRAPH_COLORS.node.current.fill;

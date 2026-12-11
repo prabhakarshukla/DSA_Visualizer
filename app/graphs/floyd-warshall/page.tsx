@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, EDGE_STROKE_WIDTH_PATH } from "@/components/graph-engine";
+import { pseudoRandom } from "@/lib/utils";
 
 type GraphNode = {
   id: number;
@@ -294,6 +295,7 @@ export default function FloydWarshallPage() {
 
   const pauseRef = useRef(false);
   const cancelRef = useRef(false);
+  const generateSeedRef = useRef(0);
 
   const isRunning = algorithmState === "running";
   const isPaused = algorithmState === "paused";
@@ -535,10 +537,10 @@ export default function FloydWarshallPage() {
     for (let fromIndex = 0; fromIndex < nodeCount; fromIndex += 1) {
       for (let toIndex = fromIndex + 1; toIndex < nodeCount; toIndex += 1) {
         if (newEdges.length >= edgeTarget) break;
-        if (Math.random() < 0.45) {
+        if (pseudoRandom(generateSeedRef.current++) < 0.45) {
           const from = newNodes[fromIndex].id;
           const to = newNodes[toIndex].id;
-          const weight = Math.floor(Math.random() * 13) - 4;
+          const weight = Math.floor(pseudoRandom(generateSeedRef.current++) * 13) - 4;
           newEdges.push({ from, to, weight });
         }
       }

@@ -20,8 +20,9 @@ import {
   AlertTriangle,
   TrendingUp,
 } from "lucide-react";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { ControlsPanel, GraphCanvas, GraphControls, GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, EDGE_STROKE_WIDTH_SELECTED, EDGE_STROKE_WIDTH_PATH, generateNodePosition } from "@/components/graph-engine";
+import { pseudoRandom } from "@/lib/utils";
 
 type GraphNode = {
   id: number;
@@ -71,6 +72,7 @@ export default function DijkstraPage() {
   const [nodes, setNodes] = useState<GraphNode[]>([]);
   const [edges, setEdges] = useState<WeightedEdge[]>([]);
   const [nextNodeId, setNextNodeId] = useState(1);
+  const generateSeedRef = useRef(0);
 
   // Algorithm state
   const [algorithmState, setAlgorithmState] = useState<AlgorithmState>("idle");
@@ -190,9 +192,9 @@ export default function DijkstraPage() {
     const maxEdges = Math.floor((nodeCount * (nodeCount - 1)) / 2 * densityRatio);
 
     for (let i = 0; i < maxEdges; i++) {
-      const from = newNodes[Math.floor(Math.random() * newNodes.length)].id;
-      const to = newNodes[Math.floor(Math.random() * newNodes.length)].id;
-      const weight = Math.floor(Math.random() * (config.maxWeight - 1)) + 1;
+      const from = newNodes[Math.floor(pseudoRandom(generateSeedRef.current++) * newNodes.length)].id;
+      const to = newNodes[Math.floor(pseudoRandom(generateSeedRef.current++) * newNodes.length)].id;
+      const weight = Math.floor(pseudoRandom(generateSeedRef.current++) * (config.maxWeight - 1)) + 1;
       if (from !== to) {
         const exists = newEdges.some(
           (e) => (e.from === from && e.to === to) || (e.from === to && e.to === from)
@@ -679,8 +681,8 @@ export default function DijkstraPage() {
                 const isOnPath = shortestPath?.path.includes(graphNode.id) && algorithmState === "completed";
                 const isSelectedForEdge = edgeFrom === graphNode.id;
 
-                let fillColor = GRAPH_COLORS.node.default.fill;
-                let strokeColor = GRAPH_COLORS.node.default.stroke;
+                let fillColor: string = GRAPH_COLORS.node.default.fill;
+                let strokeColor: string = GRAPH_COLORS.node.default.stroke;
 
                 if (isOnPath && algorithmState === "completed") {
                   fillColor = GRAPH_COLORS.node.completed.fill;

@@ -66,14 +66,14 @@ const modules: ModuleItem[] = [
     title: "Trees",
     subtitle: "Hierarchy and traversals",
     href: "/tree",
-    status: "Planned",
+    status: "Ready",
     icon: <GitBranch className="h-4 w-4" />,
   },
   {
     title: "Graphs",
     subtitle: "Nodes, edges, and pathing",
     href: "/graphs",
-    status: "Planned",
+    status: "Ready",
     icon: <Network className="h-4 w-4" />,
   },
   {

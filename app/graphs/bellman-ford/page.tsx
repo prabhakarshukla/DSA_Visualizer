@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle, Info, Pause, Play, Plus, RotateCcw, Shuffle, Trash2, Zap, Download, AlertTriangle, Activity, Layers, ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, generateNodePosition } from "@/components/graph-engine";
+import { pseudoRandom } from "@/lib/utils";
 
 type GraphNode = {
   id: number;
@@ -181,6 +182,7 @@ export default function BellmanFordPage() {
   const [nodes, setNodes] = useState<GraphNode[]>([]);
   const [edges, setEdges] = useState<WeightedEdge[]>([]);
   const [nextNodeId, setNextNodeId] = useState(1);
+  const generateSeedRef = useRef(0);
   const [edgeFrom, setEdgeFrom] = useState<number | null>(null);
   const [edgeTo, setEdgeTo] = useState<number | null>(null);
   const [weightInput, setWeightInput] = useState("");
@@ -192,7 +194,7 @@ export default function BellmanFordPage() {
   const [algorithmState, setAlgorithmState] = useState<AlgorithmState>("idle");
   const [speed, setSpeed] = useState<SpeedLevel>("medium");
   const [steps, setSteps] = useState<VisualizationStep[]>([
-    { explanation: "Build a directed weighted graph and start Bellman-Ford.", timestamp: Date.now(), type: "init" },
+    { explanation: "Build a directed weighted graph and start Bellman-Ford.", timestamp: 0, type: "init" },
   ]);
   const [distances, setDistances] = useState<Record<number, number>>({});
   const [previousNodes, setPreviousNodes] = useState<Record<number, number | null>>({});
@@ -253,6 +255,23 @@ export default function BellmanFordPage() {
   const negativeCycleNodeSet = useMemo(() => new Set(cycleNodes), [cycleNodes]);
   const shortestPathEdgeSet = useMemo(() => new Set(shortestPathEdges.map((edge) => `${edge.from}-${edge.to}`)), [shortestPathEdges]);
 
+  const applyTimelineSnapshot = (snapshot: TimelineSnapshot) => {
+    setCurrentNode(snapshot.currentNode);
+    setActiveEdge(snapshot.activeEdge);
+    setRelaxingEdge(snapshot.relaxingEdge);
+    setUpdatedNode(snapshot.updatedNode);
+    setProcessedEdges(snapshot.processedEdges);
+    setRelaxationCounter(snapshot.relaxationCounter);
+    setIteration(snapshot.iteration);
+    setDistances(snapshot.distances);
+    setPreviousNodes(snapshot.previousNodes);
+    setCompletionMessage(snapshot.completionMessage);
+    setHasNegativeCycle(snapshot.hasNegativeCycle);
+    setCycleNodes(snapshot.cycleNodes);
+    setCycleEdges(snapshot.cycleEdges);
+    setCurrentStepMessage(snapshot.explanation);
+  };
+
   useEffect(() => {
     if (!isAutoplay || timelineSteps.length === 0) return;
 
@@ -280,7 +299,7 @@ export default function BellmanFordPage() {
     setIsAutoplay(false);
     setAlgorithmState("idle");
     setSteps([
-      { explanation: "Build a directed weighted graph and start Bellman-Ford.", timestamp: Date.now(), type: "init" },
+      { explanation: "Build a directed weighted graph and start Bellman-Ford.", timestamp: 0, type: "init" },
     ]);
     setDistances({});
     setPreviousNodes({});
@@ -322,23 +341,6 @@ export default function BellmanFordPage() {
     };
     setTimelineSteps((prev) => [...prev, snapshot]);
     setCurrentTimelineIndex((prev) => prev + 1);
-  };
-
-  const applyTimelineSnapshot = (snapshot: TimelineSnapshot) => {
-    setCurrentNode(snapshot.currentNode);
-    setActiveEdge(snapshot.activeEdge);
-    setRelaxingEdge(snapshot.relaxingEdge);
-    setUpdatedNode(snapshot.updatedNode);
-    setProcessedEdges(snapshot.processedEdges);
-    setRelaxationCounter(snapshot.relaxationCounter);
-    setIteration(snapshot.iteration);
-    setDistances(snapshot.distances);
-    setPreviousNodes(snapshot.previousNodes);
-    setCompletionMessage(snapshot.completionMessage);
-    setHasNegativeCycle(snapshot.hasNegativeCycle);
-    setCycleNodes(snapshot.cycleNodes);
-    setCycleEdges(snapshot.cycleEdges);
-    setCurrentStepMessage(snapshot.explanation);
   };
 
   const handlePreviousStep = () => {
@@ -519,8 +521,8 @@ export default function BellmanFordPage() {
     setShowWeightInput(false);
     resetAlgorithmState();
     setSteps([
-      { explanation: `Loaded the ${preset} preset.`, timestamp: Date.now(), type: "init" },
-      { explanation: `Source node set to ${nextGraph.source}.`, timestamp: Date.now(), type: "init" },
+      { explanation: `Loaded the ${preset} preset.`, timestamp: 0, type: "init" },
+      { explanation: `Source node set to ${nextGraph.source}.`, timestamp: 0, type: "init" },
     ]);
   };
 
@@ -537,8 +539,8 @@ export default function BellmanFordPage() {
     for (let from = 1; from <= nodeCount; from += 1) {
       for (let to = 1; to <= nodeCount; to += 1) {
         if (from === to) continue;
-        if (Math.random() < 0.28) {
-          const weight = Math.floor(Math.random() * 16) - 5;
+        if (pseudoRandom(generateSeedRef.current++) < 0.28) {
+          const weight = Math.floor(pseudoRandom(generateSeedRef.current++) * 16) - 5;
           const exists = newEdges.some((edge) => edge.from === from && edge.to === to);
           if (!exists) {
             newEdges.push({ from, to, weight });
@@ -550,7 +552,7 @@ export default function BellmanFordPage() {
     if (newEdges.length < nodeCount + 2) {
       for (let i = 1; i < nodeCount; i += 1) {
         if (!newEdges.some((edge) => edge.from === i && edge.to === i + 1)) {
-          newEdges.push({ from: i, to: i + 1, weight: Math.floor(Math.random() * 11) - 2 });
+          newEdges.push({ from: i, to: i + 1, weight: Math.floor(pseudoRandom(generateSeedRef.current++) * 11) - 2 });
         }
       }
     }

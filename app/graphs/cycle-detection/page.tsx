@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, EDGE_STROKE_WIDTH_SELECTED, EDGE_STROKE_WIDTH_CYCLE } from "@/components/graph-engine";
+import { pseudoRandom } from "@/lib/utils";
 
 type GraphNode = {
   id: number;
@@ -163,6 +164,7 @@ export default function CycleDetectionPage() {
   const [nodes, setNodes] = useState<GraphNode[]>([]);
   const [edges, setEdges] = useState<Edge[]>([]);
   const [nextNodeId, setNextNodeId] = useState(1);
+  const generateSeedRef = useRef(0);
 
   const [graphMode, setGraphMode] = useState<GraphMode>("directed");
   const [algorithmState, setAlgorithmState] = useState<AlgorithmState>("idle");
@@ -455,7 +457,7 @@ export default function CycleDetectionPage() {
     for (let i = 1; i <= nodeCount; i += 1) {
       for (let j = i + 1; j <= nodeCount; j += 1) {
         newEdges.push({ from: i, to: j });
-        if (Math.random() > 0.3) {
+        if (pseudoRandom(generateSeedRef.current++) > 0.3) {
           newEdges.push({ from: j, to: i });
         }
       }
@@ -468,7 +470,7 @@ export default function CycleDetectionPage() {
   };
 
   const handleGenerateRandomGraph = () => {
-    const nodeCount = Math.floor(Math.random() * 4) + 6;
+    const nodeCount = Math.floor(pseudoRandom(generateSeedRef.current++) * 4) + 6;
     const newNodes: GraphNode[] = [];
     for (let i = 0; i < nodeCount; i += 1) {
       const position = generateNodePosition(nodeCount, i);
@@ -479,8 +481,8 @@ export default function CycleDetectionPage() {
     const targetEdges = nodeCount + Math.floor(nodeCount / 2);
 
     while (newEdges.length < targetEdges) {
-      const from = newNodes[Math.floor(Math.random() * newNodes.length)].id;
-      const to = newNodes[Math.floor(Math.random() * newNodes.length)].id;
+      const from = newNodes[Math.floor(pseudoRandom(generateSeedRef.current++) * newNodes.length)].id;
+      const to = newNodes[Math.floor(pseudoRandom(generateSeedRef.current++) * newNodes.length)].id;
       if (from === to) continue;
 
       const edgeExists = newEdges.some((edge) => {
@@ -1165,8 +1167,8 @@ export default function CycleDetectionPage() {
                       const isSelected = edgeFrom === node.id || edgeTo === node.id;
                       const isCycleNode = cycleNodes.includes(node.id);
 
-                      let fillColor = GRAPH_COLORS.node.default.fill;
-                      let strokeColor = GRAPH_COLORS.node.default.stroke;
+                      let fillColor: string = GRAPH_COLORS.node.default.fill;
+                      let strokeColor: string = GRAPH_COLORS.node.default.stroke;
 
                       if (isCycleNode) {
                         fillColor = GRAPH_COLORS.node.completed.fill;

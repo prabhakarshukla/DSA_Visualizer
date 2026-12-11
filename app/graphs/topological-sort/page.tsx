@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { BookOpen, CheckCircle, ChevronLeft, ChevronRight, Download, Info, Layers, Pause, Play, Plus, RotateCcw, Shuffle, Sparkles, Trash2, Zap } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, EDGE_STROKE_WIDTH_SELECTED } from "@/components/graph-engine";
+import { pseudoRandom } from "@/lib/utils";
 
 type GraphNode = {
   id: number;
@@ -175,6 +176,7 @@ export default function TopologicalSortPage() {
   const [nodes, setNodes] = useState<GraphNode[]>([]);
   const [edges, setEdges] = useState<Edge[]>([]);
   const [nextNodeId, setNextNodeId] = useState(1);
+  const generateSeedRef = useRef(0);
   const [edgeFrom, setEdgeFrom] = useState<number | null>(null);
   const [edgeTo, setEdgeTo] = useState<number | null>(null);
   const [draggingNode, setDraggingNode] = useState<number | null>(null);
@@ -245,7 +247,7 @@ export default function TopologicalSortPage() {
   const sortedNodeIds = useMemo(() => nodes.map((node) => node.id).sort((a, b) => a - b), [nodes]);
   const currentTimelineStep = timelineSteps[currentStepIndex] ?? null;
   const currentPhase = isRunning
-    ? "Running Kahn's algorithm"
+    ? "Running Kahn&apos;s algorithm"
     : isPaused
       ? "Paused"
       : algorithmState === "completed"
@@ -337,7 +339,7 @@ export default function TopologicalSortPage() {
 
     for (let from = 1; from <= nodeCount; from += 1) {
       for (let to = from + 1; to <= nodeCount; to += 1) {
-        if (Math.random() < 0.34) {
+        if (pseudoRandom(generateSeedRef.current++) < 0.34) {
           newEdges.push({ from, to });
         }
       }
@@ -426,7 +428,7 @@ export default function TopologicalSortPage() {
     setEdgeFrom(null);
     setEdgeTo(null);
     resetAlgorithmVisuals();
-    setSteps([`Loaded ${preset.replace(/-/g, " ")} preset.`, "Start Kahn's algorithm to generate a topological order."]);
+    setSteps([`Loaded ${preset.replace(/-/g, " ")} preset.`, "Start Kahn&apos;s algorithm to generate a topological order."]);
   };
 
   const applyTimelineStep = (step: TimelineStep) => {
@@ -494,7 +496,7 @@ export default function TopologicalSortPage() {
     if (topologicalOrder.length === 0) return;
 
     const payload = {
-      algorithm: "Kahn's Algorithm",
+      algorithm: "Kahn&apos;s Algorithm",
       order: topologicalOrder,
       generatedAt: new Date().toISOString(),
     };
@@ -603,7 +605,7 @@ export default function TopologicalSortPage() {
     setTopologicalOrder([]);
     setHasCycle(false);
     setCompletionMessage("");
-    setSteps(["Starting Kahn's algorithm.", "Computing indegrees for every node."]);
+    setSteps(["Starting Kahn&apos;s algorithm.", "Computing indegrees for every node."]);
 
     const timeline: TimelineStep[] = [];
     const indegrees: Record<number, number> = {};
@@ -940,8 +942,8 @@ export default function TopologicalSortPage() {
                       const isRemoving = removingNode === node.id;
                       const indegree = displayedIndegrees[node.id] ?? 0;
 
-                      let fillColor = GRAPH_COLORS.node.default.fill;
-                      let strokeColor = GRAPH_COLORS.node.default.stroke;
+                      let fillColor: string = GRAPH_COLORS.node.default.fill;
+                      let strokeColor: string = GRAPH_COLORS.node.default.stroke;
                       if (isCurrent || isRemoving) {
                         fillColor = GRAPH_COLORS.node.current.fill;
                         strokeColor = GRAPH_COLORS.node.current.stroke;
@@ -1189,7 +1191,7 @@ export default function TopologicalSortPage() {
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.08)]">
               <div className="mb-4 flex items-center gap-2">
                 <Layers className="h-5 w-5 text-[#7D8F3B]" />
-                <h3 className="text-lg font-semibold text-[#4B5320]">Kahn's Algorithm</h3>
+                <h3 className="text-lg font-semibold text-[#4B5320]">Kahn&apos;s Algorithm</h3>
               </div>
               <p className="text-sm text-[#556B2F]">Compute indegrees, place all zero-indegree nodes into a queue, remove one node at a time, and decrement outgoing indegrees until every node is processed.</p>
             </motion.div>
@@ -1257,7 +1259,7 @@ export default function TopologicalSortPage() {
             <h3 className="text-lg font-semibold text-[#4B5320]">Time Complexity</h3>
             <div className="mt-4 space-y-3 text-sm text-[#556B2F]">
               <div className="rounded-lg border border-[#AAB76A] bg-[#F1E8C7] px-3 py-2">
-                <p className="font-semibold text-[#7D8F3B]">Kahn's Algorithm: O(V + E)</p>
+                <p className="font-semibold text-[#7D8F3B]">Kahn&apos;s Algorithm: O(V + E)</p>
                 <p className="mt-1 text-xs">Each node and directed edge is processed once.</p>
               </div>
               <p className="text-xs"><span className="font-semibold text-[#4B5320]">Space:</span> O(V + E) for adjacency data and the zero-indegree queue.</p>
@@ -1271,7 +1273,7 @@ export default function TopologicalSortPage() {
             </div>
             <div className="space-y-3 text-sm text-[#556B2F]">
               <p>A topological ordering places every source before its dependent destination.</p>
-              <p>Kahn's algorithm repeatedly processes nodes with indegree 0, then decreases indegrees of their outgoing neighbors.</p>
+              <p>Kahn&apos;s algorithm repeatedly processes nodes with indegree 0, then decreases indegrees of their outgoing neighbors.</p>
               <p>If no zero-indegree node remains before all nodes are processed, the graph contains a cycle.</p>
             </div>
           </motion.div>

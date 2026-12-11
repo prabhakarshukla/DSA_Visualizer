@@ -23,8 +23,9 @@ import {
   Upload,
   Zap,
 } from "lucide-react";
-import { useState, useMemo } from "react";
+import { useMemo, useRef, useState } from "react";
 import { GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, EDGE_STROKE_WIDTH_SELECTED, EDGE_STROKE_WIDTH_MST, EDGE_STROKE_WIDTH_CYCLE } from "@/components/graph-engine";
+import { pseudoRandom } from "@/lib/utils";
 
 type GraphNode = {
   id: number;
@@ -70,6 +71,7 @@ export default function KruskalVisualizer() {
   const [nodes, setNodes] = useState<GraphNode[]>([]);
   const [edges, setEdges] = useState<WeightedEdge[]>([]);
   const [nextNodeId, setNextNodeId] = useState(1);
+  const generateSeedRef = useRef(0);
 
   // Algorithm state
   const [algorithmState, setAlgorithmState] = useState<AlgorithmState>("idle");
@@ -154,17 +156,17 @@ export default function KruskalVisualizer() {
     for (let i = 0; i < count; i++) {
       const col = i % cols;
       const row = Math.floor(i / cols);
-      const x = 20 + col * spacing + (Math.random() - 0.5) * 5;
-      const y = 20 + row * spacing + (Math.random() - 0.5) * 5;
+      const x = 20 + col * spacing + (pseudoRandom(generateSeedRef.current++) - 0.5) * 5;
+      const y = 20 + row * spacing + (pseudoRandom(generateSeedRef.current++) - 0.5) * 5;
       newNodes.push({ id: i + 1, x: Math.max(5, Math.min(95, x)), y: Math.max(5, Math.min(95, y)) });
     }
 
     const newEdges: WeightedEdge[] = [];
 
     for (let i = 1; i < count; i++) {
-      const from = Math.floor(Math.random() * i) + 1;
+      const from = Math.floor(pseudoRandom(generateSeedRef.current++) * i) + 1;
       const to = i + 1;
-      const weight = Math.floor(Math.random() * 14) + 1;
+      const weight = Math.floor(pseudoRandom(generateSeedRef.current++) * 14) + 1;
       newEdges.push({ from, to, weight });
     }
 
@@ -172,9 +174,9 @@ export default function KruskalVisualizer() {
     let edgesAdded = 0;
 
     for (let i = 0; i < maxAdditionalEdges * 2 && edgesAdded < maxAdditionalEdges; i++) {
-      const from = newNodes[Math.floor(Math.random() * newNodes.length)].id;
-      const to = newNodes[Math.floor(Math.random() * newNodes.length)].id;
-      const weight = Math.floor(Math.random() * 14) + 1;
+      const from = newNodes[Math.floor(pseudoRandom(generateSeedRef.current++) * newNodes.length)].id;
+      const to = newNodes[Math.floor(pseudoRandom(generateSeedRef.current++) * newNodes.length)].id;
+      const weight = Math.floor(pseudoRandom(generateSeedRef.current++) * 14) + 1;
 
       if (from !== to) {
         const exists = newEdges.some(
@@ -203,8 +205,8 @@ export default function KruskalVisualizer() {
     for (let i = 0; i < count; i++) {
       const col = i % cols;
       const row = Math.floor(i / cols);
-      const x = 20 + col * spacing + (Math.random() - 0.5) * 5;
-      const y = 20 + row * spacing + (Math.random() - 0.5) * 5;
+      const x = 20 + col * spacing + (pseudoRandom(generateSeedRef.current++) - 0.5) * 5;
+      const y = 20 + row * spacing + (pseudoRandom(generateSeedRef.current++) - 0.5) * 5;
       newNodes.push({ id: i + 1, x: Math.max(5, Math.min(95, x)), y: Math.max(5, Math.min(95, y)) });
     }
 
@@ -212,9 +214,9 @@ export default function KruskalVisualizer() {
 
     // Spanning tree
     for (let i = 1; i < count; i++) {
-      const from = Math.floor(Math.random() * i) + 1;
+      const from = Math.floor(pseudoRandom(generateSeedRef.current++) * i) + 1;
       const to = i + 1;
-      const weight = Math.floor(Math.random() * 14) + 1;
+      const weight = Math.floor(pseudoRandom(generateSeedRef.current++) * 14) + 1;
       newEdges.push({ from, to, weight });
     }
 
@@ -223,9 +225,9 @@ export default function KruskalVisualizer() {
     let edgesAdded = 0;
 
     for (let i = 0; i < maxAdditionalEdges * 3 && edgesAdded < maxAdditionalEdges; i++) {
-      const from = newNodes[Math.floor(Math.random() * newNodes.length)].id;
-      const to = newNodes[Math.floor(Math.random() * newNodes.length)].id;
-      const weight = Math.floor(Math.random() * 14) + 1;
+      const from = newNodes[Math.floor(pseudoRandom(generateSeedRef.current++) * newNodes.length)].id;
+      const to = newNodes[Math.floor(pseudoRandom(generateSeedRef.current++) * newNodes.length)].id;
+      const weight = Math.floor(pseudoRandom(generateSeedRef.current++) * 14) + 1;
 
       if (from !== to) {
         const exists = newEdges.some(
@@ -414,8 +416,8 @@ export default function KruskalVisualizer() {
     };
 
     let components = nodes.length;
-    let mstEdges: WeightedEdge[] = [];
-    let rejectedEdges: WeightedEdge[] = [];
+    const mstEdges: WeightedEdge[] = [];
+    const rejectedEdges: WeightedEdge[] = [];
     let totalWeight = 0;
     const allSnapshots: AlgorithmSnapshot[] = [];
 
@@ -672,7 +674,7 @@ export default function KruskalVisualizer() {
                         ((displayState.currentEdge.from === edge.from && displayState.currentEdge.to === edge.to) ||
                           (displayState.currentEdge.from === edge.to && displayState.currentEdge.to === edge.from));
 
-                      let strokeColor = GRAPH_COLORS.edge.normal;
+                      let strokeColor: string = GRAPH_COLORS.edge.normal;
                       let strokeWidthVal = EDGE_STROKE_WIDTH;
                       let filterUrl = "none";
                       let opacity = 0.6;
@@ -732,8 +734,8 @@ export default function KruskalVisualizer() {
 
                       const isSelectedForDeletion = selectedNodeForDeletion === node.id;
 
-                      let fillColor = GRAPH_COLORS.node.default.fill;
-                      let strokeColor = GRAPH_COLORS.node.default.stroke;
+                      let fillColor: string = GRAPH_COLORS.node.default.fill;
+                      let strokeColor: string = GRAPH_COLORS.node.default.stroke;
 
                       if (isSelectedForDeletion) {
                         fillColor = GRAPH_COLORS.node.current.fill;
@@ -1184,15 +1186,15 @@ export default function KruskalVisualizer() {
               >
                 <div className="space-y-3 text-xs">
                   <div className="p-2 rounded bg-blue-50 border border-blue-200">
-                    <p className="font-semibold text-blue-900 mb-1">What is Kruskal's?</p>
-                    <p className="text-blue-800 text-xs">Greedy algorithm that sorts all edges by weight and adds them to MST if they don't create a cycle.</p>
+                    <p className="font-semibold text-blue-900 mb-1">What is Kruskal&apos;s?</p>
+                    <p className="text-blue-800 text-xs">Greedy algorithm that sorts all edges by weight and adds them to MST if they don&apos;t create a cycle.</p>
                   </div>
                   <div className="p-2 rounded bg-green-50 border border-green-200">
                     <p className="font-semibold text-green-900 mb-1">Union-Find</p>
                     <p className="text-green-800 text-xs">Data structure that efficiently detects cycles and manages connected components.</p>
                   </div>
                   <div className="p-2 rounded bg-purple-50 border border-purple-200">
-                    <p className="font-semibold text-purple-900 mb-1">vs Prim's</p>
+                    <p className="font-semibold text-purple-900 mb-1">vs Prim&apos;s</p>
                     <p className="text-purple-800 text-xs">Kruskal sorts edges globally. Prim grows from a node. Both find MST with O(E log E).</p>
                   </div>
                 </div>
@@ -1392,10 +1394,9 @@ function generateNodePosition(totalNodes: number, index: number) {
   const col = index % cols;
   const row = Math.floor(index / cols);
   const spacing = 60 / cols;
-
   return {
-    x: 20 + col * spacing + (Math.random() - 0.5) * 5,
-    y: 20 + row * spacing + (Math.random() - 0.5) * 5,
+    x: 20 + col * spacing + (pseudoRandom(index) - 0.5) * 5,
+    y: 20 + row * spacing + (pseudoRandom(index + 1) - 0.5) * 5,
   };
 }
 

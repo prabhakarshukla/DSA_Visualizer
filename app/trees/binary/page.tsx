@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, PlayCircle, RotateCcw, Search } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, useEffect } from "react";
 
 type TraversalType = "inorder" | "preorder" | "postorder" | "levelorder";
 type OperationKey = TraversalType | "insert" | "delete" | "search" | "reset" | "idle";
@@ -104,7 +104,9 @@ export default function BinaryTreePage() {
     examNote: "Binary Tree aur BST alag concepts hain; Binary Tree me ordering rule mandatory nahi hai.",
   });
 
-  explanationRef.current = explanation;
+  useEffect(() => {
+    explanationRef.current = explanation;
+  }, [explanation]);
   const pseudocode = useMemo(() => pseudocodeMap[activeOperation], [activeOperation]);
 
   const nodes = useMemo(() => {
