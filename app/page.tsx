@@ -80,7 +80,7 @@ const modules: ModuleItem[] = [
     title: "Searching & Sorting",
     subtitle: "Compare, scan, and optimize",
     href: "/searching-sorting",
-    status: "Planned",
+    status: "Ready",
     icon: <ChartColumnIncreasing className="h-4 w-4" />,
   },
 ];
