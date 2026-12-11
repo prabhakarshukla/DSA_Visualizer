@@ -4,7 +4,8 @@ export type CellState =
   | "active"
   | "found"
   | "sorted"
-  | "swapping";
+  | "swapping"
+  | "eliminated";
 
 export type ArrayCellProps = {
   value: string | number;
@@ -32,5 +33,6 @@ export const CELL_STATE_COLORS: Record<CellState, { bg: string; border: string; 
   active: { bg: "#AAB76A", border: "#556B2F", text: "#ffffff" },
   found: { bg: "#4B5320", border: "#4B5320", text: "#ffffff" },
   sorted: { bg: "#F1E8C7", border: "#7D8F3B", text: "#4B5320" },
+  eliminated: { bg: "#E9DFBA", border: "#D8CCA3", text: "#7A8650" },
   swapping: { bg: "#FED66A", border: "#AAB76A", text: "#4B5320" },
 };

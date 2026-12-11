@@ -28,9 +28,9 @@ const searchingSortingOptions: SearchingSortingOption[] = [
   },
   {
     title: "Binary Search",
-    description: "Repeatedly divide a sorted search interval in half. Coming soon.",
+    description: "Repeatedly divide a sorted search interval in half.",
     href: "/searching-sorting/binary-search",
-    status: "Planned",
+    status: "Ready",
     icon: <TrendingUp className="h-4 w-4" />,
     preview: ["Requires sorted array", "Compare middle element", "... (narrow range)"],
   },
