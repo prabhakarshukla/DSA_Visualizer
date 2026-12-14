@@ -191,10 +191,36 @@ Key differences from Bubble/Selection/Insertion Sort:
 
 Merge Sort snapshots extend the existing step type with optional auxiliary-array fields (`auxArray`, `auxCellStates`) and merge-specific metadata (`rangeStart`, `rangeEnd`, `mid`, `leftIdx`, `rightIdx`, `writeIdx`, `phase`, `writes`, `merges`). All existing sorting algorithms remain unaffected because these fields are optional and only used by Merge Sort.
 
-## Adding Merge Sort
+### Quick Sort Visualization Specifics
 
-1. Created `app/sorting/merge-sort/page.tsx` — follows the Insertion Sort pattern with recursive `mergeSortRecursive` and `merge` helpers generating precomputed snapshots.
-2. Added Merge Sort entry to `sortingOptions` in `app/sorting/page.tsx` (status: `"Ready"`).
-3. Added documentation to `docs/algorithms/merge-sort.md`.
-4. Updated this file (`docs/learning/06-sorting-visualization-system.md`) with Merge Sort visualization specifics.
+Quick Sort is an **in-place** algorithm — it uses a single `ArrayCanvas` (no auxiliary array). It introduces **partition-based visualization** with two moving pointers (`i` boundary, `j` scan) and a pivot element.
+
+| State | Quick Sort Meaning |
+|-------|-------------------|
+| `active` | Pivot element (`arr[high]`) or boundary pointer `i` |
+| `comparing` | Element `arr[j]` being compared against pivot |
+| `swapping` | Elements `arr[i]` and `arr[j]` being exchanged, or pivot being placed |
+| `sorted` | Pivot in its final sorted position |
+| `default` | Elements not currently involved |
+
+Key differences from Bubble/Selection/Insertion/Merge Sort:
+
+1. **Pivot tracking**: The pivot (`arr[high]`) is shown as `active` throughout the partition. After placement, it becomes `sorted` and never moves again.
+2. **Two pointers**: `i` (boundary, elements <= pivot are at or before `i`) and `j` (scan pointer). Both are shown as separate indicators above the canvas.
+3. **Partition phases**: Each partition has compare → boundary-move → swap steps, followed by pivot-place and pivot-finalized.
+4. **Recursive ranges**: Each recursive call enters a new `[low, high]` range marked `active` during the `divide` phase. Base cases (single element) are marked `sorted`.
+5. **Not stable**: Swaps during partitioning can reorder equal elements. The visualization does not attempt to track stability.
+6. **In-place**: No auxiliary array needed — a single `ArrayCanvas` renders the working array.
+7. **Worst case O(n²)**: Already sorted or reverse sorted input produces unbalanced partitions (one element per partition), visible as many small recursive ranges.
+8. **Persistent pivot visualization**: Every snapshot tracks all previously finalized pivot positions. Once a pivot is placed in its final position, it remains visually marked as `sorted` throughout all subsequent recursive partitions. Stepping backward or forward reconstructs the exact same set of sorted pivots — no visual drift.
+
+Quick Sort snapshots extend the existing step type with partition-specific metadata (`low`, `high`, `pivotIndex`, `pivotValue`, `i`, `j`, `depth`, `phase`, `partitions`, `sortedPivots`). All existing sorting algorithms remain unaffected because these fields are optional and only used by Quick Sort.
+
+### Adding Quick Sort
+
+1. Created `app/sorting/quick-sort/page.tsx` — follows the Insertion Sort pattern with recursive `quickSortRecursive` helper generating precomputed snapshots.
+2. Added Quick Sort entry to `sortingOptions` in `app/sorting/page.tsx` (status: `"Ready"`).
+3. Added documentation to `docs/algorithms/quick-sort.md`.
+4. Updated this file (`docs/learning/06-sorting-visualization-system.md`) with Quick Sort visualization specifics.
+
 
