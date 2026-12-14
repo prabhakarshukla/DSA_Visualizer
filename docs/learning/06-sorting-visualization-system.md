@@ -249,10 +249,61 @@ Heap Sort snapshots extend the existing step type with heap-specific metadata (`
 4. Updated this file (`docs/learning/06-sorting-visualization-system.md`) with Heap Sort visualization specifics.
 
 ### Adding Quick Sort
-
 1. Created `app/sorting/quick-sort/page.tsx` — follows the Insertion Sort pattern with recursive `quickSortRecursive` helper generating precomputed snapshots.
 2. Added Quick Sort entry to `sortingOptions` in `app/sorting/page.tsx` (status: `"Ready"`).
 3. Added documentation to `docs/algorithms/quick-sort.md`.
 4. Updated this file (`docs/learning/06-sorting-visualization-system.md`) with Quick Sort visualization specifics.
+
+### Bucket Sort Visualization Specifics
+
+Bucket Sort is a **distribution-based** sorting algorithm. It distributes elements into buckets, sorts each bucket individually, then concatenates the buckets back. It uses a single `ArrayCanvas`.
+
+| State | Bucket Sort Meaning |
+|-------|-------------------|
+| `active` | Current element being distributed into a bucket or sorted within a bucket |
+| `comparing` | Element being compared during insertion sort within a bucket |
+| `swapping` | Element being moved (distributed to bucket or collected back to array) |
+| `sorted` | Element in final sorted position |
+| `default` | Elements not currently involved |
+
+Key differences from Bubble/Selection/Insertion/Merge/Quick/Heap Sort:
+
+1. **Bucket distribution**: Elements are distributed into `n` buckets based on their value range. The bucket index uses `Math.floor((value - minVal) * n / (maxVal - minVal + 1))`, which correctly handles negative numbers via the `minVal` offset.
+2. **Two-phase sort**: First, elements are distributed into buckets (O(n)). Then each non-empty bucket is sorted using Insertion Sort (O(k²) per bucket where k is bucket size). Finally, sorted buckets are concatenated back (O(n)).
+3. **Not in-place**: Requires O(n + k) auxiliary space for the buckets.
+4. **Stable**: Yes — Insertion Sort preserves the relative order of equal elements within buckets, and distribution preserves input order.
+5. **Distribution-sensitive**: Best case O(n + k) when elements are uniformly distributed; worst case O(n²) when all elements fall into one bucket.
+
+Bucket Sort snapshots extend the existing step type with bucket-specific metadata (`bucketsUsed`, `distributionTarget`, `distributionSource`, `bucketSorting`, `bucketIndex`, `passes`, `phase`). All existing sorting algorithms remain unaffected because these fields are optional and only used by Bucket Sort.
+
+### Maximum Subarray Visualization Specifics
+
+Maximum Subarray is a **divide-and-conquer** algorithm (not a sorting algorithm per se, but included in the sorting module for algorithmic diversity). It finds the contiguous subarray with the largest sum using recursion. It uses a single `ArrayCanvas`.
+
+| State | Maximum Subarray Meaning |
+|-------|-------------------|
+| `comparing` | Element being added to the running sum during crossing subarray computation |
+| `active` | Current element tracked as best left/right boundary during crossing computation |
+| `sorted` | Not used (no sorting involved) |
+| `swapping` | Not used (no swapping involved) |
+| `default` | Elements not currently involved |
+
+Key differences from sorting algorithms:
+
+1. **Divide & conquer**: Recursively divides the array at midpoint, solves left and right halves, and finds the crossing subarray.
+2. **Crossing subarray**: Found in O(n) by extending from the midpoint to the left (max left sum) and right (max right sum), then combining.
+3. **Three-way combination**: Returns max(leftMax, rightMax, crossMax).
+4. **Handles negatives**: Returns the maximum (least negative) element when all values are negative.
+5. **Not adaptive**: Performs the same O(n log n) work regardless of input order.
+
+Maximum Subarray snapshots extend the existing step type with max-subarray-specific metadata (`recursionDepth`, `maxSum`, `low`, `high`, `mid`, `crossLow`, `crossHigh`, `phase`). All existing sorting algorithms remain unaffected because these fields are optional and only used by Maximum Subarray.
+
+### Adding Bucket Sort and Maximum Subarray
+
+1. Created `app/sorting/bucket-sort/page.tsx` — bucket sort visualizer with min-offset bucket index, pure `generateSteps`, single `ArrayCanvas`.
+2. Created `app/sorting/max-subarray/page.tsx` — maximum subarray divide & conquer visualizer, pure `generateSteps` with recursive `maxSubarrayRecursive` and `maxCrossingSubarray`, single `ArrayCanvas`.
+3. Added Bucket Sort and Maximum Subarray entries to `sortingOptions` in `app/sorting/page.tsx` (status: `"Ready"`).
+4. Added documentation to `docs/algorithms/bucket-sort.md` and `docs/algorithms/max-subarray.md`.
+5. Updated this file (`docs/learning/06-sorting-visualization-system.md`) with Bucket Sort and Maximum Subarray visualization specifics.
 
 

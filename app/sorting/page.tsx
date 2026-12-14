@@ -59,6 +59,22 @@ const sortingOptions: SortingOption[] = [
     preview: ["Choose pivot", "Partition elements", "Recurse on sides"],
   },
   {
+    title: "Bucket Sort",
+    description: "Distribute elements into buckets, sort each bucket, collect.",
+    href: "/sorting/bucket-sort",
+    status: "Ready",
+    icon: <TrendingUp className="h-4 w-4" />,
+    preview: ["Distribute to buckets", "Sort each bucket", "Collect back"],
+  },
+  {
+    title: "Maximum Subarray",
+    description: "Find contiguous subarray with largest sum (divide & conquer).",
+    href: "/sorting/max-subarray",
+    status: "Ready",
+    icon: <TrendingUp className="h-4 w-4" />,
+    preview: ["Divide at midpoint", "Find crossing subarray", "Combine results"],
+  },
+  {
     title: "Heap Sort",
     description: "Build max-heap, extract root repeatedly.",
     href: "/sorting/heap-sort",
