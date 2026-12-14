@@ -667,6 +667,52 @@ The following were identified but intentionally left for a future phase:
 - 91 lint warnings (unused imports/variables — non-critical).
 - No automated test suite — manual verification only.
 
+## Phase 3 Milestone 1 — Maximum Subarray Winning Indices
+
+### Changes Made
+
+- **`app/sorting/max-subarray/page.tsx`** — Updated to track winning subarray indices:
+  - Added `SubarrayResult` type (`{sum, startIndex, endIndex}`) returned by both `maxSubarrayRecursive` and `maxCrossingSubarray`.
+  - Added `better()` tie-breaking function: prefer larger sum, then smaller `startIndex`, then smaller `endIndex`.
+  - `maxCrossingSubarray` now returns `{sum, startIndex, endIndex}` with deterministic left-scan tie-breaking (`>=` for smaller start index on ties).
+  - `maxSubarrayRecursive` returns `{sum, startIndex, endIndex}` by comparing left, right, and crossing candidates via `better()`.
+  - Snapshots now include `leftResult`, `rightResult`, `crossResult`, and `winner` fields, each containing `{sum, startIndex, endIndex}`.
+  - Cell state `found` marks the winning subarray cells in the final `completed` snapshot and each combine step.
+  - UI displays: Max Sum, Start Index, Ending Index, Winning Subarray (with index range).
+  - Added `found` to `CellState` usage in step type (already existed in shared types).
+
+- **`docs/algorithms/max-subarray.md`** — Updated pseudocode, dry run, tie-breaking rules, snapshot fields, cell states (`found`), and edge cases.
+- **`docs/learning/06-sorting-visualization-system.md`** — Added `found` cell state, new snapshot fields (`leftResult`, `rightResult`, `crossResult`, `winner`), and tie-breaking documentation.
+- **`docs/development/changelog.md`** — this file.
+
+### Verification Results
+
+| Check | Result |
+|-------|--------|
+| `npx tsc --noEmit` | 0 errors |
+| `npm run lint` | 0 errors (warnings remain) |
+| `npm run build` | Passes — `/sorting/max-subarray` generated |
+
+### Files Modified
+
+- `app/sorting/max-subarray/page.tsx` — winning indices tracking
+- `docs/algorithms/max-subarray.md` — documentation update
+- `docs/learning/06-sorting-visualization-system.md` — documentation update
+- `docs/development/changelog.md` — this file
+
+### Test Results (all pass)
+
+| Input | Expected Sum | Expected Subarray | Actual |
+|-------|-------------|-------------------|--------|
+| `[-2,1,-3,4,-1,2,1,-5,4]` | 6 | `[4,-1,2,1]` [3,6] | PASS |
+| `[1]` | 1 | `[1]` [0,0] | PASS |
+| `[-1,-2,-3]` | -1 | `[-1]` [0,0] | PASS |
+| `[5,4,-1,7,8]` | 23 | `[5,4,-1,7,8]` [0,4] | PASS |
+| `[0,0,0]` | 0 | `[0]` [0,0] | PASS |
+| `[-5,-1,-3]` | -1 | `[-1]` [1,1] | PASS |
+| `[1,2,-3,3]` | 3 | `[1,2]` [0,1] | PASS (tie-break: smaller start) |
+| `[5,-5,5]` | 5 | `[5]` [0,0] | PASS (tie-break: smaller start) |
+
 ## Phase 3: Greedy Algorithms (Milestone 9)
 
 ### Changes Made

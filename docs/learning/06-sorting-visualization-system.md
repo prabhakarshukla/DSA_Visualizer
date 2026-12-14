@@ -284,8 +284,9 @@ Maximum Subarray is a **divide-and-conquer** algorithm (not a sorting algorithm 
 |-------|-------------------|
 | `comparing` | Element being added to the running sum during crossing subarray computation |
 | `active` | Current element tracked as best left/right boundary during crossing computation |
-| `sorted` | Not used (no sorting involved) |
+| `found` | Element is part of the winning maximum subarray |
 | `swapping` | Not used (no swapping involved) |
+| `sorted` | Not used (no sorting involved) |
 | `default` | Elements not currently involved |
 
 Key differences from sorting algorithms:
@@ -295,8 +296,11 @@ Key differences from sorting algorithms:
 3. **Three-way combination**: Returns max(leftMax, rightMax, crossMax).
 4. **Handles negatives**: Returns the maximum (least negative) element when all values are negative.
 5. **Not adaptive**: Performs the same O(n log n) work regardless of input order.
+6. **Result tracking**: Each recursive call returns `{sum, startIndex, endIndex}` with deterministic tie-breaking (prefer larger sum, then smaller startIndex, then smaller endIndex).
 
-Maximum Subarray snapshots extend the existing step type with max-subarray-specific metadata (`recursionDepth`, `maxSum`, `low`, `high`, `mid`, `crossLow`, `crossHigh`, `phase`). All existing sorting algorithms remain unaffected because these fields are optional and only used by Maximum Subarray.
+Maximum Subarray snapshots extend the existing step type with max-subarray-specific metadata (`recursionDepth`, `maxSum`, `low`, `high`, `mid`, `crossLow`, `crossHigh`, `phase`, `leftResult`, `rightResult`, `crossResult`, `winner`). All existing sorting algorithms remain unaffected because these fields are optional and only used by Maximum Subarray.
+
+In the final `completed` snapshot, the `winner` field contains the global maximum subarray result, and all cells in `[winner.startIndex, winner.endIndex]` are marked with cell state `found`.
 
 ### Adding Bucket Sort and Maximum Subarray
 

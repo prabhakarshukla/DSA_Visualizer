@@ -21,30 +21,51 @@ The key insight is that any subarray either lies entirely in the left half, enti
 ```
 Input: arr, low, high
 if low == high:
-    return arr[low]
+    return {sum: arr[low], start: low, end: low}
 mid = (low + high) / 2
 leftMax = maxSubarray(arr, low, mid)
 rightMax = maxSubarray(arr, mid + 1, high)
 crossMax = maxCrossingSubarray(arr, low, mid, high)
-return max(leftMax, rightMax, crossMax)
+return best(leftMax, rightMax, crossMax)
+
+best(a, b):
+    if a.sum != b.sum: return the one with larger sum
+    if a.start != b.start: return the one with smaller start
+    return the one with smaller end
 
 maxCrossingSubarray(arr, low, mid, high):
-    leftSum = -infinity
-    sum = 0
+    leftSum = -infinity, crossLow = mid
     for i = mid down to low:
         sum += arr[i]
-        if sum > leftSum:
+        if sum >= leftSum:
             leftSum = sum
             crossLow = i
-    rightSum = -infinity
-    sum = 0
+    rightSum = -infinity, crossHigh = mid + 1
     for j = mid + 1 to high:
         sum += arr[j]
         if sum > rightSum:
             rightSum = sum
             crossHigh = j
-    return leftSum + rightSum
+    return {sum: leftSum + rightSum, start: crossLow, end: crossHigh}
 ```
+
+Each recursive call returns a structured result containing:
+
+| Field | Description |
+|-------|-------------|
+| `sum` | Maximum subarray sum for the current range |
+| `startIndex` | Starting index of the winning subarray |
+| `endIndex` | Ending index of the winning subarray |
+
+## Tie-Breaking
+
+When multiple candidates have the same sum, the `best()` function applies deterministic tie-breaking:
+
+1. Prefer the larger sum.
+2. If sums are equal, prefer the smaller `startIndex`.
+3. If start indices are equal, prefer the smaller `endIndex`.
+
+This rule is applied consistently when comparing left, right, and crossing candidates at every combine step, and when comparing left and right scans within `maxCrossingSubarray`.
 
 ## Detailed Dry Run Example
 
@@ -53,9 +74,9 @@ Array: `[-2, 1, -3, 4, -1, 2, 1, -5, 4]`
 ### Initial Call: maxSubarray(arr, 0, 8)
 
 - mid = 4
-- leftMax = maxSubarray(arr, 0, 4) → finds max in `[-2, 1, -3, 4, -1]`
-- rightMax = maxSubarray(arr, 5, 8) → finds max in `[2, 1, -5, 4]`
-- crossMax = maxCrossingSubarray(arr, 0, 4, 8) → finds max crossing subarray
+- leftResult = maxSubarray(arr, 0, 4) → `{sum: 4, start: 3, end: 3}`
+- rightResult = maxSubarray(arr, 5, 8) → `{sum: 3, start: 5, end: 6}`
+- crossResult = maxCrossingSubarray(arr, 0, 4, 8) → `{sum: 6, start: 3, end: 6}`
 
 ### Crossing Subarray (low=0, mid=4, high=8)
 
@@ -72,12 +93,15 @@ Right side (from mid+1=5 up to 8):
 - j=7: sum = -2, rightSum = 3 (no change)
 - j=8: sum = 2, rightSum = 3 (no change)
 
-crossMax = leftSum + rightSum = 3 + 3 = 6, crossing subarray [3, 6] = `[4, -1, 2, 1]`
+crossResult = {sum: 6, start: 3, end: 6}
+
+### Combine
+
+best(left={4,[3,3]}, right={3,[5,6]}, cross={6,[3,6]}) = {sum: 6, start: 3, end: 6}
 
 ### Final Result
-max(-1, 3, 6) = 6
 
-Maximum subarray: `[4, -1, 2, 1]` with sum `6`.
+Maximum subarray sum = 6, subarray `[4, -1, 2, 1]` at indices [3, 6].
 
 ## Complexity
 
@@ -97,11 +121,12 @@ Maximum subarray: `[4, -1, 2, 1]` with sum `6`.
 
 ## Edge Cases
 
-- **Empty array**: No valid subarray; the algorithm returns immediately with no result.
-- **Single-element array**: Returns that element as the maximum subarray.
+- **Empty array**: No valid subarray; the algorithm returns immediately with no result. `winner` is `null`.
+- **Single-element array**: Returns that element with `startIndex = endIndex = 0`.
 - **All negative values**: Returns the maximum (least negative) element; an empty subarray is not allowed.
 - **All positive values**: Returns the sum of the entire array.
 - **Two elements**: Returns the maximum of the two individual elements or their sum.
+- **Equal-sum candidates**: Deterministic tie-breaking: prefer smaller `startIndex`, then smaller `endIndex`.
 
 ## Comparison with Kadane's Algorithm
 
@@ -137,45 +162,32 @@ Like the other sorting visualizers, Maximum Subarray precomputes a complete time
 | `default` | Not currently involved | Cream bg (`#F7F1DD`) |
 | `comparing` | Element being added to the running sum during crossing subarray computation | Light cream (`#F1E8C7`) |
 | `active` | Current element being tracked as best left/right boundary | Green (`#AAB76A`) |
+| `found` | Element is part of the winning maximum subarray | Dark green (`#4B5320`) |
 | `swapping` | Not used in this algorithm | Yellow (`#FED66A`) |
 | `sorted` | Not used in this algorithm | Light green (`#F1E8C7`) |
 
-### Phase Meanings
+### Snapshot Fields
 
-| Phase | Meaning |
-|-------|---------|
-| `divide` | Array is being split at midpoint; entering recursive subproblem |
-| `conquer-left` | Recursively solving the left half |
-| `conquer-right` | Recursively solving the right half |
-| `crossing` | Computing the maximum crossing subarray (left and right scans) |
-| `combine` | Combining leftMax, rightMax, and crossMax into the final result |
-| `completed` | Entire algorithm finished |
+Each snapshot captures:
 
-### Playback
+| Field | Description |
+|-------|-------------|
+| `array` | Copy of the array at this moment |
+| `cellStates` | Cell state per index |
+| `comparisons` | Total comparisons made so far |
+| `recursionDepth` | Current recursion depth |
+| `maxSum` | Best sum found so far |
+| `low`, `high` | Current recursive range |
+| `mid` | Current midpoint |
+| `crossLow`, `crossHigh` | Crossing subarray boundaries |
+| `leftResult` | `{sum, startIndex, endIndex}` from left recursive call |
+| `rightResult` | `{sum, startIndex, endIndex}` from right recursive call |
+| `crossResult` | `{sum, startIndex, endIndex}` from crossing subarray |
+| `winner` | `{sum, startIndex, endIndex}` — best of left/right/crossing |
+| `phase` | Current phase (`divide`, `conquer-left`, `conquer-right`, `crossing`, `combine`, `completed`) |
+| `explanation` | Human-readable description |
+| `pseudocodeLine` | Active pseudocode line |
+| `result` | `running` or `completed` |
+| `timestamp` | Step index |
 
-The `AlgorithmControls` component provides Start, Pause, Resume, Reset, Step Forward, Step Backward, and speed control. Playback advances through the precomputed snapshots one at a time.
-
-### Important Source Files
-
-| File | Purpose |
-|------|---------|
-| `app/sorting/max-subarray/page.tsx` | Main Maximum Subarray visualizer page |
-| `components/array-visualizer/array-canvas.tsx` | Shared array cell renderer |
-| `components/array-visualizer/array-cell.tsx` | Single array cell with state-based styling |
-| `components/array-visualizer/types.ts` | `CellState` type and `CELL_STATE_COLORS` |
-| `components/algorithm-controls/algorithm-controls.tsx` | Shared playback control bar |
-| `components/algorithm-controls/types.ts` | Control props types |
-
-### Key Functions
-
-- `generateSteps(array)` — builds the precomputed timeline of snapshots using recursive divide-and-conquer with `maxSubarrayRecursive` and `maxCrossingSubarray` helpers.
-- `maxSubarrayRecursive(arr, low, high, depth)` — recursively divides the array and combines results.
-- `maxCrossingSubarray(arr, low, mid, high, depth)` — finds the maximum subarray crossing the midpoint in linear time.
-- `handleRun()` — starts playback by advancing through snapshots with `speedSleep` delays between steps.
-- `handleStepForward()` / `handleStepBack()` — moves one snapshot forward or backward, correctly restoring all statistics for each step.
-- `handlePause()` / `handleResume()` — toggles playback pause state.
-- `handleReset()` — clears all state and returns to the initial view.
-
-### Shared Component Usage
-
-No changes to `ArrayCanvas`, `ArrayCell`, or `AlgorithmControls` were needed. The page uses a single `ArrayCanvas` instance, reusing the existing shared component without modification. Existing sorting visualizers remain unaffected.
+The `winner` field represents the best subarray result known at that step. In the final `completed` snapshot, `winner` contains the global maximum subarray result, and all cells in `[winner.startIndex, winner.endIndex]` are marked with cell state `found`.

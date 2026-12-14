@@ -12,11 +12,17 @@ const defaultArray = [-2, 1, -3, 4, -1, 2, 1, -5, 4];
 
 type AlgorithmState = "idle" | "running" | "paused" | "completed";
 
+type SubarrayResult = {
+  sum: number;
+  startIndex: number;
+  endIndex: number;
+};
+
 type MaxSubarrayStep = {
   array: number[];
   cellStates: Record<
     number,
-    "default" | "comparing" | "active" | "sorted" | "swapping"
+    "default" | "comparing" | "active" | "sorted" | "swapping" | "found"
   >;
   comparisons: number;
   recursionDepth: number;
@@ -26,6 +32,10 @@ type MaxSubarrayStep = {
   mid: number | null;
   crossLow: number | null;
   crossHigh: number | null;
+  leftResult: SubarrayResult | null;
+  rightResult: SubarrayResult | null;
+  crossResult: SubarrayResult | null;
+  winner: SubarrayResult | null;
   phase: "divide" | "conquer-left" | "conquer-right" | "crossing" | "combine" | "completed";
   explanation: string;
   pseudocodeLine: string | null;
@@ -54,11 +64,16 @@ const pseudocodeLineByStep: Record<number, string> = {
   6: "return max(leftMax, rightMax, crossMax)",
 };
 
+function better(a: SubarrayResult, b: SubarrayResult): SubarrayResult {
+  if (a.sum !== b.sum) return a.sum > b.sum ? a : b;
+  if (a.startIndex !== b.startIndex) return a.startIndex < b.startIndex ? a : b;
+  return a.endIndex < b.endIndex ? a : b;
+}
+
 function generateSteps(array: number[]): MaxSubarrayStep[] {
   const steps: MaxSubarrayStep[] = [];
   let stepIndex = 0;
   let totalComparisons = 0;
-  let maxSum = -Infinity;
 
   const addStep = ({
     array: stepArray,
@@ -71,6 +86,10 @@ function generateSteps(array: number[]): MaxSubarrayStep[] {
     mid,
     crossLow,
     crossHigh,
+    leftResult,
+    rightResult,
+    crossResult,
+    winner,
     phase,
     explanation,
     pseudocodeLine,
@@ -79,7 +98,7 @@ function generateSteps(array: number[]): MaxSubarrayStep[] {
     array: number[];
     cellStates: Record<
       number,
-      "default" | "comparing" | "active" | "sorted" | "swapping"
+      "default" | "comparing" | "active" | "sorted" | "swapping" | "found"
     >;
     comparisons: number;
     recursionDepth: number;
@@ -89,6 +108,10 @@ function generateSteps(array: number[]): MaxSubarrayStep[] {
     mid: number | null;
     crossLow: number | null;
     crossHigh: number | null;
+    leftResult: SubarrayResult | null;
+    rightResult: SubarrayResult | null;
+    crossResult: SubarrayResult | null;
+    winner: SubarrayResult | null;
     phase: MaxSubarrayStep["phase"];
     explanation: string;
     pseudocodeLine: string | null;
@@ -105,6 +128,10 @@ function generateSteps(array: number[]): MaxSubarrayStep[] {
       mid,
       crossLow,
       crossHigh,
+      leftResult: leftResult ? { ...leftResult } : null,
+      rightResult: rightResult ? { ...rightResult } : null,
+      crossResult: crossResult ? { ...crossResult } : null,
+      winner: winner ? { ...winner } : null,
       phase,
       explanation,
       pseudocodeLine,
@@ -126,6 +153,10 @@ function generateSteps(array: number[]): MaxSubarrayStep[] {
     mid: null,
     crossLow: null,
     crossHigh: null,
+    leftResult: null,
+    rightResult: null,
+    crossResult: null,
+    winner: null,
     phase: "divide",
     explanation: "Start Maximum Subarray (Divide & Conquer). Divide array into halves, find crossing subarray, combine results.",
     pseudocodeLine: pseudocodeLineByStep[2],
@@ -144,6 +175,10 @@ function generateSteps(array: number[]): MaxSubarrayStep[] {
       mid: null,
       crossLow: null,
       crossHigh: null,
+      leftResult: null,
+      rightResult: null,
+      crossResult: null,
+      winner: null,
       phase: "completed",
       explanation: "Array is empty. Maximum subarray sum is undefined.",
       pseudocodeLine: pseudocodeLineByStep[6],
@@ -161,7 +196,7 @@ function generateSteps(array: number[]): MaxSubarrayStep[] {
     mid: number,
     high: number,
     depth: number
-  ): number {
+  ): SubarrayResult {
     let leftSum = -Infinity;
     let sum = 0;
     let crossLow = mid;
@@ -172,14 +207,14 @@ function generateSteps(array: number[]): MaxSubarrayStep[] {
 
       const crossingCellStates: Record<
         number,
-        "default" | "comparing" | "active" | "sorted" | "swapping"
+        "default" | "comparing" | "active" | "sorted" | "swapping" | "found"
       > = {};
       for (let k = low; k <= high; k += 1) {
         crossingCellStates[k] = "default";
       }
       crossingCellStates[i] = "comparing";
 
-      if (sum > leftSum) {
+      if (sum >= leftSum) {
         leftSum = sum;
         crossLow = i;
         crossingCellStates[crossLow] = "active";
@@ -190,12 +225,16 @@ function generateSteps(array: number[]): MaxSubarrayStep[] {
         cellStates: crossingCellStates,
         comparisons: totalComparisons,
         recursionDepth: depth,
-        maxSum: Math.max(maxSum, leftSum),
+        maxSum: null,
         low,
         high,
         mid,
         crossLow,
         crossHigh: null,
+        leftResult: null,
+        rightResult: null,
+        crossResult: null,
+        winner: null,
         phase: "crossing",
         explanation: `Crossing: left sum at index ${i} = ${workingArray[i]}. Running left sum = ${sum}.`,
         pseudocodeLine: pseudocodeLineByStep[5],
@@ -213,7 +252,7 @@ function generateSteps(array: number[]): MaxSubarrayStep[] {
 
       const crossingCellStates2: Record<
         number,
-        "default" | "comparing" | "active" | "sorted" | "swapping"
+        "default" | "comparing" | "active" | "sorted" | "swapping" | "found"
       > = {};
       for (let k = low; k <= high; k += 1) {
         crossingCellStates2[k] = "default";
@@ -231,12 +270,16 @@ function generateSteps(array: number[]): MaxSubarrayStep[] {
         cellStates: crossingCellStates2,
         comparisons: totalComparisons,
         recursionDepth: depth,
-        maxSum: Math.max(maxSum, leftSum, rightSum),
+        maxSum: null,
         low,
         high,
         mid,
         crossLow,
         crossHigh,
+        leftResult: null,
+        rightResult: null,
+        crossResult: null,
+        winner: null,
         phase: "crossing",
         explanation: `Crossing: right sum at index ${j} = ${workingArray[j]}. Running right sum = ${sum}.`,
         pseudocodeLine: pseudocodeLineByStep[5],
@@ -244,28 +287,7 @@ function generateSteps(array: number[]): MaxSubarrayStep[] {
       });
     }
 
-    const crossMax = leftSum + rightSum;
-    maxSum = Math.max(maxSum, crossMax);
-    totalComparisons += 1;
-
-    addStep({
-      array: workingArray,
-      cellStates: {},
-      comparisons: totalComparisons,
-      recursionDepth: depth,
-      maxSum: Math.max(maxSum, crossMax),
-      low,
-      high,
-      mid,
-      crossLow,
-      crossHigh,
-      phase: "combine",
-      explanation: `Crossing subarray [${crossLow}, ${crossHigh}] sum = ${crossMax} (left ${leftSum} + right ${rightSum}).`,
-      pseudocodeLine: pseudocodeLineByStep[6],
-      result: "running",
-    });
-
-    return crossMax;
+    return { sum: leftSum + rightSum, startIndex: crossLow, endIndex: crossHigh };
   }
 
   function maxSubarrayRecursive(
@@ -273,36 +295,45 @@ function generateSteps(array: number[]): MaxSubarrayStep[] {
     low: number,
     high: number,
     depth: number
-  ): number {
+  ): SubarrayResult {
     // Base case: single element
     if (low === high) {
       totalComparisons += 1;
 
       const baseCellStates: Record<
         number,
-        "default" | "comparing" | "active" | "sorted" | "swapping"
+        "default" | "comparing" | "active" | "sorted" | "swapping" | "found"
       > = {};
       baseCellStates[low] = "active";
-      maxSum = Math.max(maxSum, workingArray[low]);
+
+      const result: SubarrayResult = {
+        sum: workingArray[low],
+        startIndex: low,
+        endIndex: low,
+      };
 
       addStep({
         array: workingArray,
         cellStates: baseCellStates,
         comparisons: totalComparisons,
         recursionDepth: depth,
-        maxSum: Math.max(maxSum, workingArray[low]),
+        maxSum: result.sum,
         low,
         high,
         mid: null,
         crossLow: null,
         crossHigh: null,
+        leftResult: null,
+        rightResult: null,
+        crossResult: null,
+        winner: result,
         phase: "divide",
         explanation: `Base case: single element at index ${low} = ${workingArray[low]}.`,
         pseudocodeLine: pseudocodeLineByStep[1],
         result: "running",
       });
 
-      return workingArray[low];
+      return result;
     }
 
     const mid = Math.floor((low + high) / 2);
@@ -313,12 +344,16 @@ function generateSteps(array: number[]): MaxSubarrayStep[] {
       cellStates: {},
       comparisons: totalComparisons,
       recursionDepth: depth,
-      maxSum: maxSum === -Infinity ? null : maxSum,
+      maxSum: null,
       low,
       high,
       mid,
       crossLow: null,
       crossHigh: null,
+      leftResult: null,
+      rightResult: null,
+      crossResult: null,
+      winner: null,
       phase: "divide",
       explanation: `Divide range [${low}, ${high}] at mid = ${mid}.`,
       pseudocodeLine: pseudocodeLineByStep[2],
@@ -331,19 +366,45 @@ function generateSteps(array: number[]): MaxSubarrayStep[] {
       cellStates: {},
       comparisons: totalComparisons,
       recursionDepth: depth,
-      maxSum: maxSum === -Infinity ? null : maxSum,
+      maxSum: null,
       low,
       high: mid,
       mid: null,
       crossLow: null,
       crossHigh: null,
+      leftResult: null,
+      rightResult: null,
+      crossResult: null,
+      winner: null,
       phase: "conquer-left",
       explanation: `Conquer left half [${low}, ${mid}].`,
       pseudocodeLine: pseudocodeLineByStep[3],
       result: "running",
     });
 
-    const leftMax = maxSubarrayRecursive(workingArray, low, mid, depth + 1);
+    const leftResult = maxSubarrayRecursive(workingArray, low, mid, depth + 1);
+
+    // Show left result after it returns
+    addStep({
+      array: workingArray,
+      cellStates: {},
+      comparisons: totalComparisons,
+      recursionDepth: depth,
+      maxSum: leftResult.sum,
+      low,
+      high: mid,
+      mid: null,
+      crossLow: null,
+      crossHigh: null,
+      leftResult,
+      rightResult: null,
+      crossResult: null,
+      winner: leftResult,
+      phase: "conquer-left",
+      explanation: `Left result: [${leftResult.startIndex}, ${leftResult.endIndex}] sum = ${leftResult.sum}.`,
+      pseudocodeLine: pseudocodeLineByStep[3],
+      result: "running",
+    });
 
     // Conquer right
     addStep({
@@ -351,64 +412,135 @@ function generateSteps(array: number[]): MaxSubarrayStep[] {
       cellStates: {},
       comparisons: totalComparisons,
       recursionDepth: depth,
-      maxSum: maxSum === -Infinity ? null : maxSum,
+      maxSum: leftResult.sum,
       low: mid + 1,
       high,
       mid: null,
       crossLow: null,
       crossHigh: null,
+      leftResult,
+      rightResult: null,
+      crossResult: null,
+      winner: leftResult,
       phase: "conquer-right",
       explanation: `Conquer right half [${mid + 1}, ${high}].`,
       pseudocodeLine: pseudocodeLineByStep[4],
       result: "running",
     });
 
-    const rightMax = maxSubarrayRecursive(workingArray, mid + 1, high, depth + 1);
+    const rightResult = maxSubarrayRecursive(workingArray, mid + 1, high, depth + 1);
 
-    // Crossing
-    const crossMax = maxCrossingSubarray(workingArray, low, mid, high, depth);
-
-    // Combine
-    const result = Math.max(leftMax, rightMax, crossMax);
-    maxSum = Math.max(maxSum, result);
-    totalComparisons += 1;
-
+    // Show right result after it returns
     addStep({
       array: workingArray,
       cellStates: {},
       comparisons: totalComparisons,
       recursionDepth: depth,
-      maxSum: Math.max(maxSum, result),
+      maxSum: Math.max(leftResult.sum, rightResult.sum),
+      low: mid + 1,
+      high,
+      mid: null,
+      crossLow: null,
+      crossHigh: null,
+      leftResult,
+      rightResult,
+      crossResult: null,
+      winner: better(leftResult, rightResult),
+      phase: "conquer-right",
+      explanation: `Right result: [${rightResult.startIndex}, ${rightResult.endIndex}] sum = ${rightResult.sum}.`,
+      pseudocodeLine: pseudocodeLineByStep[4],
+      result: "running",
+    });
+
+    // Crossing
+    const crossResult = maxCrossingSubarray(workingArray, low, mid, high, depth);
+
+    // Show crossing result
+    addStep({
+      array: workingArray,
+      cellStates: {},
+      comparisons: totalComparisons,
+      recursionDepth: depth,
+      maxSum: Math.max(leftResult.sum, rightResult.sum, crossResult.sum),
+      low,
+      high,
+      mid,
+      crossLow: crossResult.startIndex,
+      crossHigh: crossResult.endIndex,
+      leftResult,
+      rightResult,
+      crossResult,
+      winner: better(better(leftResult, rightResult), crossResult),
+      phase: "crossing",
+      explanation: `Crossing result: [${crossResult.startIndex}, ${crossResult.endIndex}] sum = ${crossResult.sum}.`,
+      pseudocodeLine: pseudocodeLineByStep[5],
+      result: "running",
+    });
+
+    // Combine
+    const winner = better(better(leftResult, rightResult), crossResult);
+
+    // Mark winning subarray cells as "found"
+    const foundCellStates: Record<
+      number,
+      "default" | "comparing" | "active" | "sorted" | "swapping" | "found"
+    > = {};
+    for (let k = winner.startIndex; k <= winner.endIndex; k += 1) {
+      foundCellStates[k] = "found";
+    }
+
+    addStep({
+      array: workingArray,
+      cellStates: foundCellStates,
+      comparisons: totalComparisons,
+      recursionDepth: depth,
+      maxSum: winner.sum,
       low,
       high,
       mid,
       crossLow: null,
       crossHigh: null,
+      leftResult,
+      rightResult,
+      crossResult,
+      winner,
       phase: "combine",
-      explanation: `Combine [${low}, ${high}]: max(left=${leftMax}, right=${rightMax}, cross=${crossMax}) = ${result}.`,
+      explanation: `Combine [${low}, ${high}]: max(left=${leftResult.sum} [${leftResult.startIndex},${leftResult.endIndex}], right=${rightResult.sum} [${rightResult.startIndex},${rightResult.endIndex}], cross=${crossResult.sum} [${crossResult.startIndex},${crossResult.endIndex}]) = ${winner.sum} [${winner.startIndex},${winner.endIndex}].`,
       pseudocodeLine: pseudocodeLineByStep[6],
       result: "running",
     });
 
-    return result;
+    return winner;
   }
 
-  maxSubarrayRecursive(arr, 0, n - 1, 0);
+  const finalResult = maxSubarrayRecursive(arr, 0, n - 1, 0);
 
-  // Final completed state
+  // Final completed state - mark winning subarray as found
+  const finalFoundCellStates: Record<
+    number,
+    "default" | "comparing" | "active" | "sorted" | "swapping" | "found"
+  > = {};
+  for (let k = finalResult.startIndex; k <= finalResult.endIndex; k += 1) {
+    finalFoundCellStates[k] = "found";
+  }
+
   addStep({
     array: arr,
-    cellStates: {},
+    cellStates: finalFoundCellStates,
     comparisons: totalComparisons,
     recursionDepth: 0,
-    maxSum: maxSum === -Infinity ? null : maxSum,
+    maxSum: finalResult.sum,
     low: null,
     high: null,
     mid: null,
     crossLow: null,
     crossHigh: null,
+    leftResult: null,
+    rightResult: null,
+    crossResult: null,
+    winner: finalResult,
     phase: "completed",
-    explanation: `Maximum subarray sum = ${maxSum}.`,
+    explanation: `Maximum subarray sum = ${finalResult.sum}, subarray [${finalResult.startIndex}, ${finalResult.endIndex}].`,
     pseudocodeLine: pseudocodeLineByStep[6],
     result: "completed",
   });
@@ -425,6 +557,9 @@ export default function MaxSubarrayPage() {
   const [comparisons, setComparisons] = useState(0);
   const [recursionDepth, setRecursionDepth] = useState(0);
   const [maxSum, setMaxSum] = useState<number | null>(null);
+  const [winningStart, setWinningStart] = useState<number | null>(null);
+  const [winningEnd, setWinningEnd] = useState<number | null>(null);
+  const [winningSubarray, setWinningSubarray] = useState<number[]>([]);
   const [resultMessage, setResultMessage] = useState<string | null>(null);
 
   const cancelRef = useRef(false);
@@ -458,6 +593,9 @@ export default function MaxSubarrayPage() {
     setComparisons(0);
     setRecursionDepth(0);
     setMaxSum(null);
+    setWinningStart(null);
+    setWinningEnd(null);
+    setWinningSubarray([]);
     setResultMessage(null);
   }, []);
 
@@ -500,10 +638,19 @@ export default function MaxSubarrayPage() {
       setComparisons(step.comparisons);
       setRecursionDepth(step.recursionDepth);
       setMaxSum(step.maxSum);
+      setWinningStart(step.winner?.startIndex ?? null);
+      setWinningEnd(step.winner?.endIndex ?? null);
+      setWinningSubarray(
+        step.winner
+          ? array.slice(step.winner.startIndex, step.winner.endIndex + 1)
+          : []
+      );
 
       if (step.result === "completed") {
         setAlgorithmState("completed");
-        setResultMessage(`Maximum subarray sum = ${step.maxSum}.`);
+        setResultMessage(
+          `Maximum subarray sum = ${step.maxSum}, subarray [${step.winner?.startIndex}, ${step.winner?.endIndex}].`
+        );
         return;
       }
 
@@ -536,14 +683,23 @@ export default function MaxSubarrayPage() {
     setComparisons(step.comparisons);
     setRecursionDepth(step.recursionDepth);
     setMaxSum(step.maxSum);
+    setWinningStart(step.winner?.startIndex ?? null);
+    setWinningEnd(step.winner?.endIndex ?? null);
+    setWinningSubarray(
+      step.winner
+        ? array.slice(step.winner.startIndex, step.winner.endIndex + 1)
+        : []
+    );
     if (step.result === "completed") {
       setAlgorithmState("completed");
-      setResultMessage(`Maximum subarray sum = ${step.maxSum}.`);
+      setResultMessage(
+        `Maximum subarray sum = ${step.maxSum}, subarray [${step.winner?.startIndex}, ${step.winner?.endIndex}].`
+      );
     } else {
       setAlgorithmState("idle");
       setResultMessage(null);
     }
-  }, [steps, currentStepIndex, algorithmState]);
+  }, [steps, currentStepIndex, algorithmState, array]);
 
   const handleStepBack = useCallback(() => {
     if (steps.length === 0) return;
@@ -554,9 +710,16 @@ export default function MaxSubarrayPage() {
     setComparisons(step.comparisons);
     setRecursionDepth(step.recursionDepth);
     setMaxSum(step.maxSum);
+    setWinningStart(step.winner?.startIndex ?? null);
+    setWinningEnd(step.winner?.endIndex ?? null);
+    setWinningSubarray(
+      step.winner
+        ? array.slice(step.winner.startIndex, step.winner.endIndex + 1)
+        : []
+    );
     setAlgorithmState("idle");
     setResultMessage(null);
-  }, [steps, currentStepIndex]);
+  }, [steps, currentStepIndex, array]);
 
   const handleReset = useCallback(() => {
     resetVisualizer();
@@ -621,7 +784,9 @@ export default function MaxSubarrayPage() {
 
           <div className="mt-4 rounded-2xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold text-[#4B5320]">Array Visualization</h2>
+              <h2 className="text-lg font-semibold text-[#4B5320]">
+                Array Visualization
+              </h2>
               <div className="rounded-full border border-[#AAB76A] bg-[#F1E8C7] px-3 py-1 text-xs font-medium text-[#556B2F]">
                 Current length: {array.length}
               </div>
@@ -657,6 +822,15 @@ export default function MaxSubarrayPage() {
                 </span>
               </div>
             )}
+
+            {currentStep?.winner && (
+              <div className="mt-3 flex items-center gap-2 text-sm text-[#4B5320]">
+                <span className="font-semibold">Winner:</span>
+                <span className="rounded-xl border border-[#4B5320] bg-[#4B5320]/20 px-2.5 py-1 font-mono text-[#4B5320]">
+                  [{currentStep.winner.startIndex}, {currentStep.winner.endIndex}] = {currentStep.winner.sum}
+                </span>
+              </div>
+            )}
           </div>
 
           {resultMessage && (
@@ -671,9 +845,7 @@ export default function MaxSubarrayPage() {
             <h3 className="text-lg font-semibold text-[#4B5320]">Controls</h3>
             <div className="mt-4">
               <AlgorithmControls
-                startDisabled={
-                  isLocked || algorithmState === "completed"
-                }
+                startDisabled={isLocked || algorithmState === "completed"}
                 pauseDisabled={!isRunning}
                 resumeDisabled={!isPaused}
                 resetDisabled={algorithmState === "idle" && steps.length === 0}
@@ -718,6 +890,18 @@ export default function MaxSubarrayPage() {
                   Max Sum
                 </p>
                 <p className="mt-1 font-mono text-lg text-[#4B5320]">{maxSum ?? "—"}</p>
+              </div>
+              <div className="rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] p-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
+                  Start Index
+                </p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">{winningStart ?? "—"}</p>
+              </div>
+              <div className="rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] p-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
+                  End Index
+                </p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">{winningEnd ?? "—"}</p>
               </div>
             </div>
           </div>
@@ -775,6 +959,27 @@ export default function MaxSubarrayPage() {
             </div>
           </div>
         </section>
+
+        {winningSubarray.length > 0 && (
+          <div className="mt-6 rounded-xl border border-[#4B5320] bg-[#F7F1DD]/30 p-4">
+            <h3 className="text-lg font-semibold text-[#4B5320]">
+              Winning Subarray
+            </h3>
+            <div className="mt-3 flex items-center gap-2 overflow-x-auto">
+              {winningSubarray.map((v, i) => (
+                <span
+                  key={i}
+                  className="px-3 py-2 rounded border border-[#4B5320] bg-[#4B5320]/10 text-[#4B5320] font-mono font-semibold"
+                >
+                  {v}
+                </span>
+              ))}
+            </div>
+            <p className="mt-2 text-sm text-[#556B2F]">
+              Indices [{winningStart}, {winningEnd}]
+            </p>
+          </div>
+        )}
       </div>
     </main>
   );
