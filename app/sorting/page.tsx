@@ -44,9 +44,9 @@ const sortingOptions: SortingOption[] = [
   },
   {
     title: "Merge Sort",
-    description: "Divide array in half, sort recursively, merge. Coming soon.",
+    description: "Divide array in half, sort recursively, merge.",
     href: "/sorting/merge-sort",
-    status: "Planned",
+    status: "Ready",
     icon: <TrendingUp className="h-4 w-4" />,
     preview: ["Split in half", "Sort each half", "Merge sorted halves"],
   },

@@ -161,3 +161,40 @@ Key differences from Bubble Sort and Selection Sort:
 5. **Adaptive**: Insertion Sort runs in O(n) on already-sorted input — each key is compared once and no shifts occur. This is visible as the `comparing` state being set once per pass with no subsequent `swapping` state.
 6. **At most n-1 shifts**: Each pass performs at most one shift per comparison step, but only when `arr[j] > key`.
 7. **Key held separately**: The key value is stored separately from the array. During shifts, position `i` is overwritten by `arr[j]`'s value. A separate key indicator above the array canvas shows the held key value and original index throughout the algorithm.
+
+### Merge Sort Visualization Specifics
+
+Merge Sort introduces the **auxiliary array**, a new visualization concept not used by Bubble Sort, Selection Sort, or Insertion Sort. The page renders two `ArrayCanvas` instances side by side:
+
+| Canvas | Purpose | Visible When |
+|--------|---------|--------------|
+| Main Array | The working array being sorted | Always |
+| Auxiliary Array | Temporary merge buffer | During merge/copy-back operations only |
+
+| State | Merge Sort Meaning |
+|-------|-------------------|
+| `comparing` | Left and right elements being compared during merge; also marks active subarrays during division |
+| `swapping` | Element being copied to/from auxiliary array; during copy-back, all range elements show `swapping` |
+| `active` | Current write position (`writeIdx`) or active range during division |
+| `sorted` | Completed merged range `[left, right]` |
+| `default` | Elements not currently involved |
+
+Key differences from Bubble/Selection/Insertion Sort:
+
+1. **Auxiliary array**: A second array canvas shows the merge buffer during merge operations. Cells being copied into the buffer show `swapping`; the write position shows `active`.
+2. **Recursive division**: Before any merging, the algorithm recursively divides the array. Each division step marks the current range `[left, right]` as `active` and shows the midpoint `mid`.
+3. **Base case**: Single-element ranges are marked `sorted` immediately.
+4. **Three-phase merge**: Each merge has comparison steps (`compare`), copy-to-auxiliary steps (`copy-to-aux`), and copy-back steps (`copy-back`). Statistics track comparisons, writes (each aux write and copy-back write), and merges completed.
+5. **Stability**: Uses `<=` comparison so equal elements from the left half are selected first.
+6. **Not adaptive**: Performs the same O(n log n) work regardless of input order — no early exit.
+7. **No in-place optimization**: Always uses O(n) auxiliary space.
+
+Merge Sort snapshots extend the existing step type with optional auxiliary-array fields (`auxArray`, `auxCellStates`) and merge-specific metadata (`rangeStart`, `rangeEnd`, `mid`, `leftIdx`, `rightIdx`, `writeIdx`, `phase`, `writes`, `merges`). All existing sorting algorithms remain unaffected because these fields are optional and only used by Merge Sort.
+
+## Adding Merge Sort
+
+1. Created `app/sorting/merge-sort/page.tsx` — follows the Insertion Sort pattern with recursive `mergeSortRecursive` and `merge` helpers generating precomputed snapshots.
+2. Added Merge Sort entry to `sortingOptions` in `app/sorting/page.tsx` (status: `"Ready"`).
+3. Added documentation to `docs/algorithms/merge-sort.md`.
+4. Updated this file (`docs/learning/06-sorting-visualization-system.md`) with Merge Sort visualization specifics.
+
