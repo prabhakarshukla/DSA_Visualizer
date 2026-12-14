@@ -28,9 +28,9 @@ const sortingOptions: SortingOption[] = [
   },
   {
     title: "Selection Sort",
-    description: "Find minimum element and place it at the front. Coming soon.",
+    description: "Find minimum element and place it at the front.",
     href: "/sorting/selection-sort",
-    status: "Planned",
+    status: "Ready",
     icon: <Clock className="h-4 w-4" />,
     preview: ["Find minimum", "Swap to front", "Repeat for rest"],
   },

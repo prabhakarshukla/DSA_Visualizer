@@ -105,9 +105,10 @@ All sorting algorithms in Phase 2 can reuse the following without modification:
 
 | State | Suitable for |
 |-------|--------------|
-| `comparing` | Any algorithm that compares two elements (Bubble, Insertion, Quick, Merge) |
+| `comparing` | Any algorithm that compares two elements (Bubble, Insertion, Quick, Merge, Selection) |
 | `swapping` | Any algorithm that exchanges elements (Bubble, Selection, Quick) |
 | `sorted` | Any algorithm that produces a sorted prefix/suffix (Bubble suffix, Selection prefix, Insertion prefix) |
+| `active` | Current candidate being tracked (Selection Sort minimum candidate) |
 | `default` | Elements not currently involved |
 
 ### Adding a New Sorting Algorithm
@@ -117,4 +118,24 @@ All sorting algorithms in Phase 2 can reuse the following without modification:
 3. Add an entry to the `sortingOptions` array in `app/sorting/page.tsx`.
 4. Add documentation to `docs/algorithms/<algorithm-name>.md`.
 
-No changes to `ArrayCanvas`, `ArrayCell`, or `AlgorithmControls` are needed for future sorting algorithms — all required cell states (`default`, `comparing`, `swapping`, `sorted`) already exist.
+No changes to `ArrayCanvas`, `ArrayCell`, or `AlgorithmControls` are needed for future sorting algorithms — all required cell states (`default`, `comparing`, `swapping`, `sorted`, `active`) already exist.
+
+### Selection Sort Visualization Specifics
+
+Selection Sort uses the cell states differently from Bubble Sort:
+
+| State | Selection Sort Meaning |
+|-------|----------------------|
+| `active` | Current minimum candidate `arr[minIndex]` — updated whenever a smaller element is found |
+| `comparing` | Element `arr[j]` currently being compared against `arr[minIndex]` |
+| `swapping` | Pair `arr[i]` and `arr[minIndex]` currently being exchanged |
+| `sorted` | Sorted prefix `arr[0..i]` — elements in their final positions |
+| `default` | Unsorted elements not currently involved |
+
+Key differences from Bubble Sort:
+
+1. **Sorted prefix vs. sorted suffix**: Selection Sort builds the sorted prefix from the left (`arr[0..i]`), while Bubble Sort builds the sorted suffix from the right (`arr[n-i..n-1]`).
+2. **Minimum candidate tracking**: The `active` state highlights `arr[minIndex]`, which changes whenever a smaller element is found during the inner scan.
+3. **Comparison pattern**: Selection Sort compares `arr[j]` against `arr[minIndex]` (not against an adjacent element), so both cells are highlighted but with different states — `arr[minIndex]` as `active` and `arr[j]` as `comparing`.
+4. **Fewer swaps**: Selection Sort performs at most n-1 swaps (only when `minIndex !== i`), compared to Bubble Sort's potentially O(n²) swaps.
+5. **No early exit**: Selection Sort always completes all n-1 passes regardless of input order — it is not adaptive.
