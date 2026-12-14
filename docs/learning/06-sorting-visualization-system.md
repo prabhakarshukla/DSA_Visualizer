@@ -216,6 +216,38 @@ Key differences from Bubble/Selection/Insertion/Merge Sort:
 
 Quick Sort snapshots extend the existing step type with partition-specific metadata (`low`, `high`, `pivotIndex`, `pivotValue`, `i`, `j`, `depth`, `phase`, `partitions`, `sortedPivots`). All existing sorting algorithms remain unaffected because these fields are optional and only used by Quick Sort.
 
+### Heap Sort Visualization Specifics
+
+Heap Sort is an **in-place** algorithm — it uses a single `ArrayCanvas` (no auxiliary array). It introduces **heap-based visualization** with a max heap structure tracked through the array.
+
+| State | Heap Sort Meaning |
+|-------|-------------------|
+| `active` | Current parent being heapified (`arr[i]`) |
+| `comparing` | Child element being compared against largest candidate |
+| `swapping` | Elements being exchanged (parent with child, or root with last element) |
+| `sorted` | Element in final sorted position (sorted suffix from extract phase) |
+| `default` | Elements not currently involved |
+
+Key differences from Bubble/Selection/Insertion/Merge/Quick Sort:
+
+1. **Heap structure**: The array is treated as a binary heap with index relationships: parent = `Math.floor((i-1)/2)`, left child = `2*i+1`, right child = `2*i+2`. Parent and child pointers are shown as separate indicators above the canvas.
+2. **Build heap phase**: Before any extraction, the algorithm builds a max heap by heapifying each non-leaf node from `Math.floor(n/2)-1` down to 0.
+3. **Extract phase**: After building the heap, the root (maximum) is repeatedly swapped with the last element of the active heap, heap size is reduced, and the new root is heapified.
+4. **Heapify-down**: Each heapify operation is an iterative sift-down that compares a parent with both children, swaps with the larger child if needed, and continues down the tree.
+5. **Two-stage algorithm**: Build heap is O(n), extract phase is O(n log n). Total is O(n log n) in all cases.
+6. **Not stable**: Swaps during heapify can reorder equal elements. The visualization does not attempt to track stability.
+7. **In-place**: No auxiliary array needed — a single `ArrayCanvas` renders the working array.
+8. **Persistent sorted suffix**: Every snapshot tracks all previously extracted positions. Once an element is extracted to the sorted suffix, it remains visually marked as `sorted` throughout all subsequent extractions.
+
+Heap Sort snapshots extend the existing step type with heap-specific metadata (`heapSize`, `parentIndex`, `leftChildIndex`, `rightChildIndex`, `largestIndex`, `stage`, `heapifyCount`, `extractedCount`, `phase`). All existing sorting algorithms remain unaffected because these fields are optional and only used by Heap Sort.
+
+### Adding Heap Sort
+
+1. Created `app/sorting/heap-sort/page.tsx` — follows the Quick Sort pattern with iterative `heapify` helper generating precomputed snapshots, plus a local binary heap tree visualization.
+2. Added Heap Sort entry to `sortingOptions` in `app/sorting/page.tsx` (status: `"Ready"`).
+3. Added documentation to `docs/algorithms/heap-sort.md`.
+4. Updated this file (`docs/learning/06-sorting-visualization-system.md`) with Heap Sort visualization specifics.
+
 ### Adding Quick Sort
 
 1. Created `app/sorting/quick-sort/page.tsx` — follows the Insertion Sort pattern with recursive `quickSortRecursive` helper generating precomputed snapshots.
