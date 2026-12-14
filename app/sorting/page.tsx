@@ -36,9 +36,9 @@ const sortingOptions: SortingOption[] = [
   },
   {
     title: "Insertion Sort",
-    description: "Build sorted portion one element at a time. Coming soon.",
+    description: "Build sorted portion one element at a time.",
     href: "/sorting/insertion-sort",
-    status: "Planned",
+    status: "Ready",
     icon: <SortAsc className="h-4 w-4" />,
     preview: ["Take next element", "Insert in correct spot", "Shift larger elements"],
   },

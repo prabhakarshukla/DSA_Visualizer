@@ -108,7 +108,7 @@ All sorting algorithms in Phase 2 can reuse the following without modification:
 | `comparing` | Any algorithm that compares two elements (Bubble, Insertion, Quick, Merge, Selection) |
 | `swapping` | Any algorithm that exchanges elements (Bubble, Selection, Quick) |
 | `sorted` | Any algorithm that produces a sorted prefix/suffix (Bubble suffix, Selection prefix, Insertion prefix) |
-| `active` | Current candidate being tracked (Selection Sort minimum candidate) |
+| `active` | Current candidate being tracked (Selection Sort minimum candidate, Insertion Sort key position) |
 | `default` | Elements not currently involved |
 
 ### Adding a New Sorting Algorithm
@@ -139,3 +139,25 @@ Key differences from Bubble Sort:
 3. **Comparison pattern**: Selection Sort compares `arr[j]` against `arr[minIndex]` (not against an adjacent element), so both cells are highlighted but with different states — `arr[minIndex]` as `active` and `arr[j]` as `comparing`.
 4. **Fewer swaps**: Selection Sort performs at most n-1 swaps (only when `minIndex !== i`), compared to Bubble Sort's potentially O(n²) swaps.
 5. **No early exit**: Selection Sort always completes all n-1 passes regardless of input order — it is not adaptive.
+
+### Insertion Sort Visualization Specifics
+
+Insertion Sort uses the cell states differently from both Bubble Sort and Selection Sort:
+
+| State | Insertion Sort Meaning |
+|-------|----------------------|
+| `active` | Current key position `arr[i]` — during pass start this is where the key starts; during insertion step this is `j + 1` where the key is inserted |
+| `comparing` | Element `arr[j]` currently compared against `key` |
+| `swapping` | Element `arr[j]` being shifted right to make room for key |
+| `sorted` | Sorted prefix `arr[0..i]` — elements in their final positions |
+| `default` | Unsorted elements not currently involved |
+
+Key differences from Bubble Sort and Selection Sort:
+
+1. **Sorted prefix**: Insertion Sort builds the sorted prefix from the left (`arr[0..i]`), same as Selection Sort but grows by inserting rather than selecting minimum.
+2. **Key tracking**: The `active` state highlights `arr[i]` (the key) during the pass start. During shifts, the key is removed from position `i` — `arr[i]` is overwritten by `arr[j]`'s value and marked `default` (or `swapping` if `j + 1 === i`). A separate key indicator above the array canvas shows the held key value and original index throughout the algorithm.
+3. **Comparison pattern**: Insertion Sort compares `arr[j]` against `key` (not against an adjacent element), so both cells are highlighted but with different states — `arr[j]` as `comparing` and `arr[i]` as `active`.
+4. **Shift instead of swap**: Insertion Sort shifts larger elements right (`arr[j + 1] = arr[j]`) rather than swapping two elements. The `swapping` state highlights the element being shifted right. When `j + 1 === i`, position `i` is also `swapping` since it's the destination of the shift.
+5. **Adaptive**: Insertion Sort runs in O(n) on already-sorted input — each key is compared once and no shifts occur. This is visible as the `comparing` state being set once per pass with no subsequent `swapping` state.
+6. **At most n-1 shifts**: Each pass performs at most one shift per comparison step, but only when `arr[j] > key`.
+7. **Key held separately**: The key value is stored separately from the array. During shifts, position `i` is overwritten by `arr[j]`'s value. A separate key indicator above the array canvas shows the held key value and original index throughout the algorithm.
