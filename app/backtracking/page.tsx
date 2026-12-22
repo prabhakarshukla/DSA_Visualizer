@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Database, Code2, RefreshCcw, Play } from "lucide-react";
+import { Database, Code2, RefreshCcw, Play, Zap } from "lucide-react";
 import type { ReactNode } from "react";
 import { VisualizerCard } from "@/components/visualizer-card";
 
@@ -35,6 +35,15 @@ const backtrackingOptions: BacktrackingOption[] = [
     status: "Ready",
     icon: <Play className="h-4 w-4" />,
     preview: ["Genuine backtracking", "Warnsdorff heuristic", "Visit every square"],
+  },
+  {
+    title: "Traveling Salesman",
+    description:
+      "Find the minimum-cost Hamiltonian cycle visiting every city exactly once and returning to start. Uses backtracking with safe pruning.",
+    href: "/backtracking/tsp",
+    status: "Ready",
+    icon: <Zap className="h-4 w-4" />,
+    preview: ["Weighted graph", "Safe pruning", "Optimal tour"],
   },
 ];
 
