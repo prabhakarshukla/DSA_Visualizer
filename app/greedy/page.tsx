@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { TrendingUp, CheckCircle2, Clock } from "lucide-react";
+import { TrendingUp, CheckCircle2, Clock, Code2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { VisualizerCard } from "@/components/visualizer-card";
 
@@ -33,6 +33,14 @@ const greedyOptions: GreedyOption[] = [
     status: "Ready",
     icon: <Clock className="h-4 w-4" />,
     preview: ["Sort by profit descending", "Place in latest available slot", "Skip unschedulable jobs"],
+  },
+  {
+    title: "Huffman Coding",
+    description: "Build optimal prefix-free binary codes using a greedy min-priority queue.",
+    href: "/greedy/huffman-coding",
+    status: "Ready",
+    icon: <Code2 className="h-4 w-4" />,
+    preview: ["Count frequencies", "Merge two minimum nodes", "Generate prefix-free codes"],
   },
 ];
 

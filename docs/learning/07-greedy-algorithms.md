@@ -12,6 +12,7 @@ Greedy algorithms make locally optimal choices at each step, with the hope that 
 |-----------|-------|--------|------------|
 | Fractional Knapsack | `/greedy/fractional-knapsack` | Ready | O(n log n) time, O(n) space |
 | Job Scheduling | `/greedy/job-scheduling` | Ready | O(n²) time, O(n) space |
+| Huffman Coding | `/greedy/huffman-coding` | Ready | O(n + Σ log Σ) time, O(Σ + n × L) space |
 
 ## Shared Architecture
 
@@ -146,17 +147,86 @@ Job Sequencing with Deadlines maximizes profit by scheduling jobs before their d
 - Negative or zero profit (skipped)
 - Deterministic tie-breaking (stable sort)
 
+## Huffman Coding
+
+Huffman Coding builds an optimal prefix-free binary code using a greedy min-priority queue. Characters with higher frequency get shorter codes.
+
+### Algorithm
+
+1. Count character frequencies from input text (or use user-provided frequency pairs).
+2. Create one leaf node per unique character.
+3. Insert all leaf nodes into a binary min-heap ordered by frequency.
+4. Repeatedly extract the two minimum-frequency nodes, merge them into a parent with combined frequency, and reinsert.
+5. The last remaining node is the root.
+6. Traverse the tree: left edge appends `0`, right edge appends `1`. Record each leaf's code.
+7. Encode the original text by replacing each character with its code.
+
+### Snapshot Fields
+
+| Field | Description |
+|-------|-------------|
+| `frequencyMap` | Character → frequency mapping |
+| `queue` | Current priority queue contents (ordered) |
+| `nodes` | All nodes created so far |
+| `edges` | Tree edges (parent → child with bit label) |
+| `currentExtracted` | Two nodes currently being merged |
+| `currentParent` | Newly created parent node |
+| `codes` | Character → Huffman code mapping |
+| `encodedText` | Final encoded bit sequence |
+| `phase` | `count-freq` / `build-queue` / `merge-nodes` / `build-tree` / `generate-codes` / `encode` / `complete` |
+| `comparisons` | Number of comparisons |
+| `merges` | Number of merge operations |
+| `uniqueChars` | Count of distinct characters |
+| `totalFrequency` | Sum of all frequencies |
+
+### Phases
+
+| Phase | Description |
+|-------|-------------|
+| `count-freq` | Counting character frequencies |
+| `build-queue` | Creating leaf nodes and building min-heap |
+| `merge-nodes` | Extracting two min nodes |
+| `build-tree` | Creating parent node |
+| `generate-codes` | Traversing tree to generate codes |
+| `encode` | Encoding original text |
+| `complete` | Algorithm finished |
+
+### Statistics
+
+- Comparisons
+- Merges
+- Unique characters
+- Total frequency
+- Original bits
+- Encoded bits
+- Compression ratio
+- Space saved
+
+### Edge Cases Handled
+
+- Empty input
+- Single unique character (code = `"0"`)
+- Repeated characters
+- Equal frequencies (deterministic tie-breaking by sequence number)
+- Spaces and punctuation
+- Unicode characters and emoji
+- Zero/negative/non-finite frequencies (rejected)
+- Duplicate manual character entries (rejected)
+
+### Deterministic Tie-Breaking
+
+Every node receives a globally increasing sequence number. The comparator prefers lower frequency first, then lower sequence number. This ensures reproducible snapshots.
+
 ## Implementation Decisions
 
 1. **Insertion sort for visualization**: Both algorithms use insertion sort to visualize the sorting phase, generating comparison and swap steps for educational purposes.
-
 2. **ItemBarCanvas shared component**: Created to avoid duplicating bar-rendering logic between the two greedy visualizers. Generic over item type `T` with `getLabel`, `getValue`, and `getMaxValue` callbacks.
-
 3. **Slot count limit**: Job Scheduling limits timeline slots to `min(max_deadline, number_of_jobs)` to keep visualizations readable.
-
 4. **Zero-weight item policy**: In Fractional Knapsack, positive-value zero-weight items have Infinite ratio and are always taken first without consuming capacity.
-
 5. **Non-positive profit/skip**: In both algorithms, items/jobs with non-positive value/profit are skipped since they cannot improve the objective.
+6. **Binary min-heap**: Huffman Coding uses a binary min-heap for the priority queue, with snapshots exposing queue contents in sorted order for readability.
+7. **Single character convention**: Code = `"0"` for a single unique character.
+8. **Input modes**: Both text input (auto frequency counting) and manual frequency entry are supported.
 
 ## Source Files
 
@@ -166,3 +236,4 @@ Job Sequencing with Deadlines maximizes profit by scheduling jobs before their d
 - `components/item-bar-canvas.tsx` — Shared item bar visualization component
 - `docs/algorithms/fractional-knapsack.md` — Fractional Knapsack documentation
 - `docs/algorithms/job-scheduling.md` — Job Scheduling documentation
+- `docs/algorithms/huffman-coding.md` — Huffman Coding documentation
