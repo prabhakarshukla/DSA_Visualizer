@@ -101,18 +101,18 @@ Added `pseudoRandom(seed)` to `lib/utils.ts` — a deterministic pseudo-random n
 
 ### Files Modified
 
-- `app/graphs/cycle-detection/page.tsx` — TS color types, Math.random → pseudoRandom
-- `app/graphs/dijkstra/page.tsx` — TS color types, Math.random → pseudoRandom, imports
-- `app/graphs/kruskal/page.tsx` — TS color types, prefer-const, unescaped entities, Math.random → pseudoRandom, imports
-- `app/graphs/prims/page.tsx` — TS color types, unescaped entities, Math.random → pseudoRandom, imports
-- `app/graphs/topological-sort/page.tsx` — TS color types, unescaped entities, Math.random → pseudoRandom, imports
+- `app/graphs/cycle-detection/page.tsx` — TS color types, `Math.random` → `pseudoRandom`
+- `app/graphs/dijkstra/page.tsx` — TS color types, `Math.random` → `pseudoRandom`, imports
+- `app/graphs/kruskal/page.tsx` — TS color types, prefer-const, unescaped entities, `Math.random` → `pseudoRandom`, imports
+- `app/graphs/prims/page.tsx` — TS color types, unescaped entities, `Math.random` → `pseudoRandom`, imports
+- `app/graphs/topological-sort/page.tsx` — TS color types, unescaped entities, `Math.random` → `pseudoRandom`, imports
 - `app/graphs/traversal/page.tsx` — TS color types
-- `app/graphs/bellman-ford/page.tsx` — Date.now → 0, applyTimelineSnapshot ordering, Math.random → pseudoRandom, imports
-- `app/graphs/page.tsx` — Fixed /graphs/mst broken link, status badges
+- `app/graphs/bellman-ford/page.tsx` — `Date.now` → `0`, `applyTimelineSnapshot` ordering, `Math.random` → `pseudoRandom`, imports
+- `app/graphs/page.tsx` — Fixed `/graphs/mst` broken link, status badges
 - `app/page.tsx` — Status badges for Trees and Graphs
-- `app/trees/binary/page.tsx` — Ref during render → useEffect, imports
-- `lib/utils.ts` — Added pseudoRandom utility
-- `next.config.ts` — Removed ignoreBuildErrors: true
+- `app/trees/binary/page.tsx` — Ref during render → `useEffect`, imports
+- `lib/utils.ts` — Added `pseudoRandom` utility
+- `next.config.ts` — Removed `ignoreBuildErrors: true`
 
 ### Files Created
 
@@ -128,9 +128,11 @@ The following were identified but intentionally left for a future phase:
 1. **73 lint warnings** — unused imports and variables across multiple files (non-critical)
 2. **Duplicate graph rendering** — traversal page uses inline SVG instead of graph-engine; `generateNodePosition` defined in multiple places
 3. **Empty/dead files** — `lib/data.ts`, `components/educational-panel/algorithm-content.ts` (0 bytes), `components/educational-panel/EducationalPanel.tsx` (1-line placeholder)
-4. **Unimplemented modules** — Sorting ("coming soon" text), Binary Search (marked "Planned" but no implementation)
+4. **Unimplemented modules** — Sorting (`"coming soon"` text), Binary Search (marked `"Planned"` but no implementation)
 5. **Traversal page missing controls** — no Pause/Resume/Step Back/Step Forward (unlike other graph algorithms)
 6. **No test suite** — no test files exist
+
+---
 
 ## Phase 2: Searching & Sorting (Milestone 1)
 
@@ -159,16 +161,13 @@ The following were identified but intentionally left for a future phase:
 
 #### Searching & Sorting Overview
 
-- **`app/searching-sorting/page.tsx`** — replaced `PlaceholderPage` with a real overview page showing Linear Search (status: "Ready") and Binary Search (status: "Planned", coming soon) tiles using `VisualizerCard`.
-
-#### Homepage Status Badge
-
+- **`app/searching-sorting/page.tsx`** — replaced `PlaceholderPage` with a real overview page showing Linear Search (status: `"Ready"`) and Binary Search (status: `"Planned"`, coming soon) tiles using `VisualizerCard`.
 - **`app/page.tsx`** — Searching & Sorting module badge changed from `"Planned"` to `"Ready"` because Linear Search is now implemented.
 
 #### Documentation Created
 
 - `docs/algorithms/linear-search.md` — what Linear Search is, real-world analogy, algorithm steps, pseudocode, dry-run examples, complexity table, edge cases, implementation details, source file reference.
-- `docs/learning/04-array-visualization-system.md` — why ArrayCanvas was created, component structure, props/types, cell state representation, Framer Motion usage, reuse guide for future algorithms.
+- `docs/learning/04-array-visualization-system.md` — why `ArrayCanvas` was created, component structure, props/types, cell state representation, Framer Motion usage, reuse guide for future algorithms.
 - `docs/learning/05-algorithm-playback-system.md` — precomputed visualization steps, timeline state, play/pause/resume, step forward/backward, reset, speed control, state-to-UI synchronization.
 
 #### Build Configuration
@@ -186,7 +185,7 @@ The following were identified but intentionally left for a future phase:
 ### Files Modified
 
 - `app/searching-sorting/page.tsx` — replaced placeholder with overview (Linear Search Ready, Binary Search Planned)
-- `app/page.tsx` — Searching & Sorting badge "Planned" → "Ready"
+- `app/page.tsx` — Searching & Sorting badge `"Planned"` → `"Ready"`
 
 ### Files Created
 
@@ -202,9 +201,11 @@ The following were identified but intentionally left for a future phase:
 
 ### Remaining Issues (Documented, Not Fixed)
 
-- Sorting module (`/sorting`) still shows "coming soon" — planned for Milestones 3-4.
+- Sorting module (`/sorting`) still shows `"coming soon"` — planned for Milestones 3-4.
 - 73 lint warnings from Phase 1 (unused imports/variables — non-critical).
 - No automated test suite — manual verification only.
+
+---
 
 ## Phase 2: Searching & Sorting (Milestone 2)
 
@@ -230,7 +231,7 @@ The following were identified but intentionally left for a future phase:
 
 #### Searching & Sorting Overview
 
-- **`app/searching-sorting/page.tsx`** — Binary Search badge changed from `"Planned"` to `"Ready"`; description updated to remove "Coming soon."
+- **`app/searching-sorting/page.tsx`** — Binary Search badge changed from `"Planned"` to `"Ready"`; description updated to remove `"Coming soon."`
 
 #### Documentation Created
 
@@ -252,7 +253,7 @@ The following were identified but intentionally left for a future phase:
 
 ### Files Modified
 
-- `components/array-visualizer/types.ts` — added `"eliminated"` CellState + color
+- `components/array-visualizer/types.ts` — added `"eliminated"` `CellState` + color
 - `app/searching-sorting/page.tsx` — Binary Search badge `"Planned"` → `"Ready"`
 - `docs/development/changelog.md` — this file
 
@@ -263,9 +264,11 @@ The following were identified but intentionally left for a future phase:
 
 ### Remaining Issues (Documented, Not Fixed)
 
-- Sorting module (`/sorting`): Bubble Sort and Selection Sort implemented; Insertion, Merge, Quick, Heap still "coming soon" — planned for Milestones 3-4.
+- Sorting module (`/sorting`): Bubble Sort and Selection Sort implemented; Insertion, Merge, Quick, Heap still `"Planned"` — planned for Milestones 3-4.
 - 91 lint warnings (unused imports/variables — non-critical).
 - No automated test suite — manual verification only.
+
+---
 
 ## Phase 2: Searching & Sorting (Milestone 4)
 
@@ -320,9 +323,11 @@ The following were identified but intentionally left for a future phase:
 
 ### Remaining Issues (Documented, Not Fixed)
 
-- Sorting module: Insertion, Merge, Quick, Heap Sort still "Planned" — not implemented yet.
+- Sorting module: Insertion, Merge, Quick, Heap Sort still `"Planned"` — not implemented yet.
 - 91 lint warnings (unused imports/variables — non-critical).
 - No automated test suite — manual verification only.
+
+---
 
 ## Phase 2: Searching & Sorting (Milestone 5)
 
@@ -380,9 +385,11 @@ The following were identified but intentionally left for a future phase:
 
 ### Remaining Issues (Documented, Not Fixed)
 
-- Sorting module: Merge, Quick, Heap Sort still "Planned" — not implemented yet.
+- Sorting module: Merge, Quick, Heap Sort still `"Planned"` — not implemented yet.
 - 91 lint warnings (unused imports/variables — non-critical).
 - No automated test suite — manual verification only.
+
+---
 
 ## Phase 2: Searching & Sorting (Milestone 6)
 
@@ -397,7 +404,7 @@ The following were identified but intentionally left for a future phase:
   - Two `ArrayCanvas` instances side by side: Main Array (always visible) and Auxiliary Array (visible during merge/copy-back operations only).
   - Controls: Start, Pause, Resume, Reset, Step Forward, Step Backward, speed slider, Generate Random Array.
   - Input: editable comma-separated array values.
-  - Edge cases handled: empty array, single element, duplicates, negative values, odd-length arrays, even-length arrays, already sorted (O(n log n)), reverse sorted (O(n log n)).
+  - Edge cases handled: empty array, single element, duplicates, negative values, odd-length arrays, even-length arrays, already sorted (O(n log n)), reverse sorted (O(n log n)), all-equal array.
   - Does not mutate the original input array during execution.
   - Stability preserved: uses `<=` comparison so equal elements from left half are selected first.
   - Pseudocode panel with active line highlighting.
@@ -440,9 +447,11 @@ The following were identified but intentionally left for a future phase:
 
 ### Remaining Issues (Documented, Not Fixed)
 
-- Sorting module: Quick, Heap Sort still "Planned" — not implemented yet.
+- Sorting module: Quick, Heap Sort still `"Planned"` — not implemented yet.
 - 91 lint warnings (unused imports/variables — non-critical).
 - No automated test suite — manual verification only.
+
+---
 
 ## Phase 2: Searching & Sorting (Milestone 7)
 
@@ -501,9 +510,11 @@ The following were identified but intentionally left for a future phase:
 
 ### Remaining Issues (Documented, Not Fixed)
 
-- Sorting module: Heap Sort still "Planned" — not implemented yet.
+- Sorting module: Heap Sort still `"Planned"` — not implemented yet.
 - 91 lint warnings (unused imports/variables — non-critical).
 - No automated test suite — manual verification only.
+
+---
 
 ## Phase 2: Searching & Sorting (Milestone 7 — Fix)
 
@@ -526,6 +537,8 @@ The following were identified but intentionally left for a future phase:
 | `npx tsc --noEmit` | 0 errors |
 | `npm run lint` | 0 errors (warnings remain) |
 | `npm run build` | Passes — all static pages generated including `/sorting/quick-sort` |
+
+---
 
 ## Phase 2: Searching & Sorting (Milestone 8)
 
@@ -586,6 +599,8 @@ The following were identified but intentionally left for a future phase:
 
 - 91 lint warnings (unused imports/variables — non-critical).
 - No automated test suite — manual verification only.
+
+---
 
 ## Phase 3: Searching & Sorting (Milestone 9)
 
@@ -667,6 +682,8 @@ The following were identified but intentionally left for a future phase:
 - 91 lint warnings (unused imports/variables — non-critical).
 - No automated test suite — manual verification only.
 
+---
+
 ## Phase 3 Milestone 1 — Maximum Subarray Winning Indices
 
 ### Changes Made
@@ -712,6 +729,8 @@ The following were identified but intentionally left for a future phase:
 | `[-5,-1,-3]` | -1 | `[-1]` [1,1] | PASS |
 | `[1,2,-3,3]` | 3 | `[1,2]` [0,1] | PASS (tie-break: smaller start) |
 | `[5,-5,5]` | 5 | `[5]` [0,0] | PASS (tie-break: smaller start) |
+
+---
 
 ## Phase 3: Greedy Algorithms (Milestone 9)
 
@@ -790,6 +809,8 @@ The following were identified but intentionally left for a future phase:
 - 91 lint warnings (unused imports/variables — non-critical).
 - No automated test suite — manual verification only.
 
+---
+
 ## Phase 3: Greedy Algorithms (Milestone 3)
 
 ### Changes Made
@@ -845,6 +866,8 @@ The following were identified but intentionally left for a future phase:
 - 91 lint warnings (unused imports/variables — non-critical).
 - No automated test suite — manual verification only.
 
+---
+
 ## Phase 3: Dynamic Programming (Milestone 4)
 
 ### Changes Made
@@ -898,3 +921,56 @@ The following were identified but intentionally left for a future phase:
 - 91 lint warnings (unused imports/variables — non-critical).
 - No automated test suite — manual verification only.
 
+---
+
+## Phase 3: Backtracking Algorithms (Milestone 5)
+
+### Changes Made
+
+#### N-Queens Visualizer
+
+- **`app/backtracking/n-queens/page.tsx`** — full step-by-step N-Queens visualizer:
+  - Genuine backtracking algorithm: places queens row by row, checks column and diagonal conflicts, backtracks when no safe position exists.
+  - Precomputed timeline of `NQueensStep` snapshots generated by `generateSteps(n)` (pure function).
+  - Each step contains: board state, placed queens, current row/column, isSafe flag, candidate column, solutions found, comparisons, placements, backtracks, phase (`placing`/`backtracking`/`complete`), explanation, pseudocode line, result, timestamp.
+  - N×N chessboard visualization with alternating cell colors, queen icons (♕), current candidate highlighting, conflict highlighting, placed queen highlighting.
+  - Controls: Start, Pause, Resume, Reset, Step Forward, Step Backward, speed slider, Random N, board size input (1-10).
+  - Edge cases handled: N=1 (one solution), N=2 and N=3 (zero solutions), N=4 (two solutions), N=5 (ten solutions), N=6 (four solutions), larger N up to 10.
+  - Does not mutate the original board during execution.
+  - Each queen placed at most once per row (genuine backtracking, not precomputed solutions).
+  - Pseudocode panel with active line highlighting.
+  - Statistics: comparisons, placements, backtracks, solutions found, current row.
+  - Complexity panel: O(N!) time, O(N²) space.
+
+#### Backtracking Overview
+
+- **`app/backtracking/page.tsx`** — new backtracking algorithms overview page with N-Queens entry (status: `Ready`).
+
+#### Documentation Created
+
+- `docs/algorithms/n-queens.md` — problem statement, core intuition, algorithm steps, pseudocode, dry run for N=4, complexity, edge cases, implementation decisions, source file reference.
+- `docs/learning/09-backtracking-algorithms.md` — backtracking overview covering overlapping subproblems, optimal substructure, state-space tree, pruning, snapshot mapping.
+
+#### Verification Results
+
+| Check | Result |
+|-------|--------|
+| `npx tsc --noEmit` | 0 errors |
+| `npm run lint` | 0 errors (warnings remain) |
+| `npm run build` | Passes — `/backtracking/n-queens` route generated |
+
+### Files Modified
+
+- `app/backtracking/page.tsx` — new file
+- `docs/development/changelog.md` — this file
+- `docs/learning/09-backtracking-algorithms.md` — new file
+
+### Files Created
+
+- `app/backtracking/n-queens/page.tsx`
+- `docs/algorithms/n-queens.md`
+
+### Remaining Issues (Documented, Not Fixed)
+
+- 91 lint warnings (unused imports/variables — non-critical).
+- No automated test suite — manual verification only.
