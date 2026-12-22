@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Database, Code2, RefreshCcw } from "lucide-react";
+import { Database, Code2, RefreshCcw, Play } from "lucide-react";
 import type { ReactNode } from "react";
 import { VisualizerCard } from "@/components/visualizer-card";
 
@@ -26,6 +26,15 @@ const backtrackingOptions: BacktrackingOption[] = [
     status: "Ready",
     icon: <RefreshCcw className="h-4 w-4" />,
     preview: ["Place queens row by row", "Backtrack on conflict", "Find all solutions"],
+  },
+  {
+    title: "Knight's Tour",
+    description:
+      "Move a knight across an N×N board so it visits every square exactly once. Uses backtracking with optional Warnsdorff's heuristic.",
+    href: "/backtracking/knights-tour",
+    status: "Ready",
+    icon: <Play className="h-4 w-4" />,
+    preview: ["Genuine backtracking", "Warnsdorff heuristic", "Visit every square"],
   },
 ];
 
