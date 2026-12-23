@@ -204,6 +204,16 @@ export const ALGORITHMS: AlgorithmEntry[] = [
     preview: ["Negative weights OK", "Detect neg cycles", "(O(VE))"],
   },
   {
+    id: "graphs-biconnected-components",
+    title: "Biconnected Components",
+    description: "Tarjan's DFS algorithm finds vertex-biconnected components using discovery times, low-link values, and an edge stack.",
+    href: "/graphs/biconnected-components",
+    category: "Graph Algorithms",
+    status: "Ready",
+    icon: "Share2",
+    preview: ["Discovery time", "Low-link values", "Articulation points"],
+  },
+  {
     id: "graphs-floyd-warshall",
     title: "Floyd-Warshall Algorithm",
     description: "Find shortest paths between all pairs of vertices.",
