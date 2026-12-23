@@ -409,6 +409,16 @@ export const ALGORITHMS: AlgorithmEntry[] = [
     icon: "Search",
     preview: ["Character comparison", "Pattern alignment", "All occurrences"],
   },
+  {
+    id: "strings-boyer-moore",
+    title: "Boyer-Moore String Matching",
+    description: "Fast string matching using bad character and good suffix heuristics to skip ahead.",
+    href: "/strings/boyer-moore",
+    category: "String Matching",
+    status: "Ready",
+    icon: "Zap",
+    preview: ["Bad character heuristic", "Good suffix heuristic", "Right-to-left scan"],
+  },
 ];
 
 /**
