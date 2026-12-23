@@ -43,7 +43,7 @@ export function HowItWorks() {
                 transition={{ duration: 0.5, delay: i * 0.12 }}
                 className="relative rounded-3xl border border-border bg-card p-7 text-center shadow-[0_12px_36px_-22px_rgb(52_51_31_/_0.45)]"
               >
-                <span className="absolute right-5 top-5 font-heading text-4xl font-extrabold text-primary/15">
+                <span className="absolute right-5 top-5 font-heading text-4xl font-bold text-[#4B5320]/80">
                   0{i + 1}
                 </span>
                 <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">

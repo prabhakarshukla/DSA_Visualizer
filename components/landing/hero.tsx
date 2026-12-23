@@ -1,9 +1,9 @@
-"use client"
+"use client";
 
-import { motion } from "motion/react"
-import { ArrowRight, Play, Sparkles } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { VisualizerMockup } from "./visualizer-mockup"
+import { motion } from "motion/react";
+import { ArrowRight, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { VisualizerMockup } from "./visualizer-mockup";
 
 export function Hero() {
   return (
@@ -61,18 +61,13 @@ export function Hero() {
             transition={{ duration: 0.6, delay: 0.24 }}
             className="mt-8 flex flex-col gap-3 sm:flex-row"
           >
-            <Button size="lg" className="gap-2 rounded-xl px-6 text-base font-semibold shadow-sm">
-              <Play className="size-4" />
-              Start Visualizing
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="gap-2 rounded-xl border-border bg-card px-6 text-base font-semibold"
+            <Link
+              href="/algorithms"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-base font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
             >
-              Explore Algorithms
               <ArrowRight className="size-4" />
-            </Button>
+              Explore Algorithms
+            </Link>
           </motion.div>
 
           <motion.div
@@ -98,5 +93,5 @@ export function Hero() {
         </motion.div>
       </div>
     </section>
-  )
+  );
 }

@@ -7,7 +7,7 @@ import { Reveal } from "./reveal"
 
 const faqs = [
   {
-    q: "Is DSA Visualizer Lite free to use?",
+    q: "Is DSA Visualizer free to use?",
     a: "Yes. It is completely free and open source. You can use every visualizer without an account and even contribute on GitHub.",
   },
   {

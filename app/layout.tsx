@@ -15,7 +15,7 @@ const jakarta = Plus_Jakarta_Sans({
 })
 
 export const metadata: Metadata = {
-  title: 'DSA Visualizer Lite — Learn Data Structures & Algorithms Visually',
+  title: 'DSA Visualizer — Learn Data Structures & Algorithms Visually',
   description:
     'Master DSA concepts through beautiful interactive animations. Visualize sorting, graphs, trees, stacks, queues and arrays step-by-step.',
   generator: 'v0.app',
