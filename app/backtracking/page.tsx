@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Database, Code2, RefreshCcw, Play, Zap } from "lucide-react";
+import { Database, Code2, RefreshCcw, Play, Zap, Shuffle } from "lucide-react";
 import type { ReactNode } from "react";
 import { VisualizerCard } from "@/components/visualizer-card";
 
@@ -44,6 +44,15 @@ const backtrackingOptions: BacktrackingOption[] = [
     status: "Ready",
     icon: <Zap className="h-4 w-4" />,
     preview: ["Weighted graph", "Safe pruning", "Optimal tour"],
+  },
+  {
+    title: "15-Puzzle",
+    description:
+      "Slide tiles 1–15 into order using IDA* (Iterative Deepening A*) with Manhattan Distance heuristic.",
+    href: "/backtracking/15-puzzle",
+    status: "Ready",
+    icon: <Shuffle className="h-4 w-4" />,
+    preview: ["IDA* search", "Manhattan heuristic", "Sliding tiles"],
   },
 ];
 
