@@ -398,6 +398,17 @@ export const ALGORITHMS: AlgorithmEntry[] = [
     icon: "Shuffle",
     preview: ["IDA* search", "Manhattan heuristic", "Sliding tiles"],
   },
+  // Strings
+  {
+    id: "strings-brute-force",
+    title: "Brute Force String Matching",
+    description: "Naive string matching: slide pattern across text, comparing character by character.",
+    href: "/strings/brute-force",
+    category: "String Matching",
+    status: "Ready",
+    icon: "Search",
+    preview: ["Character comparison", "Pattern alignment", "All occurrences"],
+  },
 ];
 
 /**
