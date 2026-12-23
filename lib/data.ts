@@ -419,6 +419,16 @@ export const ALGORITHMS: AlgorithmEntry[] = [
     icon: "Zap",
     preview: ["Bad character heuristic", "Good suffix heuristic", "Right-to-left scan"],
   },
+  {
+    id: "strings-kmp",
+    title: "Knuth–Morris–Pratt",
+    description: "Linear-time string matching using an LPS (Longest Prefix-Suffix) array to skip ahead.",
+    href: "/strings/kmp",
+    category: "String Matching",
+    status: "Ready",
+    icon: "RefreshCcw",
+    preview: ["LPS preprocessing", "Right-to-left skip", "Linear time"],
+  },
 ];
 
 /**
