@@ -1,9 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { motion } from "motion/react";
-import { Star, Menu, Play, X } from "lucide-react";
+import {
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  Menu,
+  Play,
+  Star,
+  UserPlus,
+  X,
+} from "lucide-react";
 import Link from "next/link";
+import type { User } from "@supabase/supabase-js";
+import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { logoutAction } from "@/app/auth/actions";
 
 const links = [
   { label: "Home", href: "/" },
@@ -13,23 +26,11 @@ const links = [
 
 const GITHUB_URL = "https://github.com/prabhakarshukla/DSA_Visualizer";
 
-function GitHubButton({ className }: { className?: string }) {
-  return (
-    <a
-      href={GITHUB_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`inline-flex items-center gap-2 rounded-xl border border-border bg-transparent px-4 py-2 text-sm font-medium text-[#556B2F] transition-colors hover:bg-accent hover:text-accent-foreground ${className ?? ""}`}
-    >
-      <Star className="size-4" />
-      Star on GitHub
-    </a>
-  );
-}
-
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoggingOut, startLogoutTransition] = useTransition();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -37,6 +38,45 @@ export function Navbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured()) {
+      return;
+    }
+
+    let active = true;
+    const supabase = createClient();
+
+    supabase.auth
+      .getUser()
+      .then(({ data, error }) => {
+        if (!active) return;
+        setUser(error ? null : data.user);
+      })
+      .catch(() => {
+        if (!active) return;
+        setUser(null);
+      });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      setUser(session?.user ?? null);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const handleLogout = () => {
+    setOpen(false);
+    startLogoutTransition(async () => {
+      await logoutAction();
+    });
+  };
 
   const navClasses = scrolled
     ? "border border-border/70 bg-background/70 shadow-[0_8px_30px_rgb(52_51_31_/_0.08)] backdrop-blur-xl"
@@ -87,7 +127,43 @@ export function Navbar() {
         </ul>
 
         <div className="hidden items-center gap-2 lg:flex">
-          <GitHubButton className="gap-2 rounded-xl border-border font-medium" />
+          {user ? (
+            <>
+              <Link
+                href="/my-progress"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-sm font-medium text-[#4B5320] transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <LayoutDashboard className="size-4" />
+                My Progress
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={isLoggingOut}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#7D8F3B] px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-[#556B2F] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <LogOut className="size-4" />
+                {isLoggingOut ? "Logging out..." : "Logout"}
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-transparent px-3.5 py-2 text-sm font-medium text-[#556B2F] transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <LogIn className="size-4" />
+                Login
+              </Link>
+              <Link
+                href="/signup"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#7D8F3B] px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-[#556B2F]"
+              >
+                <UserPlus className="size-4" />
+                Sign Up
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -130,8 +206,47 @@ export function Navbar() {
               </a>
             </li>
           </ul>
-          <div className="mt-2 grid gap-2">
-            <GitHubButton className="w-full gap-2 border-border font-medium" />
+          <div className="mt-2 grid gap-2 border-t border-border pt-2">
+            {user ? (
+              <>
+                <Link
+                  href="/my-progress"
+                  onClick={() => setOpen(false)}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-[#FBF7E9] px-4 py-2.5 text-sm font-medium text-[#4B5320] hover:bg-accent"
+                >
+                  <LayoutDashboard className="size-4" />
+                  My Progress
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={isLoggingOut}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#7D8F3B] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#556B2F] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <LogOut className="size-4" />
+                  {isLoggingOut ? "Logging out..." : "Logout"}
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  onClick={() => setOpen(false)}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-[#FBF7E9] px-4 py-2.5 text-sm font-medium text-[#556B2F] hover:bg-accent"
+                >
+                  <LogIn className="size-4" />
+                  Login
+                </Link>
+                <Link
+                  href="/signup"
+                  onClick={() => setOpen(false)}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#7D8F3B] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#556B2F]"
+                >
+                  <UserPlus className="size-4" />
+                  Sign Up
+                </Link>
+              </>
+            )}
           </div>
         </motion.div>
       )}
