@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { Shuffle } from "lucide-react";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { StepExplanationCard } from "@/components/learning/step-explanation-card";
+import { SEARCHING_SORTING_BEGINNER_GUIDES } from "@/lib/learning/searching-sorting";
 import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
@@ -564,6 +567,7 @@ export default function MaxSubarrayPage() {
 
   const cancelRef = useRef(false);
   const pauseRef = useRef(false);
+  const runIdRef = useRef(0);
 
   const currentStep = steps[currentStepIndex] ?? null;
   const isRunning = algorithmState === "running";
@@ -585,6 +589,7 @@ export default function MaxSubarrayPage() {
   };
 
   const resetVisualizer = useCallback(() => {
+    runIdRef.current += 1;
     cancelRef.current = true;
     pauseRef.current = false;
     setAlgorithmState("idle");
@@ -616,6 +621,7 @@ export default function MaxSubarrayPage() {
       return;
     }
 
+    const runId = ++runIdRef.current;
     cancelRef.current = false;
     pauseRef.current = false;
     setAlgorithmState("running");
@@ -626,11 +632,11 @@ export default function MaxSubarrayPage() {
     setCurrentStepIndex(0);
 
     for (let i = 0; i < generatedSteps.length; i += 1) {
-      if (cancelRef.current) return;
+      if (cancelRef.current || runIdRef.current !== runId) return;
 
       while (pauseRef.current) {
         await speedSleep(100);
-        if (cancelRef.current) return;
+        if (cancelRef.current || runIdRef.current !== runId) return;
       }
 
       setCurrentStepIndex(i);
@@ -833,6 +839,61 @@ export default function MaxSubarrayPage() {
             )}
           </div>
 
+          {currentStep && (
+            <StepExplanationCard
+              operation={
+                currentStep.phase === "divide"
+                  ? "Divide Subarray"
+                  : currentStep.phase === "conquer-left"
+                    ? "Conquer Left Subarray"
+                    : currentStep.phase === "conquer-right"
+                      ? "Conquer Right Subarray"
+                      : currentStep.phase === "crossing"
+                        ? "Evaluate Crossing Subarray"
+                        : currentStep.phase === "combine"
+                          ? "Combine Left, Right, and Crossing Results"
+                          : "Complete — Maximum Subarray Found"
+              }
+              why={
+                currentStep.phase === "divide"
+                  ? "Break the problem into smaller halves until single-element base cases are reached."
+                  : currentStep.phase === "conquer-left"
+                    ? "Recursively find the maximum subarray sum inside the left half."
+                    : currentStep.phase === "conquer-right"
+                      ? "Recursively find the maximum subarray sum inside the right half."
+                      : currentStep.phase === "crossing"
+                        ? "Check streaks that start in the left half and cross the midpoint into the right half."
+                        : currentStep.phase === "combine"
+                          ? "Compare the best left, best right, and best crossing subarray sums to pick the overall winner."
+                          : "All recursive subproblems and crossing checks have finished."
+              }
+              details={[
+                currentStep.explanation,
+                ...(currentStep.low !== null && currentStep.high !== null
+                  ? [`Active range: indices [${currentStep.low}..${currentStep.high}]${currentStep.mid !== null ? `, midpoint mid = ${currentStep.mid}` : ""}.`]
+                  : []),
+                ...(currentStep.crossLow !== null && currentStep.crossHigh !== null
+                  ? [`Crossing window: indices [${currentStep.crossLow}..${currentStep.crossHigh}].`]
+                  : []),
+                ...(currentStep.winner
+                  ? [`Current best subarray: [${currentStep.winner.startIndex}..${currentStep.winner.endIndex}] with sum = ${currentStep.winner.sum}.`]
+                  : []),
+              ]}
+              stateLabel="Current array"
+              stateValue={`[${currentStep.array.join(", ")}]`}
+              nextStep={
+                currentStep.result === "completed"
+                  ? "Execution complete. Press Reset or change inputs to try another array."
+                  : currentStep.phase === "divide"
+                    ? "Solve left and right halves, then scan across the midpoint."
+                    : currentStep.phase === "crossing"
+                      ? "Finish crossing scan and compare left, right, and crossing sums."
+                      : "Return the winning subarray up to the parent recursive call."
+              }
+              timeComplexity="O(n log n)"
+            />
+          )}
+
           {resultMessage && (
             <div className="mt-4 rounded-xl border border-[#AAB76A] bg-[#F7F1DD] p-3">
               <p className="text-sm font-medium text-[#4B5320]">{resultMessage}</p>
@@ -889,24 +950,24 @@ export default function MaxSubarrayPage() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
                   Max Sum
                 </p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">{maxSum ?? "â€”"}</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">{maxSum ?? "—"}</p>
               </div>
               <div className="rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] p-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
                   Start Index
                 </p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">{winningStart ?? "â€”"}</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">{winningStart ?? "—"}</p>
               </div>
               <div className="rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] p-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
                   End Index
                 </p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">{winningEnd ?? "â€”"}</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">{winningEnd ?? "—"}</p>
               </div>
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
+          <div className="rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
             <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
             <div className="mt-3 space-y-1 font-mono text-sm leading-6 text-[#F7F1DD]/95">
               {pseudocode.map((line, index) => {
@@ -980,6 +1041,8 @@ export default function MaxSubarrayPage() {
             </p>
           </div>
         )}
+
+        <BeginnerGuidePanel guide={SEARCHING_SORTING_BEGINNER_GUIDES["max-subarray"]} />
       </div>
     </main>
   );

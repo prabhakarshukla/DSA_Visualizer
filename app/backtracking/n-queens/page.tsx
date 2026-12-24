@@ -1,7 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Shuffle } from "lucide-react";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { StepExplanationCard } from "@/components/learning/step-explanation-card";
+import { BACKTRACKING_STRINGS_BEGINNER_GUIDES } from "@/lib/learning/backtracking-strings";
 import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
@@ -316,6 +320,8 @@ export default function NQueensPage() {
 
   const cancelRef = useRef(false);
   const pauseRef = useRef(false);
+  const runIdRef = useRef(0);
+  const shouldReduceMotion = useReducedMotion();
 
   const currentStep = steps[currentStepIndex] ?? null;
   const isRunning = algorithmState === "running";
@@ -336,6 +342,7 @@ export default function NQueensPage() {
   };
 
   const resetVisualizer = useCallback(() => {
+    runIdRef.current += 1;
     cancelRef.current = true;
     pauseRef.current = false;
     setAlgorithmState("idle");
@@ -361,6 +368,7 @@ export default function NQueensPage() {
       return;
     }
 
+    const runId = ++runIdRef.current;
     cancelRef.current = false;
     pauseRef.current = false;
     setAlgorithmState("running");
@@ -371,11 +379,11 @@ export default function NQueensPage() {
     setCurrentStepIndex(0);
 
     for (let i = 0; i < generatedSteps.length; i += 1) {
-      if (cancelRef.current) return;
+      if (cancelRef.current || runIdRef.current !== runId) return;
 
       while (pauseRef.current) {
         await speedSleep(100);
-        if (cancelRef.current) return;
+        if (cancelRef.current || runIdRef.current !== runId) return;
       }
 
       setCurrentStepIndex(i);
@@ -505,7 +513,7 @@ export default function NQueensPage() {
             N-Queens Visualizer
           </h1>
           <p className="mt-3 max-w-3xl text-[#556B2F]">
-            Place N queens on an NÃ—N chessboard so that no two queens attack each other.
+            Place N queens on an N×N chessboard so that no two queens attack each other.
             Uses backtracking to explore all valid solutions.
           </p>
 
@@ -537,43 +545,130 @@ export default function NQueensPage() {
         <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.08)]">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold text-[#4B5320]">NÃ—N Board</h2>
+              <h2 className="text-lg font-semibold text-[#4B5320]">N×N Chessboard</h2>
               <div className="rounded-full border border-[#AAB76A] bg-[#F1E8C7] px-3 py-1 text-xs font-medium text-[#556B2F]">
-                Size: {n}Ã—{n}
+                Size: {n}×{n}
               </div>
             </div>
 
-            <div className="mt-4 flex items-center justify-center">
+            <div className="mt-4 flex flex-col items-center justify-center">
               <div
-                className={`grid grid-cols-[repeat(${n},minmax(38px,1fr))] gap-0.5`}
-                style={{ aspectRatio: 1 }}
+                className="grid w-full max-w-[380px] aspect-square overflow-hidden rounded-xl border-2 border-[#4B5320]/40 shadow-sm"
+                style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
+                role="grid"
+                aria-label={`${n} by ${n} N-Queens chessboard`}
               >
-                {currentBoard.map((row, r) =>
+                {(currentBoard.length === n
+                  ? currentBoard
+                  : Array.from({ length: n }, () => Array<string | null>(n).fill(null))
+                ).map((row, r) =>
                   row.map((cell, c) => {
+                    const isLight = (r + c) % 2 === 0;
                     const state = (cellStates[r * n + c] as CellState) ?? "default";
-                    const style = CELL_STATE_COLORS[state];
                     const hasQueen = cell === "Q";
+                    const isCurrentRow = currentStep?.currentRow === r;
+                    const isCandidateSquare =
+                      currentStep?.currentRow === r && currentStep?.candidateCol === c;
+                    const isCurrentQueen =
+                      hasQueen &&
+                      currentStep?.currentRow === r &&
+                      currentStep?.currentCol === c;
+                    const isAttacked =
+                      !hasQueen &&
+                      (currentStep?.queens ?? []).some(
+                        (q) =>
+                          q.col === c ||
+                          Math.abs(q.row - r) === Math.abs(q.col - c)
+                      );
+
+                    let squareBg = isLight ? "#FBF7E9" : "#CBBF92";
+                    let ringClass = "";
+
+                    if (state === "eliminated") {
+                      squareBg = "#FCA5A5";
+                      ringClass = "ring-2 ring-inset ring-[#DC2626]";
+                    } else if (isCandidateSquare) {
+                      squareBg = "#FED66A";
+                      ringClass = "ring-2 ring-inset ring-[#9A6B00]";
+                    } else if (hasQueen && state === "found") {
+                      squareBg = isLight ? "#DCE5B8" : "#B8C78A";
+                      ringClass = "ring-2 ring-inset ring-[#4B5320]";
+                    } else if (hasQueen) {
+                      squareBg = isLight ? "#E6ECCB" : "#C5D29B";
+                    } else if (isCurrentRow && isAttacked) {
+                      squareBg = isLight ? "#FDE2E2" : "#E8BABA";
+                    } else if (isCurrentRow) {
+                      squareBg = isLight ? "#F3F5DC" : "#D6DCA8";
+                    }
+
                     return (
                       <div
                         key={`${r}-${c}`}
+                        role="gridcell"
+                        aria-label={`Row ${r + 1}, Column ${c + 1}${hasQueen ? ", Queen" : ""}`}
                         className={cn(
-                          "flex items-center justify-center",
-                          state === "found"
-                            ? "bg-[#4B5320] text-[#ffffff] font-bold text-xl"
-                            : state === "active"
-                              ? "bg-[#AAB76A] text-[#4B5320] font-bold text-xl"
-                              : state === "comparing"
-                                ? "bg-[#FED66A] text-[#4B5320] text-sm"
-                                : state === "eliminated"
-                                  ? "bg-[#F1E8C7] text-[#7D8F3B] text-sm"
-                                  : "bg-transparent text-[#556B2F] text-sm"
+                          "relative flex aspect-square items-center justify-center transition-colors duration-200",
+                          ringClass
                         )}
+                        style={{ backgroundColor: squareBg }}
                       >
-                        {hasQueen ? "â™•" : ""}
+                        {!hasQueen && isCurrentRow && isAttacked && (
+                          <span
+                            className="size-2 rounded-full bg-[#DC2626]/55"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <AnimatePresence mode="popLayout">
+                          {hasQueen && (
+                            <motion.div
+                              key={`queen-${r}-${c}`}
+                              initial={
+                                shouldReduceMotion
+                                  ? false
+                                  : { scale: 0.45, opacity: 0, y: -6 }
+                              }
+                              animate={{ scale: 1, opacity: 1, y: 0 }}
+                              exit={
+                                shouldReduceMotion
+                                  ? { opacity: 0 }
+                                  : { scale: 0.35, opacity: 0, y: 6 }
+                              }
+                              transition={{
+                                duration: shouldReduceMotion ? 0 : 0.2,
+                                ease: "easeOut",
+                              }}
+                              className="flex h-[74%] w-[74%] items-center justify-center"
+                            >
+                              <QueenSvg
+                                fill={isCurrentQueen ? "#4B5320" : "#556B2F"}
+                                stroke="#FBF7E9"
+                              />
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
                       </div>
                     );
                   })
                 )}
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs text-[#556B2F]">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-3 rounded border border-[#4B5320] bg-[#DCE5B8]" />
+                  Placed Queen
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-3 rounded border border-[#9A6B00] bg-[#FED66A]" />
+                  Checking Square
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-3 rounded border border-[#DC2626]/50 bg-[#FDE2E2]" />
+                  Attacked
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-3 rounded border border-[#DC2626] bg-[#FCA5A5]" />
+                  Backtrack
+                </span>
               </div>
             </div>
           </div>
@@ -635,7 +730,7 @@ export default function NQueensPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
+          <div className="rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
             <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
             <div className="mt-3 space-y-1 font-mono text-sm leading-6 text-[#F7F1DD]/95">
               {pseudocode.map((line, index) => {
@@ -669,12 +764,35 @@ export default function NQueensPage() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
                   Space complexity
                 </p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(NÂ²)</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(N²)</p>
                 <p className="mt-1 text-xs text-[#7A8650]">Board + recursion stack</p>
               </div>
             </div>
           </div>
         </section>
+
+        {currentStep && (
+          <StepExplanationCard
+            operation={
+              currentStep.result === "completed"
+                ? "N-Queens Search Complete"
+                : currentStep.isSafe === false
+                  ? "Conflict Detected — Prune or Backtrack"
+                  : "Test Queen Placement"
+            }
+            why="Each row needs exactly 1 queen with no shared column or diagonal conflict; dead ends trigger backtracking."
+            details={[
+              currentStep.explanation,
+              `Queens placed = ${currentStep.queens.length}/${n}, backtracks = ${currentStep.backtracks}, solutions = ${currentStep.solutionsFound}.`,
+            ]}
+            nextStep={
+              currentStep.result === "completed"
+                ? "All valid placements explored."
+                : "Move to the next row if safe, or try the next column / backtrack."
+            }
+            timeComplexity="O(N!)"
+          />
+        )}
 
         {resultMessage && (
           <div className="mt-4 rounded-xl border border-[#AAB76A] bg-[#F7F1DD] p-3">
@@ -700,7 +818,30 @@ export default function NQueensPage() {
             </div>
           </div>
         )}
+
+        <BeginnerGuidePanel guide={BACKTRACKING_STRINGS_BEGINNER_GUIDES["n-queens"]} />
       </div>
     </main>
+  );
+}
+
+function QueenSvg({ fill, stroke }: { fill: string; stroke: string }) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      className="h-full w-full drop-shadow-sm"
+      aria-hidden="true"
+    >
+      <path
+        d="M5 24h22v3H5v-3Zm2-2L4 10l6.5 5L16 7l5.5 8L28 10l-3 12H7Z"
+        fill={fill}
+        stroke={stroke}
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <circle cx="4" cy="9" r="1.8" fill={fill} stroke={stroke} strokeWidth="1.1" />
+      <circle cx="16" cy="5.5" r="2" fill={fill} stroke={stroke} strokeWidth="1.1" />
+      <circle cx="28" cy="9" r="1.8" fill={fill} stroke={stroke} strokeWidth="1.1" />
+    </svg>
   );
 }

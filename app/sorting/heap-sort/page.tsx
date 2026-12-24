@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { Shuffle } from "lucide-react";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { StepExplanationCard } from "@/components/learning/step-explanation-card";
+import { SEARCHING_SORTING_BEGINNER_GUIDES } from "@/lib/learning/searching-sorting";
 import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
@@ -511,6 +514,7 @@ export default function HeapSortPage() {
 
   const cancelRef = useRef(false);
   const pauseRef = useRef(false);
+  const runIdRef = useRef(0);
 
   const currentStep = steps[currentStepIndex] ?? null;
   const isRunning = algorithmState === "running";
@@ -532,6 +536,7 @@ export default function HeapSortPage() {
   };
 
   const resetVisualizer = useCallback(() => {
+    runIdRef.current += 1;
     cancelRef.current = true;
     pauseRef.current = false;
     setAlgorithmState("idle");
@@ -561,6 +566,7 @@ export default function HeapSortPage() {
       return;
     }
 
+    const runId = ++runIdRef.current;
     cancelRef.current = false;
     pauseRef.current = false;
     setAlgorithmState("running");
@@ -571,11 +577,11 @@ export default function HeapSortPage() {
     setCurrentStepIndex(0);
 
     for (let i = 0; i < generatedSteps.length; i += 1) {
-      if (cancelRef.current) return;
+      if (cancelRef.current || runIdRef.current !== runId) return;
 
       while (pauseRef.current) {
         await speedSleep(100);
-        if (cancelRef.current) return;
+        if (cancelRef.current || runIdRef.current !== runId) return;
       }
 
       setCurrentStepIndex(i);
@@ -595,6 +601,7 @@ export default function HeapSortPage() {
       }
 
       await speedSleep(700 * getSpeedMultiplier(speed));
+      if (cancelRef.current || runIdRef.current !== runId) return;
     }
 
     setAlgorithmState("idle");
@@ -804,13 +811,13 @@ export default function HeapSortPage() {
               <div className="mt-2 flex items-center gap-2 text-sm text-[#4B5320]">
                 <span className="font-semibold">Parent:</span>
                 <span className="rounded-xl border border-[#AAB76A] bg-[#F1E8C7] px-2.5 py-1 font-mono">
-                  index {currentStep.parentIndex} (value {array[currentStep.parentIndex] ?? "â€”"})
+                  index {currentStep.parentIndex} (value {array[currentStep.parentIndex] ?? "—"})
                 </span>
                 {currentStep.leftChildIndex != null && (
                   <span className="ml-2">
                     <span className="font-semibold">Left:</span>
                     <span className="rounded-xl border border-[#7D8F3B] bg-[#F1E8C7] px-2.5 py-1 font-mono">
-                      index {currentStep.leftChildIndex} (value {array[currentStep.leftChildIndex] ?? "â€”"})
+                      index {currentStep.leftChildIndex} (value {array[currentStep.leftChildIndex] ?? "—"})
                     </span>
                   </span>
                 )}
@@ -818,13 +825,36 @@ export default function HeapSortPage() {
                   <span className="ml-2">
                     <span className="font-semibold">Right:</span>
                     <span className="rounded-xl border border-[#7D8F3B] bg-[#F1E8C7] px-2.5 py-1 font-mono">
-                      index {currentStep.rightChildIndex} (value {array[currentStep.rightChildIndex] ?? "â€”"})
+                      index {currentStep.rightChildIndex} (value {array[currentStep.rightChildIndex] ?? "—"})
                     </span>
                   </span>
                 )}
               </div>
             )}
           </div>
+
+          {currentStep && (
+            <StepExplanationCard
+              operation={
+                currentStep.result === "completed"
+                  ? "Heap Sort Complete"
+                  : "Build Max-Heap & Extract Max"
+              }
+              why="Heap Sort keeps the largest remaining element at index 0, swaps it to the sorted end, and restores the max-heap."
+              details={[
+                currentStep.explanation,
+                `Comparisons = ${currentStep.comparisons}, swaps = ${currentStep.swaps}, heapify calls = ${currentStep.heapifyCount}.`,
+              ]}
+              stateLabel="Current array"
+              stateValue={`[${currentStep.array.join(", ")}]`}
+              nextStep={
+                currentStep.result === "completed"
+                  ? "All elements are extracted in ascending order."
+                  : "Sift down to restore max-heap or extract the next root."
+              }
+              timeComplexity="O(n log n)"
+            />
+          )}
 
           {resultMessage && (
             <div className="mt-4 rounded-xl border border-[#AAB76A] bg-[#F7F1DD] p-3">
@@ -895,7 +925,7 @@ export default function HeapSortPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
+          <div className="rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
             <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
             <div className="mt-3 space-y-1 font-mono text-sm leading-6 text-[#F7F1DD]/95">
               {pseudocode.map((line, index) => {
@@ -961,6 +991,8 @@ export default function HeapSortPage() {
             </div>
           </div>
         </section>
+
+        <BeginnerGuidePanel guide={SEARCHING_SORTING_BEGINNER_GUIDES["heap-sort"]} />
       </div>
     </main>
   );

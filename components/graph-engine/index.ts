@@ -10,3 +10,4 @@ export * from "./explanation-panel";
 export * from "./statistics-cards";
 export * from "./graph-legend";
 export * from "./graph-controls";
+export * from "./algorithm-guide-cards";

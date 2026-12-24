@@ -18,7 +18,9 @@ import {
   Zap,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, EDGE_STROKE_WIDTH_PATH } from "@/components/graph-engine";
+import { GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, EDGE_STROKE_WIDTH_PATH, GraphAlgorithmGuideCards, generateNodePosition } from "@/components/graph-engine";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { GRAPH_BEGINNER_GUIDES } from "@/lib/learning/graphs";
 import { pseudoRandom } from "@/lib/utils";
 
 type GraphNode = {
@@ -61,6 +63,7 @@ type FloydSnapshot = {
   hasNegativeCycle: boolean;
   negativeCycleNodes: number[];
   completionMessage: string;
+  activePseudocodeLine: number | null;
 };
 
 const NODE_RADIUS_LOCAL = NODE_RADIUS;
@@ -81,14 +84,6 @@ const getSpeedMultiplier = (speedLevel: SpeedLevel) => {
     case "fast":
       return 0.5;
   }
-};
-
-const generateNodePosition = (nodeCount: number, index: number) => {
-  const angle = (index / Math.max(nodeCount, 1)) * 2 * Math.PI;
-  const radius = 30 + nodeCount * 2;
-  const x = 50 + radius * Math.cos(angle);
-  const y = 50 + radius * Math.sin(angle);
-  return { x: Math.max(8, Math.min(92, x)), y: Math.max(10, Math.min(90, y)) };
 };
 
 const toSvgPoint = (node: GraphNode): Point => ({
@@ -283,6 +278,7 @@ export default function FloydWarshallPage() {
   const [highlightedPathEdges, setHighlightedPathEdges] = useState<Array<{ from: number; to: number }>>([]);
   const [hasNegativeCycle, setHasNegativeCycle] = useState(false);
   const [negativeCycleNodes, setNegativeCycleNodes] = useState<number[]>([]);
+  const [activePseudocodeLine, setActivePseudocodeLine] = useState<number | null>(null);
   const [completionMessage, setCompletionMessage] = useState("Press Start to compute all-pairs shortest paths.");
   const [draggingNode, setDraggingNode] = useState<number | null>(null);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
@@ -294,6 +290,7 @@ export default function FloydWarshallPage() {
 
   const pauseRef = useRef(false);
   const cancelRef = useRef(false);
+  const runIdRef = useRef(0);
   const generateSeedRef = useRef(0);
 
   const isRunning = algorithmState === "running";
@@ -324,9 +321,10 @@ export default function FloydWarshallPage() {
   }, [edges]);
 
   const progressPercentage = useMemo(() => {
-    if (steps.length === 0) return 0;
-    return Math.round((currentStepIndex / Math.max(steps.length - 1, 1)) * 100);
-  }, [currentStepIndex, steps.length]);
+    if (steps.length <= 1) return steps.length === 1 && algorithmState === "completed" ? 100 : 0;
+    const raw = Math.round((currentStepIndex / (steps.length - 1)) * 100);
+    return Math.min(100, Math.max(0, raw));
+  }, [currentStepIndex, steps.length, algorithmState]);
 
   const displayMatrix = useMemo(() => {
     if (Object.keys(distances).length > 0) return distances;
@@ -348,6 +346,7 @@ export default function FloydWarshallPage() {
   }, [edges, nodes]);
 
   const resetAlgorithmState = () => {
+    runIdRef.current += 1;
     cancelRef.current = true;
     pauseRef.current = false;
     setAlgorithmState("idle");
@@ -363,6 +362,7 @@ export default function FloydWarshallPage() {
     setHighlightedPathEdges([]);
     setHasNegativeCycle(false);
     setNegativeCycleNodes([]);
+    setActivePseudocodeLine(null);
     setCompletionMessage("Press Start to compute all-pairs shortest paths.");
     setModalMessage("Click a source node, then a target node, to add a directed edge.");
   };
@@ -382,11 +382,12 @@ export default function FloydWarshallPage() {
       hasNegativeCycle,
       negativeCycleNodes: [...negativeCycleNodes],
       completionMessage,
+      activePseudocodeLine,
       ...nextState,
     };
 
     setSteps((prev) => [...prev, snapshot]);
-    setCurrentStepIndex((prev) => prev + 1);
+    setCurrentStepIndex(stepNumber);
   };
 
   const applySnapshot = (snapshot: FloydSnapshot) => {
@@ -400,6 +401,7 @@ export default function FloydWarshallPage() {
     setHighlightedPathEdges(snapshot.highlightedPathEdges);
     setHasNegativeCycle(snapshot.hasNegativeCycle);
     setNegativeCycleNodes(snapshot.negativeCycleNodes);
+    setActivePseudocodeLine(snapshot.activePseudocodeLine);
     setCompletionMessage(snapshot.completionMessage);
     setModalMessage(snapshot.explanation);
   };
@@ -595,6 +597,7 @@ export default function FloydWarshallPage() {
   const runFloydWarshall = async () => {
     if (nodes.length === 0) return;
 
+    const runId = ++runIdRef.current;
     pauseRef.current = false;
     cancelRef.current = false;
 
@@ -616,6 +619,7 @@ export default function FloydWarshallPage() {
     setPredecessor(workingPredecessor);
 
     let stepNumber = 0;
+    setActivePseudocodeLine(0);
     captureStep(stepNumber, "Matrix initialized from the directed edge list.", {
       k: null,
       i: null,
@@ -625,10 +629,11 @@ export default function FloydWarshallPage() {
       distances: cloneMatrix(workingDistances),
       predecessor: clonePredecessor(workingPredecessor),
       highlightedPathEdges: [],
+      activePseudocodeLine: 0,
     });
 
     for (const k of nodeIds) {
-      if (cancelRef.current) return;
+      if (cancelRef.current || runIdRef.current !== runId) return;
 
       setCurrentK(k);
       setCurrentI(null);
@@ -636,6 +641,7 @@ export default function FloydWarshallPage() {
       setActiveEdge(null);
       setUpdatedCell(null);
       setHighlightedPathEdges([]);
+      setActivePseudocodeLine(1);
       stepNumber += 1;
       captureStep(stepNumber, `Animating iteration for intermediate node ${k}.`, {
         k,
@@ -646,16 +652,18 @@ export default function FloydWarshallPage() {
         distances: cloneMatrix(workingDistances),
         predecessor: clonePredecessor(workingPredecessor),
         highlightedPathEdges: [],
+        activePseudocodeLine: 1,
       });
       await speedSleep(450);
+      if (cancelRef.current || runIdRef.current !== runId) return;
 
       for (const i of nodeIds) {
         for (const j of nodeIds) {
-          if (cancelRef.current) return;
+          if (cancelRef.current || runIdRef.current !== runId) return;
 
           while (pauseRef.current) {
             await sleep(120);
-            if (cancelRef.current) return;
+            if (cancelRef.current || runIdRef.current !== runId) return;
           }
 
           const viaIK = workingDistances[i][k];
@@ -670,6 +678,7 @@ export default function FloydWarshallPage() {
           setHighlightedPathEdges([]);
 
           if (viaIK === Infinity || viaKJ === Infinity) {
+            setActivePseudocodeLine(4);
             stepNumber += 1;
             captureStep(stepNumber, `Checking path ${i} → ${k} → ${j}. Keeping existing distance for ${i} → ${j}.`, {
               k,
@@ -680,12 +689,15 @@ export default function FloydWarshallPage() {
               distances: cloneMatrix(workingDistances),
               predecessor: clonePredecessor(workingPredecessor),
               highlightedPathEdges: [],
+              activePseudocodeLine: 4,
             });
             await speedSleep(220);
+            if (cancelRef.current || runIdRef.current !== runId) return;
             continue;
           }
 
           const candidate = viaIK + viaKJ;
+          setActivePseudocodeLine(4);
           stepNumber += 1;
           captureStep(stepNumber, `Checking path ${i} → ${k} → ${j}.`, {
             k,
@@ -696,8 +708,10 @@ export default function FloydWarshallPage() {
             distances: cloneMatrix(workingDistances),
             predecessor: clonePredecessor(workingPredecessor),
             highlightedPathEdges: [],
+            activePseudocodeLine: 4,
           });
           await speedSleep(260);
+          if (cancelRef.current || runIdRef.current !== runId) return;
 
           if (candidate < workingDistances[i][j]) {
             workingDistances = cloneMatrix(workingDistances);
@@ -709,6 +723,7 @@ export default function FloydWarshallPage() {
             setPredecessor(workingPredecessor);
             setUpdatedCell({ i, j });
             setHighlightedPathEdges(updatedPathEdges);
+            setActivePseudocodeLine(5);
             stepNumber += 1;
             captureStep(stepNumber, `Updating shortest distance for ${i} → ${j} through ${k}.`, {
               k,
@@ -719,9 +734,12 @@ export default function FloydWarshallPage() {
               distances: cloneMatrix(workingDistances),
               predecessor: clonePredecessor(workingPredecessor),
               highlightedPathEdges: updatedPathEdges,
+              activePseudocodeLine: 5,
             });
             await speedSleep(300);
+            if (cancelRef.current || runIdRef.current !== runId) return;
           } else {
+            setActivePseudocodeLine(4);
             stepNumber += 1;
             captureStep(stepNumber, `Checking path ${i} → ${k} → ${j}. Keeping existing distance for ${i} → ${j}.`, {
               k,
@@ -732,13 +750,16 @@ export default function FloydWarshallPage() {
               distances: cloneMatrix(workingDistances),
               predecessor: clonePredecessor(workingPredecessor),
               highlightedPathEdges: [],
+              activePseudocodeLine: 4,
             });
             await speedSleep(220);
+            if (cancelRef.current || runIdRef.current !== runId) return;
           }
         }
       }
     }
 
+    if (cancelRef.current || runIdRef.current !== runId) return;
     setCurrentK(null);
     setCurrentI(null);
     setCurrentJ(null);
@@ -759,6 +780,7 @@ export default function FloydWarshallPage() {
       setModalMessage(finalMessage);
     }
 
+    setActivePseudocodeLine(6);
     stepNumber += 1;
     captureStep(stepNumber, finalMessage, {
       k: null,
@@ -772,6 +794,7 @@ export default function FloydWarshallPage() {
       hasNegativeCycle: finalHasNegativeCycle,
       negativeCycleNodes: finalNegativeCycleNodes,
       completionMessage: finalMessage,
+      activePseudocodeLine: 6,
     });
   };
 
@@ -857,7 +880,7 @@ export default function FloydWarshallPage() {
         </section>
 
         <section className="grid gap-6 xl:grid-cols-[1.4fr_0.9fr]">
-          <div className="rounded-[2rem] border border-[#D8CCA3] bg-[#F7F1DD]/95 p-5 shadow-[0_16px_40px_rgba(15,23,42,0.08)]">
+          <div className="min-w-0 rounded-[2rem] border border-[#D8CCA3] bg-[#F7F1DD]/95 p-5 shadow-[0_16px_40px_rgba(15,23,42,0.08)]">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-xl font-semibold text-[#4B5320]">Graph Canvas</h2>
@@ -1170,7 +1193,7 @@ export default function FloydWarshallPage() {
         </section>
 
         <section className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-          <div className="rounded-[2rem] border border-[#D8CCA3] bg-[#F7F1DD]/95 p-5 shadow-[0_16px_40px_rgba(15,23,42,0.08)]">
+          <div className="min-w-0 rounded-[2rem] border border-[#D8CCA3] bg-[#F7F1DD]/95 p-5 shadow-[0_16px_40px_rgba(15,23,42,0.08)]">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-xl font-semibold text-[#4B5320]">Distance Matrix</h2>
@@ -1420,6 +1443,45 @@ export default function FloydWarshallPage() {
             </motion.div>
           ) : null}
         </AnimatePresence>
+
+        <GraphAlgorithmGuideCards
+          operation="Floyd-Warshall All-Pairs Shortest Path"
+          concept="Uses dynamic programming over intermediate vertices k = 1..V to iteratively refine the shortest distance between every pair (i, j)."
+          steps={
+            steps.length > 0
+              ? steps.slice(-5).map((step) => step.explanation)
+              : [
+                  "Initialize dist[i][j] from direct edge weights (0 on diagonal, ∞ if no edge).",
+                  "For each intermediate vertex k, test every pair (i, j).",
+                  "If dist[i][k] + dist[k][j] < dist[i][j], update dist[i][j].",
+                  "If any diagonal entry dist[i][i] < 0 after completion, a negative cycle exists.",
+                ]
+          }
+          resultLabel="Current state"
+          resultValue={
+            hasNegativeCycle
+              ? "Negative cycle detected (dist[i][i] < 0)"
+              : currentK !== null
+                ? `Evaluating intermediate vertex k = ${currentK}`
+                : algorithmState === "completed"
+                  ? "All-pairs shortest path matrix complete"
+                  : "Ready to run Floyd-Warshall"
+          }
+          timeComplexity="O(V³)"
+          examNote="Floyd-Warshall handles negative edge weights (unlike Dijkstra) and detects negative cycles via negative diagonal entries dist[i][i] < 0."
+          pseudocode={[
+            "initialize dist[i][j] from graph edges",
+            "for k = 1 to V:",
+            "  for i = 1 to V:",
+            "    for j = 1 to V:",
+            "      if dist[i][k] + dist[k][j] < dist[i][j]:",
+            "        dist[i][j] = dist[i][k] + dist[k][j]",
+            "if any dist[i][i] < 0: report negative cycle",
+          ]}
+          activeLine={activePseudocodeLine}
+        />
+
+        <BeginnerGuidePanel guide={GRAPH_BEGINNER_GUIDES["floyd-warshall"]} />
       </div>
     </main>
   );

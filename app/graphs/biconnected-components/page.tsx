@@ -5,6 +5,8 @@ import { Play, RefreshCcw, RotateCcw, Zap, Circle } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { GRAPH_BEGINNER_GUIDES } from "@/lib/learning/graphs";
 
 const MAX_NODES = 12;
 
@@ -478,6 +480,7 @@ export default function BCCPage() {
 
   const cancelRef = useRef(false);
   const pauseRef = useRef(false);
+  const runIdRef = useRef(0);
 
   const currentStep = steps[currentStepIndex] ?? null;
   const isRunning = algorithmState === "running";
@@ -498,6 +501,7 @@ export default function BCCPage() {
   };
 
   const resetVisualizer = useCallback(() => {
+    runIdRef.current += 1;
     cancelRef.current = true;
     pauseRef.current = false;
     setAlgorithmState("idle");
@@ -511,6 +515,7 @@ export default function BCCPage() {
       return;
     }
 
+    const runId = ++runIdRef.current;
     cancelRef.current = false;
     pauseRef.current = false;
     setAlgorithmState("running");
@@ -520,11 +525,11 @@ export default function BCCPage() {
     setCurrentStepIndex(0);
 
     for (let i = 0; i < generatedSteps.length; i += 1) {
-      if (cancelRef.current) return;
+      if (cancelRef.current || runIdRef.current !== runId) return;
 
       while (pauseRef.current) {
         await speedSleep(100);
-        if (cancelRef.current) return;
+        if (cancelRef.current || runIdRef.current !== runId) return;
       }
 
       setCurrentStepIndex(i);
@@ -535,6 +540,7 @@ export default function BCCPage() {
       }
 
       await speedSleep(700 * getSpeedMultiplier(speed));
+      if (cancelRef.current || runIdRef.current !== runId) return;
     }
 
     setAlgorithmState("idle");
@@ -1050,6 +1056,13 @@ export default function BCCPage() {
               </div>
             </div>
 
+            {currentStep?.explanation && (
+              <div className="rounded-2xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-4 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">Current Step Explanation</p>
+                <p className="mt-1 text-sm text-[#4B5320]">{currentStep.explanation}</p>
+              </div>
+            )}
+
             {/* Complexity */}
             <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.08)]">
               <h3 className="text-lg font-semibold text-[#4B5320]">Complexity</h3>
@@ -1104,6 +1117,8 @@ export default function BCCPage() {
             )}
           </section>
         )}
+
+        <BeginnerGuidePanel guide={GRAPH_BEGINNER_GUIDES["biconnected-components"]} />
       </div>
     </main>
   );

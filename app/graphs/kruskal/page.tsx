@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Plus,
   Trash2,
@@ -18,8 +18,21 @@ import {
   Upload,
   Zap,
 } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
-import { GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, EDGE_STROKE_WIDTH_MST, EDGE_STROKE_WIDTH_CYCLE } from "@/components/graph-engine";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  GRAPH_COLORS,
+  EDGE_STROKE_WIDTH,
+  EDGE_STROKE_WIDTH_ACTIVE,
+  EDGE_STROKE_WIDTH_MST,
+  EDGE_STROKE_WIDTH_CYCLE,
+  GraphAlgorithmGuideCards,
+  generateNodePosition,
+  getNodeRadius,
+  getUndirectedEdgeGeometry,
+  toSvgPoint,
+} from "@/components/graph-engine";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { GRAPH_BEGINNER_GUIDES } from "@/lib/learning/graphs";
 import { pseudoRandom } from "@/lib/utils";
 
 type GraphNode = {
@@ -51,6 +64,7 @@ type AlgorithmSnapshot = {
   state: KruskalState;
   explanation: string;
   processedEdges: WeightedEdge[];
+  activePseudocodeLine: number | null;
 };
 
 type SpeedLevel = "slow" | "medium" | "fast";
@@ -67,6 +81,9 @@ export default function KruskalVisualizer() {
   const [edges, setEdges] = useState<WeightedEdge[]>([]);
   const [nextNodeId, setNextNodeId] = useState(1);
   const generateSeedRef = useRef(0);
+  const autoplayRunIdRef = useRef(0);
+  const isAutoplayRef = useRef(false);
+  const speedRef = useRef<"slow" | "medium" | "fast">("medium");
 
   // Algorithm state
   const [algorithmState, setAlgorithmState] = useState<AlgorithmState>("idle");
@@ -111,7 +128,18 @@ export default function KruskalVisualizer() {
     info: false,
   });
 
-  const speedSleep = (ms: number) => sleep(ms * getSpeedMultiplier(speed));
+  useEffect(() => {
+    speedRef.current = speed;
+  }, [speed]);
+
+  useEffect(() => {
+    return () => {
+      autoplayRunIdRef.current += 1;
+      isAutoplayRef.current = false;
+    };
+  }, []);
+
+  const speedSleep = (ms: number) => sleep(ms * getSpeedMultiplier(speedRef.current));
 
   const progressPercentage = useMemo(() => {
     if (edges.length === 0) return 0;
@@ -316,6 +344,8 @@ export default function KruskalVisualizer() {
   };
 
   const handleReset = () => {
+    autoplayRunIdRef.current += 1;
+    isAutoplayRef.current = false;
     setAlgorithmState("idle");
     setKruskalState({
       sortedEdges: [],
@@ -376,6 +406,10 @@ export default function KruskalVisualizer() {
   const handleStartAlgorithm = async () => {
     if (nodes.length === 0 || edges.length === 0) return;
 
+    autoplayRunIdRef.current += 1;
+    isAutoplayRef.current = false;
+    setIsAutoplay(false);
+
     setAlgorithmState("step-by-step");
 
     const parent: Record<number, number> = {};
@@ -432,6 +466,7 @@ export default function KruskalVisualizer() {
       },
       explanation: `📊 Sorting ${edges.length} edges by weight: ${sortedEdges.map((e) => `(${e.from}→${e.to}:${e.weight})`).join(", ")}`,
       processedEdges: [],
+      activePseudocodeLine: 0,
     });
 
     let stepNum = 1;
@@ -454,6 +489,7 @@ export default function KruskalVisualizer() {
         },
         explanation: `🔍 Checking edge (${edge.from}→${edge.to}) weight ${edge.weight}. Root(${edge.from})=${rootFrom}, Root(${edge.to})=${rootTo}`,
         processedEdges: [...mstEdges, ...rejectedEdges],
+        activePseudocodeLine: 4,
       });
 
       stepNum++;
@@ -480,6 +516,7 @@ export default function KruskalVisualizer() {
             },
             explanation: `✅ Edge does NOT form cycle! Adding to MST. Total Weight: ${totalWeight}. Components: ${components}`,
             processedEdges: [...mstEdges, ...rejectedEdges],
+            activePseudocodeLine: 5,
           });
         }
       } else {
@@ -499,6 +536,7 @@ export default function KruskalVisualizer() {
           },
           explanation: `❌ Edge forms CYCLE! Both nodes in same component. Skipping.`,
           processedEdges: [...mstEdges, ...rejectedEdges],
+          activePseudocodeLine: 7,
         });
       }
 
@@ -523,6 +561,7 @@ export default function KruskalVisualizer() {
       },
       explanation: `🎉 COMPLETE! MST: ${mstEdges.length} edges | Weight: ${totalWeight} | Rejected: ${rejectedEdges.length}`,
       processedEdges: [...mstEdges, ...rejectedEdges],
+      activePseudocodeLine: 6,
     });
 
     setSnapshots(allSnapshots);
@@ -531,20 +570,31 @@ export default function KruskalVisualizer() {
   };
 
   const handleAutoplay = async () => {
-    if (isAutoplay) {
+    if (isAutoplayRef.current) {
+      autoplayRunIdRef.current += 1;
+      isAutoplayRef.current = false;
       setIsAutoplay(false);
       return;
     }
+    if (snapshots.length === 0) return;
 
+    const runId = ++autoplayRunIdRef.current;
+    isAutoplayRef.current = true;
     setIsAutoplay(true);
-    for (let i = currentStep; i < snapshots.length; i++) {
-      if (!isAutoplay) break;
+    setAlgorithmState("running");
+
+    const startIndex = currentStep >= snapshots.length - 1 ? 0 : currentStep;
+    for (let i = startIndex; i < snapshots.length; i++) {
+      if (!isAutoplayRef.current || autoplayRunIdRef.current !== runId) return;
       setCurrentStep(i);
       setKruskalState(snapshots[i].state);
       await speedSleep(800);
+      if (!isAutoplayRef.current || autoplayRunIdRef.current !== runId) return;
     }
-    if (isAutoplay) {
+
+    if (isAutoplayRef.current && autoplayRunIdRef.current === runId) {
       setAlgorithmState("completed");
+      isAutoplayRef.current = false;
       setIsAutoplay(false);
     }
   };
@@ -558,11 +608,8 @@ export default function KruskalVisualizer() {
 
   const svgWidth = 700;
   const svgHeight = 500;
-  const nodeRadius = 2.5;
-  const nodeActiveRadius = 3.5;
-  const nodeSelectedRadius = 4;
-  const nodeDragRadius = 10;
-  const nodeDeleteRadius = 5;
+  const shouldReduceMotion = useReducedMotion();
+  const dynamicNodeRadius = getNodeRadius(nodes.length);
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-[#F7F1DD] via-[#F1E8C7] to-[#F7F1DD]">
@@ -606,13 +653,13 @@ export default function KruskalVisualizer() {
         <div className="grid lg:grid-cols-4 md:grid-cols-1 gap-6">
           {/* Left: Graph Canvas */}
           <div className="lg:col-span-3">
-            <div className="rounded-3xl border-2 border-[#D8CCA3] bg-gradient-to-br from-[#F7F1DD] to-[#F1E8C7] p-8 shadow-lg">
+            <div className="rounded-3xl border-2 border-[#D8CCA3] bg-gradient-to-br from-[#F7F1DD] to-[#F1E8C7] p-4 shadow-lg sm:p-6">
               <div className="flex justify-center">
                 <svg
                   width={svgWidth}
                   height={svgHeight}
-                  viewBox={`0 0 100 100`}
-                  className="border-2 border-[#D8CCA3] rounded-2xl bg-white cursor-grab active:cursor-grabbing"
+                  viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+                  className="h-auto w-full max-w-[700px] rounded-2xl border-2 border-[#D8CCA3] bg-white cursor-grab active:cursor-grabbing"
                   onMouseDown={handleSvgMouseDown}
                   onMouseMove={handleSvgMouseMove}
                   onMouseUp={handleSvgMouseUp}
@@ -645,13 +692,33 @@ export default function KruskalVisualizer() {
                       const toNode = nodes.find((n) => n.id === edge.to);
                       if (!fromNode || !toNode) return null;
 
-                      const x1 = isNaN(fromNode.x) ? 50 : fromNode.x;
-                      const y1 = isNaN(fromNode.y) ? 50 : fromNode.y;
-                      const x2 = isNaN(toNode.x) ? 50 : toNode.x;
-                      const y2 = isNaN(toNode.y) ? 50 : toNode.y;
+                      const fromPt = toSvgPoint(
+                        { x: isNaN(fromNode.x) ? 50 : fromNode.x, y: isNaN(fromNode.y) ? 50 : fromNode.y },
+                        svgWidth,
+                        svgHeight
+                      );
+                      const toPt = toSvgPoint(
+                        { x: isNaN(toNode.x) ? 50 : toNode.x, y: isNaN(toNode.y) ? 50 : toNode.y },
+                        svgWidth,
+                        svgHeight
+                      );
 
-                      const midX = (x1 + x2) / 2;
-                      const midY = (y1 + y2) / 2;
+                      const parallelMatches = edges.filter(
+                        (candidate) =>
+                          (candidate.from === edge.from && candidate.to === edge.to) ||
+                          (candidate.from === edge.to && candidate.to === edge.from)
+                      );
+                      const parallelIndex = parallelMatches.indexOf(edge);
+                      const curveOffset =
+                        parallelMatches.length > 1
+                          ? (parallelIndex - (parallelMatches.length - 1) / 2) * 28
+                          : 0;
+
+                      const geometry = getUndirectedEdgeGeometry(fromPt, toPt, {
+                        nodeRadius: dynamicNodeRadius,
+                        curveOffset,
+                      });
+                      if (!geometry) return null;
 
                       const isInMST = displayState.mstEdges.some(
                         (e) =>
@@ -672,17 +739,17 @@ export default function KruskalVisualizer() {
                       let strokeColor: string = GRAPH_COLORS.edge.normal;
                       let strokeWidthVal = EDGE_STROKE_WIDTH;
                       let filterUrl = "none";
-                      let opacity = 0.6;
+                      let opacity = 0.78;
 
                       if (isInMST) {
                         strokeColor = GRAPH_COLORS.edge.mst;
                         strokeWidthVal = EDGE_STROKE_WIDTH_MST;
-                        opacity = 0.9;
+                        opacity = 0.95;
                         filterUrl = "url(#mstGlow)";
                       } else if (isRejected) {
                         strokeColor = GRAPH_COLORS.edge.cycle;
-                        strokeWidthVal = EDGE_STROKE_WIDTH_CYCLE;
-                        opacity = 0.4;
+                        strokeWidthVal = 2.5;
+                        opacity = 0.45;
                       } else if (isCurrent) {
                         strokeColor = GRAPH_COLORS.edge.selected;
                         strokeWidthVal = EDGE_STROKE_WIDTH_ACTIVE;
@@ -690,32 +757,50 @@ export default function KruskalVisualizer() {
                         filterUrl = "url(#currentEdgeGlow)";
                       }
 
+                      const isNegativeWeight = edge.weight < 0;
+
                       return (
                         <g key={`edge-${idx}`}>
-                          <motion.line
-                            x1={x1}
-                            y1={y1}
-                            x2={x2}
-                            y2={y2}
+                          <motion.path
+                            d={geometry.path}
+                            fill="none"
                             stroke={strokeColor}
                             strokeWidth={strokeWidthVal}
+                            strokeLinecap="round"
                             filter={filterUrl}
-                            strokeDasharray={isInMST ? "5,5" : isRejected ? "2,2" : "0"}
+                            strokeDasharray={isInMST ? "7,5" : isRejected ? "4,4" : undefined}
                             animate={{
-                              strokeDashoffset: isInMST ? [0, -10] : 0,
-                              opacity: isCurrent ? [0.5, 1, 0.5] : opacity,
+                              strokeDashoffset: isInMST && !shouldReduceMotion ? [0, -12] : 0,
+                              opacity: isCurrent && !shouldReduceMotion ? [0.65, 1, 0.65] : opacity,
                             }}
-                            transition={{ repeat: isInMST || isCurrent ? Infinity : 0, duration: 1.5 }}
+                            transition={
+                              shouldReduceMotion
+                                ? { duration: 0 }
+                                : { repeat: isInMST || isCurrent ? Infinity : 0, duration: 1.5 }
+                            }
                           />
-                          <text
-                            x={midX}
-                            y={midY - 5}
-                            textAnchor="middle"
-                            className="text-xs font-bold fill-[#556B2F] pointer-events-none"
-                            style={{ fontSize: "5px" }}
-                          >
-                            {edge.weight}
-                          </text>
+                          <g transform={`translate(${geometry.label.x}, ${geometry.label.y})`}>
+                            <rect
+                              x={-13}
+                              y={-9}
+                              width={26}
+                              height={18}
+                              rx={6}
+                              fill={isNegativeWeight ? "#FEF2F2" : "#FFFDF5"}
+                              stroke={isCurrent ? "#D97706" : isInMST ? "#4B5320" : isNegativeWeight ? "#FCA5A5" : "#D8CCA3"}
+                              strokeWidth={isCurrent || isInMST ? 1.5 : 1}
+                            />
+                            <text
+                              x={0}
+                              y={1}
+                              textAnchor="middle"
+                              dominantBaseline="middle"
+                              className="pointer-events-none text-[11px] font-bold"
+                              fill={isNegativeWeight ? "#B91C1C" : "#4B5320"}
+                            >
+                              {edge.weight}
+                            </text>
+                          </g>
                         </g>
                       );
                     })}
@@ -724,8 +809,11 @@ export default function KruskalVisualizer() {
                   {/* Nodes */}
                   <AnimatePresence>
                     {nodes.map((node) => {
-                      const x = isNaN(node.x) ? 50 : node.x;
-                      const y = isNaN(node.y) ? 50 : node.y;
+                      const pt = toSvgPoint(
+                        { x: isNaN(node.x) ? 50 : node.x, y: isNaN(node.y) ? 50 : node.y },
+                        svgWidth,
+                        svgHeight
+                      );
 
                       const isSelectedForDeletion = selectedNodeForDeletion === node.id;
 
@@ -742,32 +830,32 @@ export default function KruskalVisualizer() {
                       return (
                         <motion.g
                           key={`node-${node.id}`}
-                          initial={{ scale: 0.8, opacity: 0 }}
+                          initial={{ scale: 0.85, opacity: 0 }}
                           animate={{ scale: 1, opacity: 1 }}
-                          whileHover={{ scale: 1.15 }}
-                          transition={{ type: "spring", stiffness: 260, damping: 20 }}
+                          whileHover={shouldReduceMotion ? undefined : { scale: 1.08 }}
+                          transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 20 }}
                           onClick={(e) => handleNodeClick(node.id, e as unknown as React.MouseEvent)}
                           style={{ cursor: "pointer" }}
                         >
                           <motion.circle
-                            cx={x}
-                            cy={y}
-                            r={NODE_RADIUS}
+                            cx={pt.x}
+                            cy={pt.y}
+                            r={dynamicNodeRadius}
+                            initial={{ r: dynamicNodeRadius }}
                             fill={fillColor}
                             stroke={strokeColor}
                             strokeWidth={strokeWidthVal}
                             animate={{
-                              r: isSelectedForDeletion ? NODE_RADIUS + 4 : NODE_RADIUS,
+                              r: isSelectedForDeletion ? dynamicNodeRadius + 3 : dynamicNodeRadius,
                             }}
-                            transition={{ duration: 0.3 }}
+                            transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.25 }}
                           />
                           <text
-                            x={x}
-                            y={y}
+                            x={pt.x}
+                            y={pt.y}
                             textAnchor="middle"
                             dominantBaseline="middle"
                             className="pointer-events-none text-xs font-bold fill-[#4B5320]"
-                            style={{ fontSize: "6px" }}
                           >
                             {node.id}
                           </text>
@@ -1118,7 +1206,13 @@ export default function KruskalVisualizer() {
                 <div className="space-y-2 text-xs">
                   <div className="bg-gradient-to-r from-[#AAB76A] to-[#7D8F3B] text-white p-2 rounded font-semibold">
                     <p className="mb-1">Connected Components: {displayState.components}</p>
-                    <p className="text-xs font-normal">Need {nodes.length - 1} edges for complete MST</p>
+                    <p className="text-xs font-normal">
+                      {nodes.length === 0
+                        ? "Add nodes to build a spanning tree"
+                        : nodes.length === 1
+                          ? "Single node is already a trivial MST (0 edges needed)"
+                          : `Need ${nodes.length - 1} edges for complete MST`}
+                    </p>
                   </div>
                   {displayState.mstEdges.length > 0 && (
                     <div className="bg-green-50 border border-green-200 p-2 rounded">
@@ -1362,6 +1456,38 @@ export default function KruskalVisualizer() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <GraphAlgorithmGuideCards
+        operation="Kruskal's Minimum Spanning Tree (Disjoint Set Union)"
+        concept="Sorts all edges by ascending weight and greedily adds each edge that connects two different components without forming a cycle."
+        steps={
+          currentSnapshot
+            ? [currentSnapshot.explanation]
+            : [
+                "Sort all edges in non-decreasing order of weight.",
+                "Initialize each vertex as its own Disjoint Set (Union-Find).",
+                "For each edge (u, v): if find(u) != find(v), add it to MST and union(u, v).",
+                "Otherwise reject the edge because it forms a cycle.",
+              ]
+        }
+        resultLabel="Current MST"
+        resultValue={`${kruskalState.mstEdges.length} accepted, ${kruskalState.rejectedEdges.length} rejected, total weight = ${kruskalState.totalWeight}`}
+        timeComplexity="O(E log E)"
+        examNote="Kruskal's algorithm is edge-centric and performs well on sparse graphs using Union-Find with path compression and union by rank."
+        pseudocode={[
+          "sort edges by weight ascending",
+          "makeSet(v) for each vertex v",
+          "mst = []",
+          "for each edge (u, v, w) in sorted edges:",
+          "  if find(u) != find(v):",
+          "    mst.append((u, v, w))",
+          "    union(u, v)",
+          "  else: reject edge (would form cycle)",
+        ]}
+        activeLine={currentSnapshot?.activePseudocodeLine ?? null}
+      />
+
+      <BeginnerGuidePanel guide={GRAPH_BEGINNER_GUIDES["kruskal"]} />
     </main>
   );
 }
@@ -1382,17 +1508,6 @@ function getSpeedMultiplier(level: SpeedLevel): number {
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function generateNodePosition(totalNodes: number, index: number) {
-  const cols = Math.ceil(Math.sqrt(totalNodes));
-  const col = index % cols;
-  const row = Math.floor(index / cols);
-  const spacing = 60 / cols;
-  return {
-    x: 20 + col * spacing + (pseudoRandom(index) - 0.5) * 5,
-    y: 20 + row * spacing + (pseudoRandom(index + 1) - 0.5) * 5,
-  };
 }
 
 // Collapsible Section Component

@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { Play, RefreshCcw } from "lucide-react";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { StepExplanationCard } from "@/components/learning/step-explanation-card";
+import { BACKTRACKING_STRINGS_BEGINNER_GUIDES } from "@/lib/learning/backtracking-strings";
 import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
@@ -317,6 +320,7 @@ export default function BruteForcePage() {
 
   const cancelRef = useRef(false);
   const pauseRef = useRef(false);
+  const runIdRef = useRef(0);
 
   const currentStep = steps[currentStepIndex] ?? null;
   const isRunning = algorithmState === "running";
@@ -337,6 +341,7 @@ export default function BruteForcePage() {
   };
 
   const resetVisualizer = useCallback(() => {
+    runIdRef.current += 1;
     cancelRef.current = true;
     pauseRef.current = false;
     setAlgorithmState("idle");
@@ -360,6 +365,7 @@ export default function BruteForcePage() {
       return;
     }
 
+    const runId = ++runIdRef.current;
     cancelRef.current = false;
     pauseRef.current = false;
     setAlgorithmState("running");
@@ -370,11 +376,11 @@ export default function BruteForcePage() {
     setCurrentStepIndex(0);
 
     for (let i = 0; i < generatedSteps.length; i += 1) {
-      if (cancelRef.current) return;
+      if (cancelRef.current || runIdRef.current !== runId) return;
 
       while (pauseRef.current) {
         await speedSleep(100);
-        if (cancelRef.current) return;
+        if (cancelRef.current || runIdRef.current !== runId) return;
       }
 
       setCurrentStepIndex(i);
@@ -388,6 +394,7 @@ export default function BruteForcePage() {
       }
 
       await speedSleep(700 * getSpeedMultiplier(speed));
+      if (cancelRef.current || runIdRef.current !== runId) return;
     }
 
     setAlgorithmState("idle");
@@ -560,7 +567,7 @@ export default function BruteForcePage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-semibold text-[#4B5320]">Pattern Alignment</h2>
               <div className="rounded-full border border-[#AAB76A] bg-[#F1E8C7] px-3 py-1 text-xs font-medium text-[#556B2F]">
-                Text: {text.length} Â· Pattern: {pattern.length}
+                Text: {text.length} · Pattern: {pattern.length}
               </div>
             </div>
 
@@ -664,6 +671,28 @@ export default function BruteForcePage() {
 
           {/* Controls */}
           <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.08)]">
+            {currentStep && (
+              <div className="mb-4">
+                <StepExplanationCard
+                  operation={
+                    currentStep.result === "completed"
+                      ? "String Search Complete"
+                      : "Compare Aligned Characters"
+                  }
+                  why="Brute-Force checks pattern characters left-to-right at each text alignment, shifting by +1 on any mismatch."
+                  details={[
+                    currentStep.explanation,
+                    `Comparisons = ${currentStep.comparisons}, matches found = ${currentStep.matches}.`,
+                  ]}
+                  nextStep={
+                    currentStep.result === "completed"
+                      ? "All alignments checked."
+                      : "Compare next character or shift pattern right by 1."
+                  }
+                  timeComplexity="O(n · m)"
+                />
+              </div>
+            )}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="text-lg font-semibold text-[#4B5320]">Controls</h3>
             </div>
@@ -722,7 +751,7 @@ export default function BruteForcePage() {
           </div>
 
           {/* Pseudocode */}
-          <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
+          <div className="rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
             <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
             <div className="mt-3 space-y-1 font-mono text-sm leading-6 text-[#F7F1DD]/95">
               {pseudocode.map((line, index) => {
@@ -757,7 +786,7 @@ export default function BruteForcePage() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
                   Time (worst)
                 </p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(n Ã— m)</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(n × m)</p>
                 <p className="mt-1 text-xs text-[#7A8650]">Repeated partial matches</p>
               </div>
               <div className="rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] p-3">
@@ -803,6 +832,8 @@ export default function BruteForcePage() {
             </p>
           </div>
         )}
+
+        <BeginnerGuidePanel guide={BACKTRACKING_STRINGS_BEGINNER_GUIDES["brute-force"]} />
       </div>
     </main>
   );

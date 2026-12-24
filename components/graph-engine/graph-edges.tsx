@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import type React from "react";
 
 import { getEdgeGeometry, toSvgPoint } from "./utils";
@@ -53,6 +53,8 @@ export function GraphEdgePath({
   strokeDasharray?: string;
   animate?: boolean;
 }) {
+  const shouldReduceMotion = useReducedMotion();
+  const shouldPulse = Boolean(animate) && !shouldReduceMotion;
   return (
     <motion.path
       d={path}
@@ -62,8 +64,8 @@ export function GraphEdgePath({
       strokeDasharray={strokeDasharray}
       strokeLinecap="round"
       strokeLinejoin="round"
-      animate={animate ? { opacity: [0.6, 1, 0.6] } : { opacity: 0.7 }}
-      transition={{ repeat: animate ? Number.POSITIVE_INFINITY : 0, duration: 1.4 }}
+      animate={shouldPulse ? { opacity: [0.6, 1, 0.6] } : { opacity: 0.8 }}
+      transition={{ repeat: shouldPulse ? Number.POSITIVE_INFINITY : 0, duration: shouldReduceMotion ? 0 : 1.4 }}
     />
   );
 }

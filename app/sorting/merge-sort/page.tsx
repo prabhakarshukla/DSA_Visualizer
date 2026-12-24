@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { Shuffle } from "lucide-react";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { StepExplanationCard } from "@/components/learning/step-explanation-card";
+import { SEARCHING_SORTING_BEGINNER_GUIDES } from "@/lib/learning/searching-sorting";
 import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
@@ -649,6 +652,7 @@ export default function MergeSortPage() {
 
   const cancelRef = useRef(false);
   const pauseRef = useRef(false);
+  const runIdRef = useRef(0);
 
   const currentStep = steps[currentStepIndex] ?? null;
   const isRunning = algorithmState === "running";
@@ -670,6 +674,7 @@ export default function MergeSortPage() {
   };
 
   const resetVisualizer = useCallback(() => {
+    runIdRef.current += 1;
     cancelRef.current = true;
     pauseRef.current = false;
     setAlgorithmState("idle");
@@ -698,6 +703,7 @@ export default function MergeSortPage() {
       return;
     }
 
+    const runId = ++runIdRef.current;
     cancelRef.current = false;
     pauseRef.current = false;
     setAlgorithmState("running");
@@ -708,11 +714,11 @@ export default function MergeSortPage() {
     setCurrentStepIndex(0);
 
     for (let i = 0; i < generatedSteps.length; i += 1) {
-      if (cancelRef.current) return;
+      if (cancelRef.current || runIdRef.current !== runId) return;
 
       while (pauseRef.current) {
         await speedSleep(100);
-        if (cancelRef.current) return;
+        if (cancelRef.current || runIdRef.current !== runId) return;
       }
 
       setCurrentStepIndex(i);
@@ -731,6 +737,7 @@ export default function MergeSortPage() {
       }
 
       await speedSleep(700 * getSpeedMultiplier(speed));
+      if (cancelRef.current || runIdRef.current !== runId) return;
     }
 
     setAlgorithmState("idle");
@@ -888,6 +895,29 @@ export default function MergeSortPage() {
             )}
           </div>
 
+          {currentStep && (
+            <StepExplanationCard
+              operation={
+                currentStep.result === "completed"
+                  ? "Merge Sort Complete"
+                  : "Divide & Merge Sorted Halves"
+              }
+              why="Merge Sort splits subarrays in half and merges two already-sorted halves in linear time."
+              details={[
+                currentStep.explanation,
+                `Comparisons = ${currentStep.comparisons}, writes = ${currentStep.writes}, merges = ${currentStep.merges}.`,
+              ]}
+              stateLabel="Current array"
+              stateValue={`[${currentStep.array.join(", ")}]`}
+              nextStep={
+                currentStep.result === "completed"
+                  ? "The entire array is sorted."
+                  : "Continue merging the next smaller front element."
+              }
+              timeComplexity="O(n log n)"
+            />
+          )}
+
           {resultMessage && (
             <div className="mt-4 rounded-xl border border-[#AAB76A] bg-[#F7F1DD] p-3">
               <p className="text-sm font-medium text-[#4B5320]">{resultMessage}</p>
@@ -951,7 +981,7 @@ export default function MergeSortPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
+          <div className="rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
             <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
             <div className="mt-3 space-y-1 font-mono text-sm leading-6 text-[#F7F1DD]/95">
               {pseudocode.map((line, index) => {
@@ -1015,6 +1045,8 @@ export default function MergeSortPage() {
             </div>
           </div>
         </section>
+
+        <BeginnerGuidePanel guide={SEARCHING_SORTING_BEGINNER_GUIDES["merge-sort"]} />
       </div>
     </main>
   );

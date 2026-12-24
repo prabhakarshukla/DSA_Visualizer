@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 import type { CellState } from "@/components/array-visualizer/types";
 import { CELL_STATE_COLORS } from "@/components/array-visualizer/types";
@@ -26,6 +26,7 @@ export function ItemBarCanvas<T>({
   className = "",
   emptyState,
 }: ItemBarCanvasProps<T>) {
+  const shouldReduceMotion = useReducedMotion();
   if (items.length === 0) {
     return emptyState ?? <p className="text-sm text-[#556B2F]">No items.</p>;
   }
@@ -66,7 +67,7 @@ export function ItemBarCanvas<T>({
               color: style.text,
             }}
             exit={{ opacity: 0, y: -12, scale: 0.9 }}
-            transition={{ type: "spring", stiffness: 340, damping: 26 }}
+            transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 340, damping: 26 }}
             className="flex flex-col items-start gap-1"
             style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
           >
@@ -76,9 +77,9 @@ export function ItemBarCanvas<T>({
             </div>
             <div className="w-full h-2 bg-[#D8CCA3] rounded-full overflow-hidden">
               <div
-                className="h-full"
+                className="h-full transition-all duration-200"
                 style={{
-                  backgroundColor: style.bg,
+                  backgroundColor: state === "default" ? "#7D8F3B" : style.border,
                   width: `${Math.max(barWidth, 4)}%`,
                 }}
               />

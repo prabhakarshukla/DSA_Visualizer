@@ -1,10 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
-import { Pause, Play, Plus, RotateCcw, Shuffle, Trash2, Zap, Download, ChevronRight } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Pause, Play, Plus, RotateCcw, Shuffle, Trash2, Zap, Download, ChevronRight, ChevronDown, Info } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, generateNodePosition } from "@/components/graph-engine";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { GRAPH_BEGINNER_GUIDES } from "@/lib/learning/graphs";
+import {
+  BELLMAN_FORD_PSEUDOCODE,
+  BellmanFordOperation,
+  buildEdgeOperation,
+  formatDistanceValue,
+  getPseudocodeLineForOperation,
+} from "@/lib/algorithms/bellman-ford-helpers";
 import { pseudoRandom } from "@/lib/utils";
 
 type GraphNode = {
@@ -48,7 +57,10 @@ type TimelineSnapshot = {
   updatedNode: number | null;
   processedEdges: string[];
   relaxationCounter: number;
+  successfulUpdates: number;
   iteration: number;
+  activePseudocodeLine: number | null;
+  operation: BellmanFordOperation;
   distances: Record<number, number>;
   previousNodes: Record<number, number | null>;
   completionMessage: string;
@@ -204,7 +216,16 @@ export default function BellmanFordPage() {
   const [updatedNode, setUpdatedNode] = useState<number | null>(null);
   const [processedEdges, setProcessedEdges] = useState<string[]>([]);
   const [relaxationCounter, setRelaxationCounter] = useState(0);
+  const [successfulUpdates, setSuccessfulUpdates] = useState(0);
   const [iteration, setIteration] = useState(0);
+  const [activePseudocodeLine, setActivePseudocodeLine] = useState<number | null>(null);
+  const [currentOperation, setCurrentOperation] = useState<BellmanFordOperation>({
+    kind: "idle",
+    summary: "Add a source node and start the algorithm.",
+  });
+  const [showPseudocode, setShowPseudocode] = useState(true);
+  const [showDistances, setShowDistances] = useState(true);
+  const [showAlgorithmGuide, setShowAlgorithmGuide] = useState(false);
   const [finalDistance, setFinalDistance] = useState<number | null>(null);
   const [hasNegativeCycle, setHasNegativeCycle] = useState(false);
   const [cycleNodes, setCycleNodes] = useState<number[]>([]);
@@ -215,8 +236,11 @@ export default function BellmanFordPage() {
   const [currentTimelineIndex, setCurrentTimelineIndex] = useState(0);
   const [isAutoplay, setIsAutoplay] = useState(false);
 
+  const shouldReduceMotion = useReducedMotion();
   const pauseRef = useRef(false);
   const cancelRef = useRef(false);
+  const runIdRef = useRef(0);
+  const speedRef = useRef<SpeedLevel>("medium");
 
   const svgWidth = 700;
   const svgHeight = 460;
@@ -262,7 +286,10 @@ export default function BellmanFordPage() {
     setUpdatedNode(snapshot.updatedNode);
     setProcessedEdges(snapshot.processedEdges);
     setRelaxationCounter(snapshot.relaxationCounter);
+    setSuccessfulUpdates(snapshot.successfulUpdates);
     setIteration(snapshot.iteration);
+    setActivePseudocodeLine(snapshot.activePseudocodeLine);
+    setCurrentOperation(snapshot.operation);
     setDistances(snapshot.distances);
     setPreviousNodes(snapshot.previousNodes);
     setCompletionMessage(snapshot.completionMessage);
@@ -271,6 +298,18 @@ export default function BellmanFordPage() {
     setCycleEdges(snapshot.cycleEdges);
     setCurrentStepMessage(snapshot.explanation);
   };
+
+  useEffect(() => {
+    speedRef.current = speed;
+  }, [speed]);
+
+  useEffect(() => {
+    return () => {
+      runIdRef.current += 1;
+      cancelRef.current = true;
+      pauseRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!isAutoplay || timelineSteps.length === 0) return;
@@ -291,9 +330,10 @@ export default function BellmanFordPage() {
     return () => clearInterval(interval);
   }, [isAutoplay, timelineSteps, speed]);
 
-  const speedSleep = (ms: number) => sleep(ms * getSpeedMultiplier(speed));
+  const speedSleep = (ms: number) => sleep(ms * getSpeedMultiplier(speedRef.current));
 
   const resetAlgorithmState = () => {
+    runIdRef.current += 1;
     cancelRef.current = true;
     pauseRef.current = false;
     setIsAutoplay(false);
@@ -309,7 +349,13 @@ export default function BellmanFordPage() {
     setUpdatedNode(null);
     setProcessedEdges([]);
     setRelaxationCounter(0);
+    setSuccessfulUpdates(0);
     setIteration(0);
+    setActivePseudocodeLine(null);
+    setCurrentOperation({
+      kind: "idle",
+      summary: "Add a source node and start the algorithm.",
+    });
     setFinalDistance(null);
     setHasNegativeCycle(false);
     setCycleNodes([]);
@@ -330,7 +376,10 @@ export default function BellmanFordPage() {
       updatedNode,
       processedEdges: [...processedEdges],
       relaxationCounter,
+      successfulUpdates,
       iteration,
+      activePseudocodeLine,
+      operation: currentOperation,
       distances: { ...distances },
       previousNodes: { ...previousNodes },
       completionMessage,
@@ -359,6 +408,10 @@ export default function BellmanFordPage() {
 
   const toggleAutoplay = () => {
     if (timelineSteps.length === 0) return;
+    if (!isAutoplay && currentTimelineIndex >= timelineSteps.length - 1) {
+      setCurrentTimelineIndex(0);
+      applyTimelineSnapshot(timelineSteps[0]);
+    }
     setIsAutoplay((prev) => !prev);
   };
 
@@ -696,11 +749,12 @@ export default function BellmanFordPage() {
   };
 
   const waitGate = async (ms: number) => {
+    const expectedRunId = runIdRef.current;
     await speedSleep(ms);
-    while (pauseRef.current) {
+    while (pauseRef.current && !cancelRef.current && runIdRef.current === expectedRunId) {
       await sleep(200);
     }
-    return !cancelRef.current;
+    return !cancelRef.current && runIdRef.current === expectedRunId;
   };
 
   const buildSnapshot = (nextState: Partial<TimelineSnapshot>): TimelineSnapshot => ({
@@ -712,7 +766,10 @@ export default function BellmanFordPage() {
     updatedNode: nextState.updatedNode ?? updatedNode,
     processedEdges: nextState.processedEdges ?? [...processedEdges],
     relaxationCounter: nextState.relaxationCounter ?? relaxationCounter,
+    successfulUpdates: nextState.successfulUpdates ?? successfulUpdates,
     iteration: nextState.iteration ?? iteration,
+    activePseudocodeLine: nextState.activePseudocodeLine !== undefined ? nextState.activePseudocodeLine : activePseudocodeLine,
+    operation: nextState.operation ?? currentOperation,
     distances: nextState.distances ?? { ...distances },
     previousNodes: nextState.previousNodes ?? { ...previousNodes },
     completionMessage: nextState.completionMessage ?? completionMessage,
@@ -724,6 +781,7 @@ export default function BellmanFordPage() {
   const runBellmanFord = async () => {
     if (isLocked || nodes.length === 0 || sourceNode === null) return;
 
+    runIdRef.current += 1;
     cancelRef.current = false;
     pauseRef.current = false;
     setAlgorithmState("running");
@@ -746,19 +804,49 @@ export default function BellmanFordPage() {
     setUpdatedNode(null);
     setProcessedEdges([]);
     setRelaxationCounter(0);
+    setSuccessfulUpdates(0);
     setIteration(0);
+    const initOp: BellmanFordOperation = {
+      kind: "init",
+      sourceNode,
+      vertexCount: nodes.length,
+    };
+    const initLine = getPseudocodeLineForOperation(initOp);
+    setCurrentOperation(initOp);
+    setActivePseudocodeLine(initLine);
     setFinalDistance(null);
     setHasNegativeCycle(false);
     setCycleNodes([]);
     setCycleEdges([]);
     setCompletionMessage("");
 
+    const initExplanation = `Source node ${sourceNode} set to distance 0; all other vertices set to ∞.`;
     const history: VisualizationStep[] = [
-      { explanation: `Source node ${sourceNode} set to distance 0.`, timestamp: Date.now(), type: "init" },
+      { explanation: initExplanation, timestamp: Date.now(), type: "init" },
     ];
     setSteps(history);
-    setCurrentStepMessage(`Source node ${sourceNode} set to distance 0.`);
-    setTimelineSteps([]);
+    setCurrentStepMessage(initExplanation);
+    const initSnapshot = buildSnapshot({
+      stepNumber: 1,
+      explanation: initExplanation,
+      currentNode: sourceNode,
+      activeEdge: null,
+      relaxingEdge: null,
+      updatedNode: null,
+      processedEdges: [],
+      relaxationCounter: 0,
+      successfulUpdates: 0,
+      iteration: 0,
+      activePseudocodeLine: initLine,
+      operation: initOp,
+      distances: { ...dist },
+      previousNodes: { ...prev },
+      completionMessage: "",
+      hasNegativeCycle: false,
+      cycleNodes: [],
+      cycleEdges: [],
+    });
+    setTimelineSteps([initSnapshot]);
     setCurrentTimelineIndex(0);
 
     if (!(await waitGate(700))) return;
@@ -766,13 +854,46 @@ export default function BellmanFordPage() {
     const totalIterations = Math.max(nodes.length - 1, 1);
     let localProcessedEdges: string[] = [];
     let localRelaxationCounter = 0;
+    let localSuccessfulUpdates = 0;
 
     for (let i = 0; i < totalIterations; i += 1) {
+      const passStartOp: BellmanFordOperation = {
+        kind: "pass-start",
+        pass: i + 1,
+        totalPasses: totalIterations,
+        edgeCount: edges.length,
+      };
+      const passStartLine = getPseudocodeLineForOperation(passStartOp);
+      let updatedInPass = 0;
+
       setIteration(i + 1);
-      setCurrentStepMessage(`Relaxation pass ${i + 1} of ${totalIterations}.`);
-      setSteps((prev) => [...prev, { explanation: `Pass ${i + 1}: relax all edges.`, timestamp: Date.now(), type: "select" }]);
-      setTimelineSteps((timelinePrev) => [...timelinePrev, buildSnapshot({ stepNumber: timelinePrev.length + 1, explanation: `Pass ${i + 1} of ${totalIterations}.`, iteration: i + 1 })]);
-      setCurrentTimelineIndex((prev) => prev + 1);
+      setCurrentOperation(passStartOp);
+      setActivePseudocodeLine(passStartLine);
+      setCurrentStepMessage(`Relaxation pass ${i + 1} of ${totalIterations}: checking all ${edges.length} edges.`);
+      setSteps((prevSteps) => [...prevSteps, { explanation: `Pass ${i + 1}: relax all edges.`, timestamp: Date.now(), type: "select" }]);
+      setTimelineSteps((timelinePrev) => {
+        const next = [
+          ...timelinePrev,
+          buildSnapshot({
+            stepNumber: timelinePrev.length + 1,
+            explanation: `Pass ${i + 1} of ${totalIterations}: checking all ${edges.length} edges.`,
+            currentNode: null,
+            activeEdge: null,
+            relaxingEdge: null,
+            updatedNode: null,
+            processedEdges: [...localProcessedEdges],
+            relaxationCounter: localRelaxationCounter,
+            successfulUpdates: localSuccessfulUpdates,
+            iteration: i + 1,
+            activePseudocodeLine: passStartLine,
+            operation: passStartOp,
+            distances: { ...dist },
+            previousNodes: { ...prev },
+          }),
+        ];
+        setCurrentTimelineIndex(next.length - 1);
+        return next;
+      });
 
       for (const edge of edges) {
         if (!(await waitGate(350))) return;
@@ -787,68 +908,111 @@ export default function BellmanFordPage() {
         setUpdatedNode(null);
 
         const fromDistance = dist[edge.from];
-        const candidate = fromDistance === Infinity ? Infinity : fromDistance + edge.weight;
         const currentDistance = dist[edge.to];
-        const explanation = fromDistance === Infinity
-          ? `Skipping edge ${edge.from} -> ${edge.to} because node ${edge.from} is unreachable.`
-          : candidate < currentDistance
-            ? `Relaxing edge ${edge.from} -> ${edge.to}. Update distance of node ${edge.to}.`
-            : `No update for edge ${edge.from} -> ${edge.to}.`;
+        const edgeOp = buildEdgeOperation(edge.from, edge.to, edge.weight, fromDistance, currentDistance);
+        const edgeLine = getPseudocodeLineForOperation(edgeOp);
+        setCurrentOperation(edgeOp);
+        setActivePseudocodeLine(edgeLine);
 
-        setSteps((prev) => [...prev, { explanation, timestamp: Date.now(), type: candidate < currentDistance ? "relax" : "skip" }]);
+        const explanation = fromDistance === Infinity
+          ? `Checking edge ${edge.from} → ${edge.to}: node ${edge.from} has distance ∞ (unreachable), so distance to node ${edge.to} remains unchanged.`
+          : edgeOp.updated
+            ? `Checking edge ${edge.from} → ${edge.to}: ${fromDistance} + (${edge.weight}) = ${edgeOp.candidateDistance} < ${formatDistanceValue(currentDistance)}. Updating distance to node ${edge.to} to ${edgeOp.candidateDistance}.`
+            : `Checking edge ${edge.from} → ${edge.to}: ${fromDistance} + (${edge.weight}) = ${edgeOp.candidateDistance} >= ${formatDistanceValue(currentDistance)}. Keeping existing distance.`;
+
+        setSteps((prevSteps) => [...prevSteps, { explanation, timestamp: Date.now(), type: edgeOp.updated ? "relax" : "skip" }]);
         setCurrentStepMessage(explanation);
 
-        if (fromDistance !== Infinity && candidate < currentDistance) {
-          dist[edge.to] = candidate;
+        if (edgeOp.updated) {
+          dist[edge.to] = edgeOp.candidateDistance;
           prev[edge.to] = edge.from;
+          localSuccessfulUpdates += 1;
+          updatedInPass += 1;
           setDistances({ ...dist });
           setPreviousNodes({ ...prev });
+          setSuccessfulUpdates(localSuccessfulUpdates);
           setUpdatedNode(edge.to);
-          setFinalDistance(candidate);
-          setSteps((prev) => [...prev, { explanation: `Node ${edge.to} updated to ${candidate}.`, timestamp: Date.now(), type: "relax" }]);
-          setCurrentStepMessage(`Node ${edge.to} updated to ${candidate}.`);
-        } else {
-          setSteps((prev) => [...prev, { explanation: `No update for node ${edge.to}.`, timestamp: Date.now(), type: "skip" }]);
+          setFinalDistance(edgeOp.candidateDistance);
         }
 
-        setTimelineSteps((timelinePrev) => [...timelinePrev, buildSnapshot({
-          stepNumber: timelinePrev.length + 1,
-          explanation,
-          currentNode: edge.from,
-          activeEdge: edge,
-          relaxingEdge: edge,
-          updatedNode: fromDistance !== Infinity && candidate < currentDistance ? edge.to : null,
-          processedEdges: [...localProcessedEdges],
-          relaxationCounter: localRelaxationCounter,
-          iteration: i + 1,
-          distances: { ...dist },
-          previousNodes: { ...prev },
-        })]);
-        setCurrentTimelineIndex((prev) => prev + 1);
+        setTimelineSteps((timelinePrev) => {
+          const next = [
+            ...timelinePrev,
+            buildSnapshot({
+              stepNumber: timelinePrev.length + 1,
+              explanation,
+              currentNode: edge.from,
+              activeEdge: edge,
+              relaxingEdge: edge,
+              updatedNode: edgeOp.updated ? edge.to : null,
+              processedEdges: [...localProcessedEdges],
+              relaxationCounter: localRelaxationCounter,
+              successfulUpdates: localSuccessfulUpdates,
+              iteration: i + 1,
+              activePseudocodeLine: edgeLine,
+              operation: edgeOp,
+              distances: { ...dist },
+              previousNodes: { ...prev },
+            }),
+          ];
+          setCurrentTimelineIndex(next.length - 1);
+          return next;
+        });
 
         if (!(await waitGate(420))) return;
       }
 
+      const passCompleteOp: BellmanFordOperation = {
+        kind: "pass-complete",
+        pass: i + 1,
+        totalPasses: totalIterations,
+        updatedInPass,
+      };
+      const passCompleteLine = getPseudocodeLineForOperation(passCompleteOp);
       setActiveEdge(null);
       setRelaxingEdge(null);
       setUpdatedNode(null);
-      setCurrentStepMessage(`Completed pass ${i + 1} of ${totalIterations}.`);
-      setSteps((prev) => [...prev, { explanation: `Completed pass ${i + 1} of ${totalIterations}.`, timestamp: Date.now(), type: "select" }]);
+      setCurrentOperation(passCompleteOp);
+      setActivePseudocodeLine(passCompleteLine);
+      const passCompleteMsg = updatedInPass > 0
+        ? `Completed pass ${i + 1} of ${totalIterations} (${updatedInPass} distance update${updatedInPass === 1 ? "" : "s"}).`
+        : `Completed pass ${i + 1} of ${totalIterations} with no distance updates.`;
+      setCurrentStepMessage(passCompleteMsg);
+      setSteps((prevSteps) => [...prevSteps, { explanation: passCompleteMsg, timestamp: Date.now(), type: "select" }]);
 
       if (!(await waitGate(250))) return;
     }
 
+    const cycleCheckOp: BellmanFordOperation = {
+      kind: "cycle-check",
+      edgeCount: edges.length,
+    };
+    const cycleCheckLine = getPseudocodeLineForOperation(cycleCheckOp);
     setCurrentNode(null);
     setActiveEdge(null);
     setRelaxingEdge(null);
     setUpdatedNode(null);
     setIteration(totalIterations);
+    setCurrentOperation(cycleCheckOp);
+    setActivePseudocodeLine(cycleCheckLine);
+    setCurrentStepMessage(`Running negative-cycle detection pass over all ${edges.length} edges.`);
 
     if (!(await waitGate(500))) return;
 
     for (const edge of edges) {
       const fromDistance = dist[edge.from];
       if (fromDistance !== Infinity && fromDistance + edge.weight < dist[edge.to]) {
+        const candidateDistance = fromDistance + edge.weight;
+        const cycleFoundOp: BellmanFordOperation = {
+          kind: "cycle-found",
+          from: edge.from,
+          to: edge.to,
+          weight: edge.weight,
+          fromDistance,
+          candidateDistance,
+          existingDistance: dist[edge.to],
+        };
+        const cycleFoundLine = getPseudocodeLineForOperation(cycleFoundOp);
         const reconstructedCycleNodes = getNegativeCycleNodes(prev, edge.to, nodes.length);
         const reconstructedCycleEdges = edges.filter((candidateEdge) => reconstructedCycleNodes.some((nodeId, index) => {
           const nextNode = reconstructedCycleNodes[(index + 1) % reconstructedCycleNodes.length];
@@ -858,33 +1022,80 @@ export default function BellmanFordPage() {
         setHasNegativeCycle(true);
         setCycleNodes(reconstructedCycleNodes);
         setCycleEdges(reconstructedCycleEdges);
+        setCurrentOperation(cycleFoundOp);
+        setActivePseudocodeLine(cycleFoundLine);
         setCompletionMessage("Negative cycle detected. Shortest paths are undefined.");
-        setSteps((prev) => [...prev, { explanation: "Negative cycle detected during validation pass.", timestamp: Date.now(), type: "cycle" }]);
-        setCurrentStepMessage("Negative cycle detected.");
-        setTimelineSteps((timelinePrev) => [...timelinePrev, buildSnapshot({
-          stepNumber: timelinePrev.length + 1,
-          explanation: "Negative cycle detected.",
-          hasNegativeCycle: true,
-          cycleNodes: reconstructedCycleNodes,
-          cycleEdges: reconstructedCycleEdges,
-          completionMessage: "Negative cycle detected. Shortest paths are undefined.",
-        })]);
-        setCurrentTimelineIndex((prev) => prev + 1);
+        setSteps((prevSteps) => [...prevSteps, { explanation: "Negative cycle detected during validation pass.", timestamp: Date.now(), type: "cycle" }]);
+        setCurrentStepMessage(`Negative cycle detected on edge ${edge.from} → ${edge.to}.`);
+        setTimelineSteps((timelinePrev) => {
+          const next = [
+            ...timelinePrev,
+            buildSnapshot({
+              stepNumber: timelinePrev.length + 1,
+              explanation: `Negative cycle detected on edge ${edge.from} → ${edge.to}.`,
+              currentNode: edge.from,
+              activeEdge: edge,
+              relaxingEdge: null,
+              updatedNode: null,
+              processedEdges: [...localProcessedEdges],
+              relaxationCounter: localRelaxationCounter,
+              successfulUpdates: localSuccessfulUpdates,
+              iteration: totalIterations,
+              activePseudocodeLine: cycleFoundLine,
+              operation: cycleFoundOp,
+              distances: { ...dist },
+              previousNodes: { ...prev },
+              hasNegativeCycle: true,
+              cycleNodes: reconstructedCycleNodes,
+              cycleEdges: reconstructedCycleEdges,
+              completionMessage: "Negative cycle detected. Shortest paths are undefined.",
+            }),
+          ];
+          setCurrentTimelineIndex(next.length - 1);
+          return next;
+        });
         setAlgorithmState("completed");
         return;
       }
     }
 
     const reachable = nodes.filter((node) => dist[node.id] !== Infinity).length;
+    const completeOp: BellmanFordOperation = {
+      kind: "complete",
+      sourceNode,
+      reachableCount: reachable,
+      vertexCount: nodes.length,
+    };
+    const completeLine = getPseudocodeLineForOperation(completeOp);
+    setCurrentOperation(completeOp);
+    setActivePseudocodeLine(completeLine);
     setCompletionMessage(`Completed. ${reachable} of ${nodes.length} nodes are reachable from source ${sourceNode}. Shortest path tree highlighted.`);
-    setSteps((prev) => [...prev, { explanation: `Bellman-Ford completed from source ${sourceNode}.`, timestamp: Date.now(), type: "complete" }]);
+    setSteps((prevSteps) => [...prevSteps, { explanation: `Bellman-Ford completed from source ${sourceNode}.`, timestamp: Date.now(), type: "complete" }]);
     setCurrentStepMessage(`Completed. Shortest paths computed from node ${sourceNode}.`);
-    setTimelineSteps((timelinePrev) => [...timelinePrev, buildSnapshot({
-      stepNumber: timelinePrev.length + 1,
-      explanation: `Bellman-Ford completed from source ${sourceNode}.`,
-      completionMessage: `Completed. ${reachable} of ${nodes.length} nodes are reachable from source ${sourceNode}. Shortest path tree highlighted.`,
-    })]);
-    setCurrentTimelineIndex((prev) => prev + 1);
+    setTimelineSteps((timelinePrev) => {
+      const next = [
+        ...timelinePrev,
+        buildSnapshot({
+          stepNumber: timelinePrev.length + 1,
+          explanation: `Bellman-Ford completed from source ${sourceNode}.`,
+          currentNode: null,
+          activeEdge: null,
+          relaxingEdge: null,
+          updatedNode: null,
+          processedEdges: [...localProcessedEdges],
+          relaxationCounter: localRelaxationCounter,
+          successfulUpdates: localSuccessfulUpdates,
+          iteration: totalIterations,
+          activePseudocodeLine: completeLine,
+          operation: completeOp,
+          distances: { ...dist },
+          previousNodes: { ...prev },
+          completionMessage: `Completed. ${reachable} of ${nodes.length} nodes are reachable from source ${sourceNode}. Shortest path tree highlighted.`,
+        }),
+      ];
+      setCurrentTimelineIndex(next.length - 1);
+      return next;
+    });
     setAlgorithmState("completed");
   };
 
@@ -1013,8 +1224,7 @@ export default function BellmanFordPage() {
                           const value = parseInt(event.target.value, 10);
                           setSpeed(value === 0 ? "slow" : value === 1 ? "medium" : "fast");
                         }}
-                        disabled={isLocked}
-                        className="min-w-0 flex-1 cursor-pointer accent-[#7D8F3B] disabled:opacity-60"
+                        className="min-w-0 flex-1 cursor-pointer accent-[#7D8F3B]"
                       />
                       <span className="text-xs font-medium text-[#556B2F]">Fast</span>
                     </div>
@@ -1034,7 +1244,30 @@ export default function BellmanFordPage() {
                 </div>
               </div>
 
-              <div className="mt-4 flex justify-center overflow-x-auto rounded-2xl bg-[#F1E8C7] p-4">
+              <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-[#D8CCA3] bg-[#F1E8C7] px-3.5 py-2.5 text-xs text-[#4B5320]">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-2.5 rounded-full border border-[#7D8F3B] bg-[#FBF7E9]" />
+                  Unvisited / Unsettled
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-2.5 rounded-full bg-[#D97706]" />
+                  Currently Processing
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-2.5 rounded-full bg-[#7D8F3B]" />
+                  Successfully Relaxed
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-2.5 rounded-full bg-[#4B5320]" />
+                  Final Shortest-Path
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-2.5 rounded-full bg-[#DC2626]" />
+                  Negative Cycle
+                </span>
+              </div>
+
+              <div className="mt-3 flex justify-center overflow-x-auto rounded-2xl bg-[#F1E8C7] p-4">
                 <svg
                   width={svgWidth}
                   height={svgHeight}
@@ -1058,9 +1291,21 @@ export default function BellmanFordPage() {
                     const isRelaxingEdge = relaxingEdge?.from === edge.from && relaxingEdge.to === edge.to;
                     const isCycleEdge = hasNegativeCycle && cycleEdges.some((cycleEdge) => cycleEdge.from === edge.from && cycleEdge.to === edge.to);
                     const isShortestPathEdge = algorithmState === "completed" && !hasNegativeCycle && shortestPathEdges.some((pathEdge) => pathEdge.from === edge.from && pathEdge.to === edge.to);
-                    const strokeColor = isActiveEdge ? "#556B2F" : isRelaxingEdge ? "#7D8F3B" : isCycleEdge ? "#DC2626" : isShortestPathEdge ? "#4B5320" : "#D8CCA3";
+                    const activeWasUpdated = isActiveEdge && currentOperation.kind === "edge-check" && currentOperation.updated;
+                    const strokeColor = isCycleEdge
+                      ? "#DC2626"
+                      : isActiveEdge
+                        ? activeWasUpdated
+                          ? "#556B2F"
+                          : "#D97706"
+                        : isRelaxingEdge
+                          ? "#7D8F3B"
+                          : isShortestPathEdge
+                            ? "#4B5320"
+                            : "#C7BA8C";
                     const strokeWidth = isActiveEdge || isCycleEdge || isShortestPathEdge ? "4" : "2.5";
-                    const opacity = isActiveEdge ? 1 : isRelaxingEdge ? 1 : isCycleEdge ? 1 : isShortestPathEdge ? 1 : isRunning ? 0.34 : 0.72;
+                    const opacity = isActiveEdge || isRelaxingEdge || isCycleEdge || isShortestPathEdge ? 1 : isRunning ? 0.36 : 0.78;
+                    const isNegativeWeight = edge.weight < 0;
 
                     return (
                       <g key={`edge-${index}`}>
@@ -1071,26 +1316,40 @@ export default function BellmanFordPage() {
                           strokeWidth={strokeWidth}
                           strokeLinecap="round"
                           strokeDasharray={isShortestPathEdge ? "6 4" : undefined}
-                          animate={{ opacity: isActiveEdge ? [0.55, 1, 0.55] : opacity }}
-                          transition={{ repeat: isActiveEdge ? Infinity : 0, duration: 1.2 }}
+                          animate={{ opacity: isActiveEdge && !shouldReduceMotion ? [0.6, 1, 0.6] : opacity }}
+                          transition={shouldReduceMotion ? { duration: 0 } : { repeat: isActiveEdge ? Infinity : 0, duration: 1.2 }}
                         />
                         <motion.polygon
                           points={geometry.arrowPoints}
-                          fill={isCycleEdge ? "#DC2626" : isActiveEdge ? "#556B2F" : isShortestPathEdge ? "#4B5320" : "#7D8F3B"}
-                          stroke={isCycleEdge ? "#DC2626" : isActiveEdge ? "#556B2F" : isShortestPathEdge ? "#4B5320" : "#7D8F3B"}
+                          fill={strokeColor}
+                          stroke={strokeColor}
                           strokeLinejoin="round"
-                          animate={{ opacity: isActiveEdge || isCycleEdge ? [0.75, 1, 0.75] : 0.95 }}
-                          transition={{ repeat: isActiveEdge ? Infinity : 0, duration: 1.2 }}
+                          animate={{ opacity: (isActiveEdge || isCycleEdge) && !shouldReduceMotion ? [0.75, 1, 0.75] : opacity }}
+                          transition={shouldReduceMotion ? { duration: 0 } : { repeat: isActiveEdge ? Infinity : 0, duration: 1.2 }}
                         />
-                        <text
-                          x={geometry.label.x}
-                          y={geometry.label.y - 6}
-                          textAnchor="middle"
-                          className="pointer-events-none text-[11px] font-bold"
-                          fill="#4B5320"
-                        >
-                          {edge.weight}
-                        </text>
+                        <g transform={`translate(${geometry.label.x}, ${geometry.label.y - 8})`}>
+                          <rect
+                            x={isActiveEdge ? -34 : -14}
+                            y={-10}
+                            width={isActiveEdge ? 68 : 28}
+                            height={18}
+                            rx={6}
+                            fill={isNegativeWeight ? "#FEF2F2" : "#FFFDF5"}
+                            stroke={isActiveEdge ? strokeColor : isNegativeWeight ? "#FCA5A5" : "#D8CCA3"}
+                            strokeWidth={isActiveEdge ? 1.5 : 1}
+                          />
+                          <text
+                            x={0}
+                            y={2}
+                            textAnchor="middle"
+                            className="pointer-events-none text-[11px] font-bold"
+                            fill={isNegativeWeight ? "#B91C1C" : "#4B5320"}
+                          >
+                            {isActiveEdge && currentOperation.kind === "edge-check"
+                              ? `${edge.weight} (${currentOperation.updated ? "Updated" : "Same"})`
+                              : edge.weight}
+                          </text>
+                        </g>
                       </g>
                     );
                   })}
@@ -1130,15 +1389,25 @@ export default function BellmanFordPage() {
                       return (
                         <motion.g
                           key={`node-${node.id}`}
-                          initial={{ scale: 0.8, opacity: 0 }}
-                          animate={{ scale: isUpdated ? [1, 1.12, 1] : 1, opacity: 1 }}
-                          whileHover={{ scale: 1.08 }}
-                          transition={{ type: "spring", stiffness: 260, damping: 20 }}
+                          initial={{ scale: 0.85, opacity: 0 }}
+                          animate={{
+                            scale: isUpdated && !shouldReduceMotion ? [1, 1.12, 1] : 1,
+                            opacity: 1,
+                          }}
+                          whileHover={shouldReduceMotion ? undefined : { scale: 1.08 }}
+                          transition={
+                            shouldReduceMotion
+                              ? { duration: 0 }
+                              : isUpdated
+                                ? { duration: 0.45, ease: "easeOut" }
+                                : { type: "spring", stiffness: 260, damping: 20 }
+                          }
                         >
                           <motion.circle
                             cx={x}
                             cy={y}
                             r={NODE_RADIUS}
+                            initial={{ r: NODE_RADIUS }}
                             fill={fillColor}
                             stroke={strokeColor}
                             strokeWidth={isCurrent || isUpdated || isSource ? EDGE_STROKE_WIDTH_ACTIVE : EDGE_STROKE_WIDTH}
@@ -1193,59 +1462,229 @@ export default function BellmanFordPage() {
           </div>
 
           <div className={`space-y-4 ${isLocked ? "lg:sticky lg:top-4" : ""}`}>
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.08)]">
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-5 shadow-[0_10px_30px_rgba(75,83,32,0.08)] sm:p-6">
               <h3 className="text-lg font-semibold text-[#4B5320]">Live Algorithm Panel</h3>
-              <div className="mt-4 space-y-4">
-                <div className="rounded-2xl border border-[#D8CCA3] bg-[#F1E8C7] p-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">Current Phase</p>
-                  <p className="mt-1 text-sm font-semibold text-[#4B5320]">{currentStepMessage}</p>
-                  <p className="mt-2 text-xs text-[#556B2F]">Iteration {iteration} of {Math.max(nodes.length - 1, 1)}</p>
-                </div>
-                <div className="rounded-2xl border border-[#D8CCA3] bg-[#F1E8C7] p-3">
+              <div className="mt-4 space-y-3.5">
+                {/* 1. Current Phase & Step Controls */}
+                <div className="rounded-2xl border border-[#D8CCA3] bg-[#F1E8C7] p-3.5">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">Step-by-Step Mode</p>
-                    <p className="text-xs font-semibold text-[#7D8F3B]">{timelineProgress}%</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">1. Current Phase</p>
+                    <p className="text-xs font-semibold text-[#7D8F3B]">
+                      Pass {iteration} / {Math.max(nodes.length - 1, 1)}
+                    </p>
                   </div>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <motion.button whileTap={{ scale: 0.98 }} onClick={handlePreviousStep} disabled={currentTimelineIndex === 0 || timelineSteps.length === 0} className="rounded-xl border border-[#D8CCA3] bg-white px-3 py-2 text-xs font-semibold text-[#556B2F] transition hover:bg-[#F7F1DD] disabled:opacity-60">
-                      <ChevronRight className="mr-1 inline h-4 w-4 rotate-180" /> Previous
+                  <p className="mt-1 text-sm font-semibold text-[#4B5320]">{statusMessage}</p>
+                  <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#D8CCA3]/80 pt-2.5">
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-[#556B2F]">Timeline Playback</span>
+                    <span className="text-xs font-semibold text-[#7D8F3B]">{timelineProgress}%</span>
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <motion.button whileTap={{ scale: 0.98 }} onClick={handlePreviousStep} disabled={currentTimelineIndex === 0 || timelineSteps.length === 0} className="rounded-xl border border-[#D8CCA3] bg-white px-3 py-1.5 text-xs font-semibold text-[#556B2F] transition hover:bg-[#F7F1DD] disabled:opacity-60">
+                      <ChevronRight className="mr-1 inline h-3.5 w-3.5 rotate-180" /> Previous
                     </motion.button>
-                    <motion.button whileTap={{ scale: 0.98 }} onClick={handleNextStep} disabled={currentTimelineIndex >= timelineSteps.length - 1 || timelineSteps.length === 0} className="rounded-xl border border-[#D8CCA3] bg-white px-3 py-2 text-xs font-semibold text-[#556B2F] transition hover:bg-[#F7F1DD] disabled:opacity-60">
-                      Next <ChevronRight className="ml-1 inline h-4 w-4" />
+                    <motion.button whileTap={{ scale: 0.98 }} onClick={handleNextStep} disabled={currentTimelineIndex >= timelineSteps.length - 1 || timelineSteps.length === 0} className="rounded-xl border border-[#D8CCA3] bg-white px-3 py-1.5 text-xs font-semibold text-[#556B2F] transition hover:bg-[#F7F1DD] disabled:opacity-60">
+                      Next <ChevronRight className="ml-1 inline h-3.5 w-3.5" />
                     </motion.button>
-                    <motion.button whileTap={{ scale: 0.98 }} onClick={toggleAutoplay} disabled={timelineSteps.length === 0} className="rounded-xl bg-[#7D8F3B] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#556B2F] disabled:opacity-60">
-                      {isAutoplay ? <Pause className="mr-1 inline h-4 w-4" /> : <Play className="mr-1 inline h-4 w-4" />}
+                    <motion.button whileTap={{ scale: 0.98 }} onClick={toggleAutoplay} disabled={timelineSteps.length === 0} className="rounded-xl bg-[#7D8F3B] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#556B2F] disabled:opacity-60">
+                      {isAutoplay ? <Pause className="mr-1 inline h-3.5 w-3.5" /> : <Play className="mr-1 inline h-3.5 w-3.5" />}
                       Auto Play
                     </motion.button>
                   </div>
-                  {displayedTimelineStep && (
-                    <p className="mt-3 rounded-xl border border-[#D8CCA3] bg-white px-3 py-2 text-sm text-[#4B5320]">
-                      {displayedTimelineStep.explanation}
-                    </p>
+                </div>
+
+                {/* 2. Current Operation / Dynamic Explanation */}
+                <div className="rounded-2xl border border-[#AAB76A] bg-white p-3.5">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">2. Current Operation</p>
+                  {currentOperation.kind === "idle" && (
+                    <p className="mt-1.5 text-sm text-[#4B5320]">{currentOperation.summary}</p>
+                  )}
+                  {currentOperation.kind === "init" && (
+                    <div className="mt-1.5 space-y-1 text-xs text-[#4B5320]">
+                      <p className="text-sm font-semibold">Initializing {currentOperation.vertexCount} vertices</p>
+                      <p>Source node <span className="font-mono font-semibold">{currentOperation.sourceNode}</span> is set to <span className="font-mono font-semibold">0</span>. All other vertices start at <span className="font-mono font-semibold">∞</span>.</p>
+                    </div>
+                  )}
+                  {currentOperation.kind === "pass-start" && (
+                    <div className="mt-1.5 space-y-1 text-xs text-[#4B5320]">
+                      <p className="text-sm font-semibold">Starting pass {currentOperation.pass} of {currentOperation.totalPasses}</p>
+                      <p>Examining all {currentOperation.edgeCount} directed edges to see if any shortest-path estimate can be improved.</p>
+                    </div>
+                  )}
+                  {currentOperation.kind === "edge-check" && (
+                    <div className="mt-1.5 space-y-1.5 text-xs text-[#4B5320]">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-sm font-semibold">
+                          Checking edge {currentOperation.from} → {currentOperation.to}
+                        </p>
+                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${currentOperation.updated ? "bg-[#EEF0D9] text-[#4B5320]" : "bg-[#F1E8C7] text-[#556B2F]"}`}>
+                          {currentOperation.updated ? "Updated" : "Unchanged"}
+                        </span>
+                      </div>
+                      <ul className="space-y-1 text-[#556B2F]">
+                        <li>• Current distance to node {currentOperation.from}: <span className="font-mono font-semibold text-[#4B5320]">{formatDistanceValue(currentOperation.fromDistance)}</span></li>
+                        <li>• Edge weight: <span className="font-mono font-semibold text-[#4B5320]">{currentOperation.weight}</span></li>
+                        {currentOperation.fromDistance === Infinity ? (
+                          <li>• Node {currentOperation.from} is unreachable (<span className="font-mono">∞</span>), so distance to node {currentOperation.to} (<span className="font-mono font-semibold text-[#4B5320]">{formatDistanceValue(currentOperation.existingDistance)}</span>) stays unchanged.</li>
+                        ) : (
+                          <>
+                            <li>• New candidate distance: <span className="font-mono font-semibold text-[#4B5320]">{currentOperation.fromDistance} + ({currentOperation.weight}) = {currentOperation.candidateDistance}</span></li>
+                            <li>• Existing distance to node {currentOperation.to}: <span className="font-mono font-semibold text-[#4B5320]">{formatDistanceValue(currentOperation.existingDistance)}</span></li>
+                            <li className="font-semibold text-[#4B5320]">
+                              {currentOperation.updated
+                                ? `• Since ${currentOperation.candidateDistance} < ${formatDistanceValue(currentOperation.existingDistance)}, update distance to node ${currentOperation.to} to ${currentOperation.candidateDistance}.`
+                                : `• Since ${currentOperation.candidateDistance} >= ${formatDistanceValue(currentOperation.existingDistance)}, keep existing distance ${formatDistanceValue(currentOperation.existingDistance)}.`}
+                            </li>
+                          </>
+                        )}
+                      </ul>
+                    </div>
+                  )}
+                  {currentOperation.kind === "pass-complete" && (
+                    <div className="mt-1.5 space-y-1 text-xs text-[#4B5320]">
+                      <p className="text-sm font-semibold">Completed pass {currentOperation.pass} of {currentOperation.totalPasses}</p>
+                      <p>
+                        {currentOperation.updatedInPass > 0
+                          ? `${currentOperation.updatedInPass} distance update${currentOperation.updatedInPass === 1 ? "" : "s"} occurred in this pass.`
+                          : "No distances changed during this pass."}
+                      </p>
+                    </div>
+                  )}
+                  {currentOperation.kind === "cycle-check" && (
+                    <div className="mt-1.5 space-y-1 text-xs text-[#4B5320]">
+                      <p className="text-sm font-semibold">Negative-Cycle Detection Pass</p>
+                      <p>Checking all {currentOperation.edgeCount} edges one more time: if any edge can still be relaxed after V − 1 passes, a reachable negative-weight cycle exists.</p>
+                    </div>
+                  )}
+                  {currentOperation.kind === "cycle-found" && (
+                    <div className="mt-1.5 space-y-1 text-xs text-red-700">
+                      <p className="text-sm font-semibold">Negative Cycle Detected on {currentOperation.from} → {currentOperation.to}</p>
+                      <p>Candidate {currentOperation.fromDistance} + ({currentOperation.weight}) = {currentOperation.candidateDistance} &lt; {formatDistanceValue(currentOperation.existingDistance)} even after V − 1 passes.</p>
+                    </div>
+                  )}
+                  {currentOperation.kind === "complete" && (
+                    <div className="mt-1.5 space-y-1 text-xs text-[#4B5320]">
+                      <p className="text-sm font-semibold">Shortest Paths Settled</p>
+                      <p>{currentOperation.reachableCount} of {currentOperation.vertexCount} vertices are reachable from source {currentOperation.sourceNode}. No reachable negative-weight cycles were found.</p>
+                    </div>
                   )}
                 </div>
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">Current Node</p>
-                  <p className="mt-1 text-sm font-semibold text-[#4B5320]">{currentNode ?? "None"}</p>
+
+                {/* 3. Pseudocode */}
+                <div className="rounded-2xl border border-[#D8CCA3] bg-[#F1E8C7] p-3.5">
+                  <button
+                    type="button"
+                    onClick={() => setShowPseudocode((prev) => !prev)}
+                    aria-expanded={showPseudocode}
+                    className="flex w-full items-center justify-between text-left"
+                  >
+                    <span className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">3. Pseudocode</span>
+                    <ChevronDown className={`h-4 w-4 text-[#556B2F] transition-transform ${showPseudocode ? "rotate-180" : ""}`} />
+                  </button>
+                  {showPseudocode && (
+                    <div className="mt-2.5 space-y-1 font-mono text-xs">
+                      {BELLMAN_FORD_PSEUDOCODE.map((line, index) => {
+                        const isActive = activePseudocodeLine === index;
+                        return (
+                          <div
+                            key={`pseudocode-${index}`}
+                            className={`rounded-lg px-2.5 py-1 transition-colors ${
+                              isActive
+                                ? "bg-[#7D8F3B] font-semibold text-white"
+                                : "text-[#4B5320]"
+                            }`}
+                          >
+                            {line}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">Relaxation Counter</p>
-                  <p className="mt-1 text-sm font-semibold text-[#4B5320]">{relaxationCounter}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">Distances</p>
-                  <div className="mt-2 rounded-2xl border border-[#AAB76A] bg-[#F1E8C7] p-3">
-                    {nodeIds.length ? (
-                      nodeIds.map((id) => (
-                        <div key={`distance-${id}`} className="flex items-center justify-between py-1 text-sm">
-                          <span className="font-semibold text-[#4B5320]">Node {id}</span>
-                          <span className="font-mono font-semibold text-[#556B2F]">{displayedDistances[id] === Infinity ? "∞" : displayedDistances[id]}</span>
-                        </div>
-                      ))
-                    ) : (
-                      <p className="text-sm text-[#556B2F]">Distances appear here.</p>
-                    )}
+
+                {/* 4. Progress Counters */}
+                <div className="rounded-2xl border border-[#D8CCA3] bg-[#F1E8C7] p-3.5">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">4. Progress Counters</p>
+                  <div className="mt-2.5 grid grid-cols-2 gap-2.5 text-xs">
+                    <div className="rounded-xl border border-[#D8CCA3] bg-white p-2.5">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="font-semibold text-[#556B2F]">Edge Relaxation Attempts</span>
+                        <span
+                          title="Counts how many edge relaxation checks have been performed. A relaxation attempt does not necessarily mean a distance was updated."
+                          className="inline-flex cursor-help text-[#7D8F3B]"
+                          aria-label="Counts how many edge relaxation checks have been performed. A relaxation attempt does not necessarily mean a distance was updated."
+                        >
+                          <Info className="h-3.5 w-3.5" />
+                        </span>
+                      </div>
+                      <p className="mt-1 text-base font-bold text-[#4B5320]">{relaxationCounter}</p>
+                    </div>
+                    <div className="rounded-xl border border-[#D8CCA3] bg-white p-2.5">
+                      <span className="font-semibold text-[#556B2F]">Successful Distance Updates</span>
+                      <p className="mt-1 text-base font-bold text-[#4B5320]">{successfulUpdates}</p>
+                    </div>
+                    <div className="rounded-xl border border-[#D8CCA3] bg-white p-2.5">
+                      <span className="font-semibold text-[#556B2F]">Current Pass</span>
+                      <p className="mt-1 text-base font-bold text-[#4B5320]">{iteration} / {Math.max(nodes.length - 1, 1)}</p>
+                    </div>
+                    <div className="rounded-xl border border-[#D8CCA3] bg-white p-2.5">
+                      <span className="font-semibold text-[#556B2F]">Current Node</span>
+                      <p className="mt-1 text-base font-bold text-[#4B5320]">{currentNode ?? "None"}</p>
+                    </div>
                   </div>
+                  <p className="mt-2 text-[11px] leading-relaxed text-[#556B2F]">
+                    Counts how many edge relaxation checks have been performed. A relaxation attempt does not necessarily mean a distance was updated.
+                  </p>
+                </div>
+
+                {/* 5. Distance Table */}
+                <div className="rounded-2xl border border-[#AAB76A] bg-[#F1E8C7] p-3.5">
+                  <button
+                    type="button"
+                    onClick={() => setShowDistances((prev) => !prev)}
+                    aria-expanded={showDistances}
+                    className="flex w-full items-center justify-between text-left"
+                  >
+                    <span className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">5. Distance Table</span>
+                    <ChevronDown className={`h-4 w-4 text-[#556B2F] transition-transform ${showDistances ? "rotate-180" : ""}`} />
+                  </button>
+                  {showDistances && (
+                    <div className="mt-2.5 space-y-1">
+                      {nodeIds.length ? (
+                        nodeIds.map((id) => (
+                          <div key={`distance-${id}`} className={`flex items-center justify-between rounded-lg px-2 py-1 text-sm ${updatedNode === id ? "bg-[#EEF0D9] font-semibold" : ""}`}>
+                            <span className="font-semibold text-[#4B5320]">
+                              Node {id}{sourceNode === id ? " (Source)" : ""}
+                            </span>
+                            <span className="font-mono font-semibold text-[#556B2F]">{formatDistanceValue(displayedDistances[id])}</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-sm text-[#556B2F]">Distances appear here.</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* 6. How Bellman-Ford Works */}
+                <div className="rounded-2xl border border-[#D8CCA3] bg-[#F1E8C7] p-3.5">
+                  <button
+                    type="button"
+                    onClick={() => setShowAlgorithmGuide((prev) => !prev)}
+                    aria-expanded={showAlgorithmGuide}
+                    className="flex w-full items-center justify-between text-left"
+                  >
+                    <span className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">How Bellman-Ford Works</span>
+                    <ChevronDown className={`h-4 w-4 text-[#556B2F] transition-transform ${showAlgorithmGuide ? "rotate-180" : ""}`} />
+                  </button>
+                  {showAlgorithmGuide && (
+                    <ul className="mt-2.5 space-y-1.5 text-xs text-[#4B5320]">
+                      <li>• Finds shortest paths from a single source vertex to all other vertices.</li>
+                      <li>• Repeatedly examines every directed edge in the graph.</li>
+                      <li>• Supports negative edge weights (unlike Dijkstra&apos;s algorithm).</li>
+                      <li>• Detects reachable negative-weight cycles.</li>
+                      <li>• Performs up to V − 1 relaxation passes, followed by 1 negative-cycle detection pass.</li>
+                    </ul>
+                  )}
                 </div>
 
                 {completionMessage && (
@@ -1253,13 +1692,6 @@ export default function BellmanFordPage() {
                     {completionMessage}
                   </div>
                 )}
-
-                {currentStepMessage && (
-                  <div className="rounded-2xl border border-[#D8CCA3] bg-white px-3 py-2 text-sm text-[#4B5320]">
-                    {currentStepMessage}
-                  </div>
-                )}
-
               </div>
             </motion.div>
           </div>
@@ -1294,6 +1726,8 @@ export default function BellmanFordPage() {
             })}
           </div>
         </div>
+
+        <BeginnerGuidePanel guide={GRAPH_BEGINNER_GUIDES["bellman-ford"]} />
       </div>
     </main>
   );

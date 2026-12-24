@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { Shuffle } from "lucide-react";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { StepExplanationCard } from "@/components/learning/step-explanation-card";
+import { BACKTRACKING_STRINGS_BEGINNER_GUIDES } from "@/lib/learning/backtracking-strings";
 import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
@@ -584,6 +587,7 @@ export default function TspPage() {
 
   const cancelRef = useRef(false);
   const pauseRef = useRef(false);
+  const runIdRef = useRef(0);
 
   const currentStep = steps[currentStepIndex] ?? null;
   const isRunning = algorithmState === "running";
@@ -604,6 +608,7 @@ export default function TspPage() {
   };
 
   const resetVisualizer = useCallback(() => {
+    runIdRef.current += 1;
     cancelRef.current = true;
     pauseRef.current = false;
     setAlgorithmState("idle");
@@ -651,6 +656,7 @@ export default function TspPage() {
   const handleRun = useCallback(async () => {
     if (!validateInputs()) return;
 
+    const runId = ++runIdRef.current;
     cancelRef.current = false;
     pauseRef.current = false;
     setAlgorithmState("running");
@@ -663,11 +669,11 @@ export default function TspPage() {
     setCurrentStepIndex(0);
 
     for (let i = 0; i < generatedSteps.length; i += 1) {
-      if (cancelRef.current) return;
+      if (cancelRef.current || runIdRef.current !== runId) return;
 
       while (pauseRef.current) {
         await speedSleep(100);
-        if (cancelRef.current) return;
+        if (cancelRef.current || runIdRef.current !== runId) return;
       }
 
       setCurrentStepIndex(i);
@@ -1120,7 +1126,7 @@ Example: 0,10,15,20;10,0,35,25;15,35,0,30;20,25,30,0"
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
+          <div className="rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
             <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
             <div className="mt-3 space-y-1 font-mono text-sm leading-6 text-[#F7F1DD]/95">
               {pseudocode.map((line, index) => {
@@ -1154,12 +1160,33 @@ Example: 0,10,15,20;10,0,35,25;15,35,0,30;20,25,30,0"
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
                   Space complexity
                 </p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(NÂ²)</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(N²)</p>
                 <p className="mt-1 text-xs text-[#7A8650]">Cost matrix + recursion</p>
               </div>
             </div>
           </div>
         </section>
+
+        {currentStep && (
+          <StepExplanationCard
+            operation={
+              currentStep.result === "completed"
+                ? "TSP Tour Search Complete"
+                : "Explore City / Branch-and-Bound"
+            }
+            why="TSP visits all cities once and returns to start, pruning any partial path that already costs >= bestCost."
+            details={[
+              currentStep.explanation,
+              `Current path: [${currentStep.path.join(" → ")}], pruned branches = ${currentStep.prunedBranches}, backtracks = ${currentStep.backtracks}.`,
+            ]}
+            nextStep={
+              currentStep.result === "completed"
+                ? "Optimal round-trip tour found."
+                : "Visit the next unvisited city or backtrack if pruned."
+            }
+            timeComplexity="O(N!)"
+          />
+        )}
 
         {resultMessage && (
           <div className="mt-4 rounded-xl border border-[#AAB76A] bg-[#F7F1DD] p-3">
@@ -1183,6 +1210,8 @@ Example: 0,10,15,20;10,0,35,25;15,35,0,30;20,25,30,0"
             </p>
           </div>
         )}
+
+        <BeginnerGuidePanel guide={BACKTRACKING_STRINGS_BEGINNER_GUIDES["tsp"]} />
       </div>
     </main>
   );

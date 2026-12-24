@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { Play, RefreshCcw } from "lucide-react";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { StepExplanationCard } from "@/components/learning/step-explanation-card";
+import { BACKTRACKING_STRINGS_BEGINNER_GUIDES } from "@/lib/learning/backtracking-strings";
 import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
@@ -489,6 +492,7 @@ export default function KMPPage() {
 
   const cancelRef = useRef(false);
   const pauseRef = useRef(false);
+  const runIdRef = useRef(0);
 
   const currentStep = steps[currentStepIndex] ?? null;
   const isRunning = algorithmState === "running";
@@ -509,6 +513,7 @@ export default function KMPPage() {
   };
 
   const resetVisualizer = useCallback(() => {
+    runIdRef.current += 1;
     cancelRef.current = true;
     pauseRef.current = false;
     setAlgorithmState("idle");
@@ -534,6 +539,7 @@ export default function KMPPage() {
       return;
     }
 
+    const runId = ++runIdRef.current;
     cancelRef.current = false;
     pauseRef.current = false;
     setAlgorithmState("running");
@@ -544,11 +550,11 @@ export default function KMPPage() {
     setCurrentStepIndex(0);
 
     for (let i = 0; i < generatedSteps.length; i += 1) {
-      if (cancelRef.current) return;
+      if (cancelRef.current || runIdRef.current !== runId) return;
 
       while (pauseRef.current) {
         await speedSleep(100);
-        if (cancelRef.current) return;
+        if (cancelRef.current || runIdRef.current !== runId) return;
       }
 
       setCurrentStepIndex(i);
@@ -564,6 +570,7 @@ export default function KMPPage() {
       }
 
       await speedSleep(700 * getSpeedMultiplier(speed));
+      if (cancelRef.current || runIdRef.current !== runId) return;
     }
 
     setAlgorithmState("idle");
@@ -684,7 +691,7 @@ export default function KMPPage() {
             KMP String Matching
           </h1>
           <p className="mt-3 max-w-3xl text-[#556B2F]">
-            Knuthâ€“Morrisâ€“Pratt string matching: precomputes an LPS (Longest Proper Prefix which
+            Knuth–Morris–Pratt string matching: precomputes an LPS (Longest Proper Prefix which
             is also Suffix) array to skip ahead on mismatches without re-examining text
             characters. Reports every occurrence, including overlapping matches.
           </p>
@@ -747,11 +754,11 @@ export default function KMPPage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-semibold text-[#4B5320]">Pattern Alignment</h2>
               <div className="rounded-full border border-[#AAB76A] bg-[#F1E8C7] px-3 py-1 text-xs font-medium text-[#556B2F]">
-                Text: {text.length} Â· Pattern: {pattern.length}
+                Text: {text.length} · Pattern: {pattern.length}
               </div>
             </div>
 
-            <div className="mt-4 flex flex-col items-start gap-3">
+            <div className="mt-4 flex flex-col items-start gap-3 overflow-x-auto pb-2">
               {/* Text row */}
               <div className="flex items-end gap-1">
                 {text.split("").map((ch, idx) => {
@@ -854,6 +861,30 @@ export default function KMPPage() {
 
           {/* Controls */}
           <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.08)]">
+            {currentStep && (
+              <div className="mb-4">
+                <StepExplanationCard
+                  operation={
+                    currentStep.result === "completed"
+                      ? "KMP Search Complete"
+                      : currentStep.phase === "preprocessing-lps"
+                        ? "Build LPS Prefix-Suffix Table"
+                        : "Linear Text Scan with LPS Fallback"
+                  }
+                  why="KMP reuses matched prefix lengths via the LPS array so the text pointer never backtracks."
+                  details={[
+                    currentStep.explanation,
+                    `Preprocessing comparisons = ${currentStep.preprocessingComparisons}, search comparisons = ${currentStep.searchComparisons}, matches = ${currentStep.matches}.`,
+                  ]}
+                  nextStep={
+                    currentStep.result === "completed"
+                      ? "All text characters scanned in linear time."
+                      : "Advance on match or fall back via lps[j - 1] on mismatch."
+                  }
+                  timeComplexity="O(n + m)"
+                />
+              </div>
+            )}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="text-lg font-semibold text-[#4B5320]">Controls</h3>
             </div>
@@ -924,7 +955,7 @@ export default function KMPPage() {
           </div>
 
           {/* Pseudocode */}
-          <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
+          <div className="rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
             <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
             <div className="mt-3 space-y-1 font-mono text-sm leading-6 text-[#F7F1DD]/95">
               {pseudocode.map((line, index) => {
@@ -1012,6 +1043,8 @@ export default function KMPPage() {
             </p>
           </div>
         )}
+
+        <BeginnerGuidePanel guide={BACKTRACKING_STRINGS_BEGINNER_GUIDES["kmp"]} />
       </div>
     </main>
   );

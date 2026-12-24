@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { Plus, RefreshCcw, Shuffle } from "lucide-react";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { StepExplanationCard } from "@/components/learning/step-explanation-card";
+import { GREEDY_DP_BEGINNER_GUIDES } from "@/lib/learning/greedy-dp";
 import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
@@ -445,6 +448,7 @@ export default function FractionalKnapsackPage() {
 
   const cancelRef = useRef(false);
   const pauseRef = useRef(false);
+  const runIdRef = useRef(0);
 
   const currentStep = steps[currentStepIndex] ?? null;
   const isRunning = algorithmState === "running";
@@ -465,6 +469,7 @@ export default function FractionalKnapsackPage() {
   };
 
   const resetVisualizer = useCallback(() => {
+    runIdRef.current += 1;
     cancelRef.current = true;
     pauseRef.current = false;
     setAlgorithmState("idle");
@@ -522,6 +527,7 @@ export default function FractionalKnapsackPage() {
       }
     }
 
+    const runId = ++runIdRef.current;
     cancelRef.current = false;
     pauseRef.current = false;
     setAlgorithmState("running");
@@ -532,11 +538,11 @@ export default function FractionalKnapsackPage() {
     setCurrentStepIndex(0);
 
     for (let i = 0; i < generatedSteps.length; i += 1) {
-      if (cancelRef.current) return;
+      if (cancelRef.current || runIdRef.current !== runId) return;
 
       while (pauseRef.current) {
         await speedSleep(100);
-        if (cancelRef.current) return;
+        if (cancelRef.current || runIdRef.current !== runId) return;
       }
 
       setCurrentStepIndex(i);
@@ -556,6 +562,7 @@ export default function FractionalKnapsackPage() {
       }
 
       await speedSleep(700 * getSpeedMultiplier(speed));
+      if (cancelRef.current || runIdRef.current !== runId) return;
     }
 
     setAlgorithmState("idle");
@@ -751,11 +758,11 @@ export default function FractionalKnapsackPage() {
 
             <div className="mt-4">
               <ItemBarCanvas
-                items={currentStep?.items ?? []}
+                items={currentStep?.items ?? items}
                 getLabel={(item) => `${item.id} (v=${item.value}, w=${item.weight})`}
                 getValue={(item) => item.ratio}
                 getMaxValue={() => {
-                  const ratios = (currentStep?.items ?? []).map((it) => it.ratio);
+                  const ratios = (currentStep?.items ?? items).map((it) => it.ratio);
                   return ratios.length > 0 ? Math.max(...ratios.filter((r) => r !== Infinity)) : 1;
                 }}
                 cellStates={currentStep?.cellStates ?? {}}
@@ -827,7 +834,7 @@ export default function FractionalKnapsackPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
+          <div className="rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
             <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
             <div className="mt-3 space-y-1 font-mono text-sm leading-6 text-[#F7F1DD]/95">
               {pseudocode.map((line, index) => {
@@ -864,6 +871,27 @@ export default function FractionalKnapsackPage() {
           </div>
         </section>
 
+        {currentStep && (
+          <StepExplanationCard
+            operation={
+              currentStep.result === "completed"
+                ? "Fractional Knapsack Complete"
+                : "Evaluate Highest Value/Weight Item"
+            }
+            why="Taking the highest value-per-unit-weight item first maximizes total value when items can be split."
+            details={[
+              currentStep.explanation,
+              `Packed weight = ${currentStep.knapsackWeight}/${capacity}, total value = ${currentStep.knapsackValue.toFixed(2)}.`,
+            ]}
+            nextStep={
+              currentStep.result === "completed"
+                ? "Knapsack capacity is filled or all items processed."
+                : "Inspect the next highest-ratio item."
+            }
+            timeComplexity="O(n log n)"
+          />
+        )}
+
         {resultMessage && (
           <div className="mt-4 rounded-xl border border-[#AAB76A] bg-[#F7F1DD] p-3">
             <p className="text-sm font-medium text-[#4B5320]">{resultMessage}</p>
@@ -881,7 +909,7 @@ export default function FractionalKnapsackPage() {
               return (
                 <div key={id} className="flex justify-between items-center p-2 rounded border border-[#D8CCA3] bg-[#F1E8C7]">
                   <span className="text-sm font-medium text-[#4B5320]">
-                    {item.id} Ã— {fraction === 1 ? "whole" : fraction.toFixed(3)}
+                    {item.id} × {fraction === 1 ? "whole" : fraction.toFixed(3)}
                   </span>
                   <span className="text-sm font-mono text-[#556B2F]">
                     value={itemValue}, weight={itemWeight}
@@ -891,6 +919,8 @@ export default function FractionalKnapsackPage() {
             })}
           </div>
         </div>
+
+        <BeginnerGuidePanel guide={GREEDY_DP_BEGINNER_GUIDES["fractional-knapsack"]} />
       </div>
     </main>
   );

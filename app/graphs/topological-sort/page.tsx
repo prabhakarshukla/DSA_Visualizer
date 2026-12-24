@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { BookOpen, CheckCircle, ChevronLeft, ChevronRight, Download, Info, Layers, Pause, Play, Plus, RotateCcw, Shuffle, Sparkles, Trash2, Zap } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
-import { GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, EDGE_STROKE_WIDTH_SELECTED } from "@/components/graph-engine";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, EDGE_STROKE_WIDTH_SELECTED, GraphAlgorithmGuideCards } from "@/components/graph-engine";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { GRAPH_BEGINNER_GUIDES } from "@/lib/learning/graphs";
 import { pseudoRandom } from "@/lib/utils";
 
 type GraphNode = {
@@ -33,6 +35,7 @@ type TimelineStep = {
   currentIndegreeUpdates: string[];
   topologicalOrder: number[];
   completionMessage: string;
+  activePseudocodeLine: number | null;
 };
 
 type AlgorithmState = "idle" | "running" | "paused" | "completed";
@@ -195,6 +198,7 @@ export default function TopologicalSortPage() {
   const [topologicalOrder, setTopologicalOrder] = useState<number[]>([]);
   const [hasCycle, setHasCycle] = useState(false);
   const [completionMessage, setCompletionMessage] = useState("");
+  const [activePseudocodeLine, setActivePseudocodeLine] = useState<number | null>(null);
   const [steps, setSteps] = useState<string[]>(["Build a DAG and start topological sorting."]);
   const [timelineSteps, setTimelineSteps] = useState<TimelineStep[]>([]);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
@@ -202,6 +206,7 @@ export default function TopologicalSortPage() {
 
   const pauseRef = useRef(false);
   const cancelRef = useRef(false);
+  const runIdRef = useRef(0);
   const autoplayRef = useRef<NodeJS.Timeout | null>(null);
 
   const svgWidth = 700;
@@ -257,6 +262,7 @@ export default function TopologicalSortPage() {
   const speedSleep = (ms: number) => sleep(ms * getSpeedMultiplier(speed));
 
   const resetAlgorithmVisuals = () => {
+    runIdRef.current += 1;
     cancelRef.current = true;
     pauseRef.current = false;
     if (autoplayRef.current) {
@@ -277,6 +283,7 @@ export default function TopologicalSortPage() {
     setCompletionMessage("");
     setTimelineSteps([]);
     setCurrentStepIndex(0);
+    setActivePseudocodeLine(null);
     setIsAutoplay(false);
     setSteps(["Build a DAG and start topological sorting."]);
   };
@@ -443,6 +450,7 @@ export default function TopologicalSortPage() {
     setTopologicalOrder(step.topologicalOrder);
     setHasCycle(false);
     setCompletionMessage(step.completionMessage);
+    setActivePseudocodeLine(step.activePseudocodeLine);
     setSteps(timelineSteps.slice(0, step.stepNumber + 1).map((timelineStep) => timelineStep.explanation));
   };
 
@@ -568,11 +576,12 @@ export default function TopologicalSortPage() {
   };
 
   const waitGate = async (ms: number) => {
+    const expectedRunId = runIdRef.current;
     await speedSleep(ms);
-    while (pauseRef.current) {
+    while (pauseRef.current && !cancelRef.current && runIdRef.current === expectedRunId) {
       await sleep(200);
     }
-    return !cancelRef.current;
+    return !cancelRef.current && runIdRef.current === expectedRunId;
   };
 
   const runTopologicalSort = async () => {
@@ -586,6 +595,7 @@ export default function TopologicalSortPage() {
       return;
     }
 
+    runIdRef.current += 1;
     cancelRef.current = false;
     pauseRef.current = false;
     if (autoplayRef.current) {
@@ -615,7 +625,8 @@ export default function TopologicalSortPage() {
     let updatedNodeLocal: number | null = null;
     let currentIndegreeUpdatesLocal: string[] = [];
 
-    const recordSnapshot = (explanation: string, completionMessage = "") => {
+    const recordSnapshot = (explanation: string, pseudocodeLine: number | null, completionMessage = "") => {
+      setActivePseudocodeLine(pseudocodeLine);
       timeline.push({
         stepNumber: timeline.length,
         explanation,
@@ -629,6 +640,7 @@ export default function TopologicalSortPage() {
         currentIndegreeUpdates: [...currentIndegreeUpdatesLocal],
         topologicalOrder: [...order],
         completionMessage,
+        activePseudocodeLine: pseudocodeLine,
       });
     };
 
@@ -656,7 +668,7 @@ export default function TopologicalSortPage() {
     activeEdgeLocal = null;
     removingNodeLocal = null;
     updatedNodeLocal = null;
-    recordSnapshot(readyQueue.length ? `Initial queue contains ${readyQueue.join(", ")}.` : "Initial queue is empty.");
+    recordSnapshot(readyQueue.length ? `Initial queue contains ${readyQueue.join(", ")}.` : "Initial queue is empty.", 1);
 
     if (!(await waitGate(500))) return;
 
@@ -673,7 +685,7 @@ export default function TopologicalSortPage() {
       setUpdatedNode(null);
       setActiveEdge(null);
       setSteps((prev) => [...prev, `Removing node ${nodeId}.`]);
-      recordSnapshot(`Removing node ${nodeId}.`);
+      recordSnapshot(`Removing node ${nodeId}.`, 3);
 
       if (!(await waitGate(450))) return;
 
@@ -683,7 +695,7 @@ export default function TopologicalSortPage() {
       setSteps((prev) => [...prev, `Node ${nodeId} added to topological order.`]);
       removingNodeLocal = null;
       setRemovingNode(null);
-      recordSnapshot(`Node ${nodeId} added to topological order.`);
+      recordSnapshot(`Node ${nodeId} added to topological order.`, 4);
 
       if (!(await waitGate(550))) return;
 
@@ -695,7 +707,7 @@ export default function TopologicalSortPage() {
         setActiveEdge(edge);
         setUpdatedNode(neighbor);
         setSteps((prev) => [...prev, `Updating indegree of node ${neighbor}.`]);
-        recordSnapshot(`Updating indegree of node ${neighbor}.`);
+        recordSnapshot(`Updating indegree of node ${neighbor}.`, 5);
 
         indegrees[neighbor] -= 1;
         setLiveIndegrees({ ...indegrees });
@@ -703,7 +715,7 @@ export default function TopologicalSortPage() {
         currentIndegreeUpdatesLocal = [update, ...currentIndegreeUpdatesLocal].slice(0, 5);
         setCurrentIndegreeUpdates(currentIndegreeUpdatesLocal);
         setSteps((prev) => [...prev, update]);
-        recordSnapshot(update);
+        recordSnapshot(update, 6);
 
         if (!(await waitGate(450))) return;
 
@@ -714,7 +726,7 @@ export default function TopologicalSortPage() {
           currentIndegreeUpdatesLocal = [`Node ${neighbor} added to queue.`, ...currentIndegreeUpdatesLocal].slice(0, 5);
           setCurrentIndegreeUpdates(currentIndegreeUpdatesLocal);
           setSteps((prev) => [...prev, `Node ${neighbor} added to queue.`]);
-          recordSnapshot(`Node ${neighbor} added to queue.`);
+          recordSnapshot(`Node ${neighbor} added to queue.`, 8);
           if (!(await waitGate(300))) return;
         }
       }
@@ -733,11 +745,11 @@ export default function TopologicalSortPage() {
       setHasCycle(true);
       setCompletionMessage("Topological Sorting is only possible on Directed Acyclic Graphs (DAGs).");
       setSteps((prev) => [...prev, "Queue emptied before every node was processed.", "Cycle detected: topological order is not possible."]);
-      recordSnapshot("Cycle detected: topological order is not possible.", "Topological Sorting is only possible on Directed Acyclic Graphs (DAGs).");
+      recordSnapshot("Cycle detected: topological order is not possible.", 9, "Topological Sorting is only possible on Directed Acyclic Graphs (DAGs).");
     } else {
       setCompletionMessage(`Completed. Topological order: ${order.join(" -> ")}.`);
       setSteps((prev) => [...prev, `Topological order complete: ${order.join(" -> ")}.`]);
-      recordSnapshot(`Topological order complete: ${order.join(" -> ")}.`, `Completed. Topological order: ${order.join(" -> ")}.`);
+      recordSnapshot(`Topological order complete: ${order.join(" -> ")}.`, 4, `Completed. Topological order: ${order.join(" -> ")}.`);
     }
 
     setTimelineSteps(timeline);
@@ -758,6 +770,16 @@ export default function TopologicalSortPage() {
     pauseRef.current = false;
     setAlgorithmState("running");
   };
+
+  useEffect(() => {
+    const intervalRef = autoplayRef;
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+      runIdRef.current += 1;
+      cancelRef.current = true;
+      pauseRef.current = false;
+    };
+  }, []);
 
   return (
     <main className="min-h-screen bg-[#F1E8C7] px-4 py-10 text-[#4B5320] sm:px-6 lg:px-8">
@@ -967,12 +989,17 @@ export default function TopologicalSortPage() {
                           initial={{ scale: 0.8, opacity: 0 }}
                           animate={{ scale: isRemoving ? [1, 1.18, 0.92, 1] : 1, opacity: 1 }}
                           whileHover={{ scale: 1.1 }}
-                          transition={{ type: "spring", stiffness: 260, damping: 20 }}
+                          transition={
+                            isRemoving
+                              ? { duration: 0.45, ease: "easeInOut" }
+                              : { type: "spring", stiffness: 260, damping: 20 }
+                          }
                         >
                           <motion.circle
                             cx={x}
                             cy={y}
                             r={NODE_RADIUS}
+                            initial={{ r: NODE_RADIUS }}
                             fill={fillColor}
                             stroke={strokeColor}
                             strokeWidth={isSelected || isCurrent || isUpdating ? EDGE_STROKE_WIDTH_ACTIVE : EDGE_STROKE_WIDTH}
@@ -1300,6 +1327,46 @@ export default function TopologicalSortPage() {
             </div>
           </motion.div>
         </div>
+
+        <GraphAlgorithmGuideCards
+          operation="Kahn's Topological Sort (Indegree Queue)"
+          concept="Repeatedly removes vertices with indegree 0 and reduces the indegree of their outgoing neighbors to produce a valid dependency order."
+          steps={
+            steps.length > 0
+              ? steps.slice(-5)
+              : [
+                  "Compute the indegree (number of incoming edges) for every vertex.",
+                  "Push all vertices with indegree 0 into a queue.",
+                  "Dequeue a vertex, append it to the order, and decrement neighbors' indegrees.",
+                  "Enqueue any neighbor whose indegree becomes 0.",
+                ]
+          }
+          resultLabel="Topological order"
+          resultValue={
+            hasCycle
+              ? "Cycle detected — topological ordering does not exist"
+              : topologicalOrder.length > 0
+                ? topologicalOrder.join(" → ")
+                : "Run topological sort to view ordering"
+          }
+          timeComplexity="O(V + E)"
+          examNote="If the final order contains fewer than V vertices, the directed graph contains at least one cycle."
+          pseudocode={[
+            "compute indegree[v] for all vertices v",
+            "queue = all vertices with indegree[v] == 0",
+            "while queue is not empty:",
+            "  u = queue.dequeue()",
+            "  order.append(u)",
+            "  for each edge (u -> v):",
+            "    indegree[v] = indegree[v] - 1",
+            "    if indegree[v] == 0:",
+            "      queue.enqueue(v)",
+            "if order.length < V: report cycle",
+          ]}
+          activeLine={activePseudocodeLine}
+        />
+
+        <BeginnerGuidePanel guide={GRAPH_BEGINNER_GUIDES["topological-sort"]} />
       </div>
     </main>
   );

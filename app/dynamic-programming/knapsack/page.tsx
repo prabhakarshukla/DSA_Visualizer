@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { Plus, Shuffle } from "lucide-react";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { StepExplanationCard } from "@/components/learning/step-explanation-card";
+import { GREEDY_DP_BEGINNER_GUIDES } from "@/lib/learning/greedy-dp";
 import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
@@ -560,6 +563,7 @@ export default function KnapsackPage() {
 
   const cancelRef = useRef(false);
   const pauseRef = useRef(false);
+  const runIdRef = useRef(0);
 
   const currentStep = steps[currentStepIndex] ?? null;
   const isRunning = algorithmState === "running";
@@ -580,6 +584,7 @@ export default function KnapsackPage() {
   };
 
   const resetVisualizer = useCallback(() => {
+    runIdRef.current += 1;
     cancelRef.current = true;
     pauseRef.current = false;
     setAlgorithmState("idle");
@@ -643,6 +648,7 @@ export default function KnapsackPage() {
       }
     }
 
+    const runId = ++runIdRef.current;
     cancelRef.current = false;
     pauseRef.current = false;
     setAlgorithmState("running");
@@ -653,11 +659,11 @@ export default function KnapsackPage() {
     setCurrentStepIndex(0);
 
     for (let i = 0; i < generatedSteps.length; i += 1) {
-      if (cancelRef.current) return;
+      if (cancelRef.current || runIdRef.current !== runId) return;
 
       while (pauseRef.current) {
         await speedSleep(100);
-        if (cancelRef.current) return;
+        if (cancelRef.current || runIdRef.current !== runId) return;
       }
 
       setCurrentStepIndex(i);
@@ -1099,7 +1105,7 @@ export default function KnapsackPage() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
                   Total Weight
                 </p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">{tw}/${capacity}</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">{tw}/{capacity}</p>
               </div>
               <div className="rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] p-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
@@ -1110,7 +1116,7 @@ export default function KnapsackPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
+          <div className="rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
             <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
             <div className="mt-3 space-y-1 font-mono text-sm leading-6 text-[#F7F1DD]/95">
               {pseudocode.map((line, index) => {
@@ -1137,7 +1143,7 @@ export default function KnapsackPage() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
                   Time complexity
                 </p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(n Ã— W)</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(n × W)</p>
                 <p className="mt-1 text-xs text-[#7A8650]">
                   n = items, W = capacity
                 </p>
@@ -1146,7 +1152,7 @@ export default function KnapsackPage() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
                   Space complexity
                 </p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(n Ã— W)</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(n × W)</p>
                 <p className="mt-1 text-xs text-[#7A8650]">DP table storage</p>
               </div>
             </div>
@@ -1160,6 +1166,31 @@ export default function KnapsackPage() {
             </div>
           )}
         </section>
+
+        {currentStep && (
+          <StepExplanationCard
+            operation={
+              currentStep.result === "completed"
+                ? "0/1 Knapsack Complete"
+                : currentStep.backtracking
+                  ? "Backtrack Selected Items"
+                  : "Fill DP Table Cell (Include vs Exclude)"
+            }
+            why="Each cell dp[i][w] compares skipping item i against taking it plus the best value from remaining capacity."
+            details={[
+              currentStep.explanation,
+              `Cells filled = ${currentStep.tableCellsFilled}, comparisons = ${currentStep.comparisons}.`,
+            ]}
+            stateLabel="Selected items so far"
+            stateValue={currentStep.selectedItems.length > 0 ? currentStep.selectedItems.join(", ") : "None yet"}
+            nextStep={
+              currentStep.result === "completed"
+                ? "Optimal subset and maximum value are finalized."
+                : "Advance to the next capacity/item subproblem or backtrack step."
+            }
+            timeComplexity="O(n · W)"
+          />
+        )}
 
         {resultMessage && (
           <div className="mt-4 rounded-xl border border-[#AAB76A] bg-[#F7F1DD] p-3">
@@ -1192,6 +1223,8 @@ export default function KnapsackPage() {
             </p>
           </div>
         )}
+
+        <BeginnerGuidePanel guide={GREEDY_DP_BEGINNER_GUIDES["knapsack"]} />
       </div>
     </main>
   );

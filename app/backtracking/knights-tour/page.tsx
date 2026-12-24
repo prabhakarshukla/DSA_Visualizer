@@ -1,11 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
 import { cn } from "@/lib/utils";
 import type { CellState } from "@/components/array-visualizer/types";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { StepExplanationCard } from "@/components/learning/step-explanation-card";
+import { BACKTRACKING_STRINGS_BEGINNER_GUIDES } from "@/lib/learning/backtracking-strings";
 
 const defaultN = 5;
 const MAX_N = 6;
@@ -56,7 +60,7 @@ const pseudocode: string[] = [
   "            recurse",
   "    if no valid move remains:",
   "        unmark current square (backtrack)",
-  "    if all nÂ² squares visited:",
+  "    if all n² squares visited:",
   "        tour complete",
   "return tour or failure",
 ];
@@ -72,7 +76,7 @@ const pseudocodeLineByStep: Record<number, string> = {
   7: "            recurse",
   8: "    if no valid move remains:",
   9: "        unmark current square (backtrack)",
-  10: "    if all nÂ² squares visited:",
+  10: "    if all n² squares visited:",
   11: "        tour complete",
   12: "return tour or failure",
 };
@@ -232,7 +236,7 @@ function generateSteps(
     placements: 0,
     backtracks: 0,
     phase: "selecting",
-    explanation: `Starting Knight's Tour at (${startRow}, ${startCol}) on ${n}Ã—${n} board.`,
+    explanation: `Starting Knight's Tour at (${startRow}, ${startCol}) on ${n}×${n} board.`,
     pseudocodeLine: pseudocodeLineByStep[0],
     result: "running",
   });
@@ -370,7 +374,7 @@ function generateSteps(
           placements: totalPlacements,
           backtracks: totalBacktracks,
           phase: "moving",
-          explanation: `Moved knight to (${cand.row}, ${cand.col}) â€” move ${moveNumber + 1}.`,
+          explanation: `Moved knight to (${cand.row}, ${cand.col}) — move ${moveNumber + 1}.`,
           pseudocodeLine: pseudocodeLineByStep[5],
           result: "running",
         });
@@ -398,7 +402,7 @@ function generateSteps(
           placements: totalPlacements,
           backtracks: totalBacktracks,
           phase: "backtracking",
-          explanation: `Backtracked from (${cand.row}, ${cand.col}) â€” no continuation found.`,
+          explanation: `Backtracked from (${cand.row}, ${cand.col}) — no continuation found.`,
           pseudocodeLine: pseudocodeLineByStep[8],
           result: "running",
         });
@@ -420,7 +424,7 @@ function generateSteps(
       placements: totalPlacements,
       backtracks: totalBacktracks,
       phase: "backtracking",
-      explanation: `No valid moves from (${pos.row}, ${pos.col}) â€” backtracking.`,
+      explanation: `No valid moves from (${pos.row}, ${pos.col}) — backtracking.`,
       pseudocodeLine: pseudocodeLineByStep[8],
       result: "running",
     });
@@ -454,7 +458,7 @@ function generateSteps(
   return steps;
 }
 
-// SVG Knight illustration â€” Staunton-style horse head profile
+// SVG Knight illustration — Staunton-style horse head profile
 function KnightSvg({
   color,
   outline,
@@ -531,6 +535,8 @@ export default function KnightsTourPage() {
 
   const cancelRef = useRef(false);
   const pauseRef = useRef(false);
+  const runIdRef = useRef(0);
+  const shouldReduceMotion = useReducedMotion();
 
   const currentStep = steps[currentStepIndex] ?? null;
   const isRunning = algorithmState === "running";
@@ -551,6 +557,7 @@ export default function KnightsTourPage() {
   };
 
   const resetVisualizer = useCallback(() => {
+    runIdRef.current += 1;
     cancelRef.current = true;
     pauseRef.current = false;
     setAlgorithmState("idle");
@@ -585,6 +592,7 @@ export default function KnightsTourPage() {
   const handleRun = useCallback(async () => {
     if (!validateInputs()) return;
 
+    const runId = ++runIdRef.current;
     cancelRef.current = false;
     pauseRef.current = false;
     setAlgorithmState("running");
@@ -595,11 +603,11 @@ export default function KnightsTourPage() {
     setCurrentStepIndex(0);
 
     for (let i = 0; i < generatedSteps.length; i += 1) {
-      if (cancelRef.current) return;
+      if (cancelRef.current || runIdRef.current !== runId) return;
 
       while (pauseRef.current) {
         await speedSleep(100);
-        if (cancelRef.current) return;
+        if (cancelRef.current || runIdRef.current !== runId) return;
       }
 
       setCurrentStepIndex(i);
@@ -767,7 +775,7 @@ export default function KnightsTourPage() {
             Knight&apos;s Tour Visualizer
           </h1>
           <p className="mt-3 max-w-3xl text-[#556B2F]">
-            Move a knight across an NÃ—N chessboard so it visits every square exactly once.
+            Move a knight across an N×N chessboard so it visits every square exactly once.
             Uses backtracking with optional Warnsdorff&apos;s heuristic.
           </p>
 
@@ -814,61 +822,168 @@ export default function KnightsTourPage() {
         <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.08)]">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold text-[#4B5320]">NÃ—N Chessboard</h2>
+              <h2 className="text-lg font-semibold text-[#4B5320]">N×N Chessboard</h2>
               <div className="rounded-full border border-[#AAB76A] bg-[#F1E8C7] px-3 py-1 text-xs font-medium text-[#556B2F]">
-                Size: {n}Ã—{n}
+                Size: {n}×{n}
               </div>
             </div>
 
-            <div className="mt-4 flex items-center justify-center">
-              <div
-                className={`grid grid-cols-[repeat(${n},minmax(38px,1fr))] gap-0`}
-                style={{ aspectRatio: 1 }}
-              >
-                {currentBoard.map((row, r) =>
-                  row.map((cell, c) => {
-                    const isLight = (r + c) % 2 === 0;
-                    const state = (cellStates[r * n + c] as CellState) ?? "default";
-                    const baseBg = isLight ? "#F7F1DD" : "#D8CCA3";
-                    const hasKnight = knightPos?.row === r && knightPos?.col === c;
-                    const moveNumber = cell !== null ? cell : "";
-                    return (
-                      <div
-                        key={`${r}-${c}`}
-                        className={cn(
-                          "flex items-center justify-center border border-[#4B5320]/20",
-                          state === "found"
-                            ? "bg-[#4B5320]/20 text-[#4B5320] font-mono text-xs"
-                            : state === "active"
-                              ? "bg-[#AAB76A] text-[#ffffff] font-bold"
-                              : state === "comparing"
-                                ? "bg-[#FED66A]/60 text-[#4B5320] text-xs"
-                                : state === "swapping"
-                                  ? "bg-[#AAB76A]/80 text-[#ffffff] font-bold"
-                                  : state === "eliminated"
-                                    ? "bg-[#E9DFBA]/50 text-[#7A8650] text-xs"
-                                    : `bg-${isLight ? "F7F1DD" : "D8CCA3"} text-[#556B2F] text-xs`
-                        )}
+            {(() => {
+              const displayBoard =
+                currentBoard.length === n
+                  ? currentBoard
+                  : Array.from({ length: n }, () => Array<number | null>(n).fill(null));
+              const activeKnight = knightPos ?? { row: startRow, col: startCol };
+              const visitedPoints: { move: number; x: number; y: number }[] = [];
+              for (let r = 0; r < n; r += 1) {
+                for (let c = 0; c < n; c += 1) {
+                  const val = displayBoard[r]?.[c];
+                  if (typeof val === "number") {
+                    visitedPoints.push({
+                      move: val,
+                      x: ((c + 0.5) / n) * 100,
+                      y: ((r + 0.5) / n) * 100,
+                    });
+                  }
+                }
+              }
+              visitedPoints.sort((a, b) => a.move - b.move);
+              const pathPointsAttr = visitedPoints
+                .map((pt) => `${pt.x.toFixed(2)},${pt.y.toFixed(2)}`)
+                .join(" ");
+
+              return (
+                <div className="mt-4 flex flex-col items-center justify-center">
+                  <div className="relative w-full max-w-[380px] aspect-square overflow-hidden rounded-xl border-2 border-[#4B5320]/40 shadow-sm">
+                    <div
+                      className="grid h-full w-full"
+                      style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
+                      role="grid"
+                      aria-label={`${n} by ${n} Knight's Tour chessboard`}
+                    >
+                      {displayBoard.map((row, r) =>
+                        row.map((cell, c) => {
+                          const isLight = (r + c) % 2 === 0;
+                          const state = (cellStates[r * n + c] as CellState) ?? "default";
+                          const isKnightHere =
+                            activeKnight.row === r && activeKnight.col === c;
+                          const moveNumber = cell !== null ? cell : "";
+
+                          let squareBg = isLight ? "#FBF7E9" : "#CBBF92";
+                          let ringClass = "";
+
+                          if (state === "eliminated") {
+                            squareBg = "#FCA5A5";
+                            ringClass = "ring-2 ring-inset ring-[#DC2626]";
+                          } else if (state === "active") {
+                            squareBg = isLight ? "#D7E4A8" : "#B9CC7E";
+                            ringClass = "ring-2 ring-inset ring-[#4B5320]";
+                          } else if (state === "swapping") {
+                            squareBg = "#AAB76A";
+                            ringClass = "ring-2 ring-inset ring-[#4B5320]";
+                          } else if (state === "comparing") {
+                            squareBg = "#FED66A";
+                            ringClass = "ring-2 ring-inset ring-[#9A6B00]";
+                          } else if (state === "found") {
+                            squareBg = isLight ? "#EEF2DA" : "#D4DCB0";
+                          }
+
+                          return (
+                            <div
+                              key={`${r}-${c}`}
+                              role="gridcell"
+                              aria-label={`Row ${r + 1}, Column ${c + 1}${
+                                moveNumber !== "" ? `, Move ${moveNumber}` : ""
+                              }`}
+                              className={cn(
+                                "relative flex aspect-square items-center justify-center transition-colors duration-150",
+                                ringClass
+                              )}
+                              style={{ backgroundColor: squareBg }}
+                            >
+                              {!isKnightHere && moveNumber !== "" && (
+                                <span className="z-10 rounded bg-[#F7F1DD]/85 px-1 font-mono text-[11px] font-bold text-[#4B5320]">
+                                  {moveNumber}
+                                </span>
+                              )}
+                              {!isKnightHere && moveNumber === "" && state === "comparing" && (
+                                <span
+                                  className="z-10 size-2 rounded-full bg-[#9A6B00]/70"
+                                  aria-hidden="true"
+                                />
+                              )}
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+
+                    {visitedPoints.length > 1 && (
+                      <svg
+                        viewBox="0 0 100 100"
+                        preserveAspectRatio="none"
+                        className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+                        aria-hidden="true"
                       >
-                        {hasKnight ? (
-                          <KnightSvg
-                            color={isWhiteTheme ? "#F5F5DC" : "#2F4F4F"}
-                            outline={isWhiteTheme ? "#556B2F" : "#F5F5DC"}
-                            size={24}
-                          />
-                        ) : (
-                          moveNumber !== "" ? (
-                            <span className="font-mono text-xs">{moveNumber}</span>
-                          ) : (
-                            ""
-                          )
-                        )}
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            </div>
+                        <polyline
+                          points={pathPointsAttr}
+                          fill="none"
+                          stroke="#4B5320"
+                          strokeOpacity={0.55}
+                          strokeWidth={1.6}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    )}
+
+                    <motion.div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute z-20 flex items-center justify-center p-1"
+                      style={{
+                        width: `${100 / n}%`,
+                        height: `${100 / n}%`,
+                      }}
+                      initial={false}
+                      animate={{
+                        left: `${(activeKnight.col / n) * 100}%`,
+                        top: `${(activeKnight.row / n) * 100}%`,
+                      }}
+                      transition={
+                        shouldReduceMotion
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 320, damping: 28 }
+                      }
+                    >
+                      <KnightSvg
+                        color={isWhiteTheme ? "#4B5320" : "#2F4F4F"}
+                        outline="#FBF7E9"
+                        size={n >= 6 ? 26 : 32}
+                      />
+                    </motion.div>
+                  </div>
+
+                  <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs text-[#556B2F]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="size-3 rounded border border-[#4B5320] bg-[#D7E4A8]" />
+                      Current Knight
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="size-3 rounded border border-[#AAB76A] bg-[#EEF2DA]" />
+                      Visited (move #)
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="size-3 rounded border border-[#9A6B00] bg-[#FED66A]" />
+                      Candidate
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="size-3 rounded border border-[#DC2626] bg-[#FCA5A5]" />
+                      Backtrack
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
 
           <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.08)]">
@@ -908,7 +1023,7 @@ export default function KnightsTourPage() {
                       : "bg-[#7D8F3B] text-white hover:bg-[#556B2F]"
                   )}
                 >
-                  Start row â–²
+                  Start row ▲
                 </button>
                 <button
                   onClick={() => handleStartPosChange(Math.min(n - 1, startRow + 1), startCol)}
@@ -920,7 +1035,7 @@ export default function KnightsTourPage() {
                       : "bg-[#7D8F3B] text-white hover:bg-[#556B2F]"
                   )}
                 >
-                  Start row â–¼
+                  Start row ▼
                 </button>
               </div>
               <div className="flex items-center justify-between gap-2 mt-2">
@@ -934,7 +1049,7 @@ export default function KnightsTourPage() {
                       : "bg-[#7D8F3B] text-white hover:bg-[#556B2F]"
                   )}
                 >
-                  Start col â—€
+                  Start col ◀
                 </button>
                 <button
                   onClick={() => handleStartPosChange(startRow, Math.min(n - 1, startCol + 1))}
@@ -946,7 +1061,7 @@ export default function KnightsTourPage() {
                       : "bg-[#7D8F3B] text-white hover:bg-[#556B2F]"
                   )}
                 >
-                  Start col â–¶
+                  Start col ▶
                 </button>
               </div>
             </div>
@@ -994,7 +1109,7 @@ export default function KnightsTourPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
+          <div className="rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
             <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
             <div className="mt-3 space-y-1 font-mono text-sm leading-6 text-[#F7F1DD]/95">
               {pseudocode.map((line, index) => {
@@ -1021,19 +1136,40 @@ export default function KnightsTourPage() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
                   Time complexity
                 </p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(8^(NÂ²))</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(8^(N²))</p>
                 <p className="mt-1 text-xs text-[#7A8650]">Worst case: exponential backtracking</p>
               </div>
               <div className="rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] p-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
                   Space complexity
                 </p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(NÂ²)</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(N²)</p>
                 <p className="mt-1 text-xs text-[#7A8650]">Board + recursion stack</p>
               </div>
             </div>
           </div>
         </section>
+
+        {currentStep && (
+          <StepExplanationCard
+            operation={
+              currentStep.result === "completed"
+                ? "Knight's Tour Complete"
+                : "Evaluate Knight Jump / Backtrack"
+            }
+            why="The knight must visit every square once via L-shaped jumps, backtracking whenever a dead end leaves unvisited squares."
+            details={[
+              currentStep.explanation,
+              `Move #${currentStep.currentMove} of ${n * n}, backtracks = ${currentStep.backtracks}.`,
+            ]}
+            nextStep={
+              currentStep.result === "completed"
+                ? "Tour search finished."
+                : "Take the next valid unvisited L-shaped jump or backtrack."
+            }
+            timeComplexity="O(8^(N²)) worst / O(N²) heuristic"
+          />
+        )}
 
         {resultMessage && (
           <div className="mt-4 rounded-xl border border-[#AAB76A] bg-[#F7F1DD] p-3">
@@ -1046,7 +1182,7 @@ export default function KnightsTourPage() {
           <div className="mt-3 flex flex-wrap gap-4">
             <div className="flex items-center gap-2">
               <span className="text-sm text-[#556B2F]">8 possible moves:</span>
-              <span className="text-xs font-mono text-[#4B5320]">(Â±2, Â±1) and (Â±1, Â±2)</span>
+              <span className="text-xs font-mono text-[#4B5320]">(±2, ±1) and (±1, ±2)</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-sm text-[#556B2F]">Default start:</span>
@@ -1054,10 +1190,12 @@ export default function KnightsTourPage() {
             </div>
             <div className="flex items-center gap-2">
               <span className="text-sm text-[#556B2F]">Max board:</span>
-              <span className="text-xs font-mono text-[#4B5320]">{MAX_N}Ã—{MAX_N}</span>
+              <span className="text-xs font-mono text-[#4B5320]">{MAX_N}×{MAX_N}</span>
             </div>
           </div>
         </div>
+
+        <BeginnerGuidePanel guide={BACKTRACKING_STRINGS_BEGINNER_GUIDES["knights-tour"]} />
       </div>
     </main>
   );

@@ -8,8 +8,10 @@ import {
   Layers,
   AlertTriangle,
 } from "lucide-react";
-import { useState, useMemo, useRef } from "react";
-import { ControlsPanel, GraphCanvas, GraphControls, GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, EDGE_STROKE_WIDTH_SELECTED, EDGE_STROKE_WIDTH_PATH, generateNodePosition } from "@/components/graph-engine";
+import { useState, useMemo, useRef, useEffect } from "react";
+import { ControlsPanel, GraphCanvas, GraphControls, GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, EDGE_STROKE_WIDTH_SELECTED, EDGE_STROKE_WIDTH_PATH, generateNodePosition, GraphAlgorithmGuideCards } from "@/components/graph-engine";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { GRAPH_BEGINNER_GUIDES } from "@/lib/learning/graphs";
 import { pseudoRandom } from "@/lib/utils";
 
 type GraphNode = {
@@ -33,6 +35,17 @@ type DijkstraState = {
   visited: Set<number>;
   currentNode: number | null;
   priorityQueue: Array<{ node: number; distance: number }>;
+};
+
+type DijkstraSnapshot = {
+  stepNumber: number;
+  dijkstraState: DijkstraState;
+  activeEdge: { from: number; to: number } | null;
+  relaxingEdge: { from: number; to: number; weight: number } | null;
+  nodesProcessed: number;
+  distancesUpdated: number;
+  steps: VisualizationStep[];
+  activePseudocodeLine: number | null;
 };
 
 type SpeedLevel = "slow" | "medium" | "fast";
@@ -61,6 +74,10 @@ export default function DijkstraPage() {
   const [edges, setEdges] = useState<WeightedEdge[]>([]);
   const [nextNodeId, setNextNodeId] = useState(1);
   const generateSeedRef = useRef(0);
+  const runIdRef = useRef(0);
+  const cancelRef = useRef(false);
+  const pauseRef = useRef(false);
+  const speedRef = useRef<"slow" | "medium" | "fast">("medium");
 
   // Algorithm state
   const [algorithmState, setAlgorithmState] = useState<AlgorithmState>("idle");
@@ -85,6 +102,11 @@ export default function DijkstraPage() {
   const [sourceOrDestMode, setSourceOrDestMode] = useState<"source" | "dest" | null>(null);
   const [nodesProcessed, setNodesProcessed] = useState(0);
   const [distancesUpdated, setDistancesUpdated] = useState(0);
+  const [snapshots, setSnapshots] = useState<DijkstraSnapshot[]>([]);
+  const [currentSnapshotIndex, setCurrentSnapshotIndex] = useState(0);
+  const [activePseudocodeLine, setActivePseudocodeLine] = useState<number | null>(null);
+  const [isAutoplay, setIsAutoplay] = useState(false);
+  const autoplayRef = useRef<NodeJS.Timeout | null>(null);
 
   // Edge creation state
   const [edgeMode, setEdgeMode] = useState(false);
@@ -105,7 +127,28 @@ export default function DijkstraPage() {
     summary: true,
   });
 
-  const speedSleep = (ms: number) => sleep(ms * getSpeedMultiplier(speed));
+  useEffect(() => {
+    speedRef.current = speed;
+  }, [speed]);
+
+  useEffect(() => {
+    return () => {
+      if (autoplayRef.current) clearInterval(autoplayRef.current);
+      runIdRef.current += 1;
+      cancelRef.current = true;
+      pauseRef.current = false;
+    };
+  }, []);
+
+  const speedSleep = (ms: number) => sleep(ms * getSpeedMultiplier(speedRef.current));
+
+  const waitGate = async (ms: number, runId: number) => {
+    await speedSleep(ms);
+    while (pauseRef.current && !cancelRef.current && runIdRef.current === runId) {
+      await sleep(120);
+    }
+    return !cancelRef.current && runIdRef.current === runId;
+  };
 
   const weightedAdjacencyList = useMemo(() => {
     const list: Record<number, Array<{ nodeId: number; weight: number }>> = {};
@@ -306,7 +349,84 @@ export default function DijkstraPage() {
     }
   };
 
+  const applySnapshot = (snapshot: DijkstraSnapshot) => {
+    setDijkstraState({
+      unvisited: new Set(snapshot.dijkstraState.unvisited),
+      distances: { ...snapshot.dijkstraState.distances },
+      previous: { ...snapshot.dijkstraState.previous },
+      visited: new Set(snapshot.dijkstraState.visited),
+      currentNode: snapshot.dijkstraState.currentNode,
+      priorityQueue: [...snapshot.dijkstraState.priorityQueue],
+    });
+    setActiveEdge(snapshot.activeEdge ? { ...snapshot.activeEdge } : null);
+    setRelaxingEdge(snapshot.relaxingEdge ? { ...snapshot.relaxingEdge } : null);
+    setNodesProcessed(snapshot.nodesProcessed);
+    setDistancesUpdated(snapshot.distancesUpdated);
+    setSteps([...snapshot.steps]);
+    setActivePseudocodeLine(snapshot.activePseudocodeLine);
+  };
+
+  const handlePreviousStep = () => {
+    if (snapshots.length === 0 || currentSnapshotIndex <= 0) return;
+    if (autoplayRef.current) {
+      clearInterval(autoplayRef.current);
+      autoplayRef.current = null;
+      setIsAutoplay(false);
+    }
+    const nextIndex = currentSnapshotIndex - 1;
+    setCurrentSnapshotIndex(nextIndex);
+    applySnapshot(snapshots[nextIndex]);
+  };
+
+  const handleNextStep = () => {
+    if (snapshots.length === 0 || currentSnapshotIndex >= snapshots.length - 1) return;
+    if (autoplayRef.current) {
+      clearInterval(autoplayRef.current);
+      autoplayRef.current = null;
+      setIsAutoplay(false);
+    }
+    const nextIndex = currentSnapshotIndex + 1;
+    setCurrentSnapshotIndex(nextIndex);
+    applySnapshot(snapshots[nextIndex]);
+  };
+
+  const toggleAutoplay = () => {
+    if (snapshots.length === 0) return;
+    if (isAutoplay) {
+      if (autoplayRef.current) clearInterval(autoplayRef.current);
+      autoplayRef.current = null;
+      setIsAutoplay(false);
+      return;
+    }
+    if (currentSnapshotIndex >= snapshots.length - 1) {
+      setCurrentSnapshotIndex(0);
+      applySnapshot(snapshots[0]);
+    }
+    setIsAutoplay(true);
+    autoplayRef.current = setInterval(() => {
+      setCurrentSnapshotIndex((prev) => {
+        if (prev < snapshots.length - 1) {
+          const next = prev + 1;
+          applySnapshot(snapshots[next]);
+          return next;
+        }
+        if (autoplayRef.current) clearInterval(autoplayRef.current);
+        autoplayRef.current = null;
+        setIsAutoplay(false);
+        return prev;
+      });
+    }, 800 * getSpeedMultiplier(speedRef.current));
+  };
+
   const handleReset = () => {
+    if (autoplayRef.current) {
+      clearInterval(autoplayRef.current);
+      autoplayRef.current = null;
+    }
+    setIsAutoplay(false);
+    runIdRef.current += 1;
+    cancelRef.current = true;
+    pauseRef.current = false;
     setAlgorithmState("idle");
     setDijkstraState({
       unvisited: new Set(),
@@ -317,6 +437,9 @@ export default function DijkstraPage() {
       priorityQueue: [],
     });
     setSteps([]);
+    setSnapshots([]);
+    setCurrentSnapshotIndex(0);
+    setActivePseudocodeLine(null);
     setActiveEdge(null);
     setRelaxingEdge(null);
     setNodesProcessed(0);
@@ -330,8 +453,19 @@ export default function DijkstraPage() {
       return;
     }
 
+    if (autoplayRef.current) {
+      clearInterval(autoplayRef.current);
+      autoplayRef.current = null;
+    }
+    setIsAutoplay(false);
+    const runId = ++runIdRef.current;
+    cancelRef.current = false;
+    pauseRef.current = false;
     setAlgorithmState("running");
     setSteps([]);
+    setSnapshots([]);
+    setCurrentSnapshotIndex(0);
+    setActivePseudocodeLine(0);
     setActiveEdge(null);
     setRelaxingEdge(null);
     setNodesProcessed(0);
@@ -350,6 +484,43 @@ export default function DijkstraPage() {
 
     distances[sourceNode] = 0;
 
+    const initialStep: VisualizationStep = {
+      explanation: `📍 Step 1: Initialize distances. Set distance[${sourceNode}] = 0 (source), all others = ∞. Add ${sourceNode} to priority queue.`,
+      type: "init",
+      timestamp: Date.now(),
+    };
+    const localSteps: VisualizationStep[] = [initialStep];
+    const localSnapshots: DijkstraSnapshot[] = [];
+    const pushSnapshot = (
+      line: number | null,
+      currentNodeVal: number | null,
+      activeEdgeVal: { from: number; to: number } | null,
+      relaxingEdgeVal: { from: number; to: number; weight: number } | null,
+      processedVal: number,
+      updatedVal: number
+    ) => {
+      setActivePseudocodeLine(line);
+      localSnapshots.push({
+        stepNumber: localSnapshots.length,
+        dijkstraState: {
+          unvisited: new Set(unvisited),
+          distances: { ...distances },
+          previous: { ...previous },
+          visited: new Set(visited),
+          currentNode: currentNodeVal,
+          priorityQueue: [{ node: sourceNode, distance: 0 }],
+        },
+        activeEdge: activeEdgeVal,
+        relaxingEdge: relaxingEdgeVal,
+        nodesProcessed: processedVal,
+        distancesUpdated: updatedVal,
+        steps: [...localSteps],
+        activePseudocodeLine: line,
+      });
+      setSnapshots([...localSnapshots]);
+      setCurrentSnapshotIndex(localSnapshots.length - 1);
+    };
+
     setDijkstraState({
       unvisited,
       distances,
@@ -359,19 +530,15 @@ export default function DijkstraPage() {
       priorityQueue: [{ node: sourceNode, distance: 0 }],
     });
 
-    setSteps([
-      {
-        explanation: `📍 Step 1: Initialize distances. Set distance[${sourceNode}] = 0 (source), all others = ∞. Add ${sourceNode} to priority queue.`,
-        type: "init",
-        timestamp: Date.now()
-      },
-    ]);
-    await speedSleep(800);
+    setSteps([...localSteps]);
+    pushSnapshot(0, sourceNode, null, null, 0, 0);
+    if (!(await waitGate(800, runId))) return;
 
     let processed = 0;
     let updated = 0;
 
     while (unvisited.size > 0) {
+      if (cancelRef.current || runIdRef.current !== runId) return;
       let minNode: number | null = null;
       let minDistance = Infinity;
 
@@ -393,24 +560,26 @@ export default function DijkstraPage() {
       setNodesProcessed(processed);
 
       const unvisitedCount = unvisited.size - 1;
-      setSteps((prev) => [
-        ...prev,
-        {
-          explanation: `🎯 Select node ${minNode} with distance ${minDistance}. It has the minimum distance among unvisited nodes (${unvisitedCount} remaining). Mark as visited.`,
-          type: "select",
-          timestamp: Date.now(),
-        },
-      ]);
-      await speedSleep(600);
+      localSteps.push({
+        explanation: `🎯 Select node ${minNode} with distance ${minDistance}. It has the minimum distance among unvisited nodes (${unvisitedCount} remaining). Mark as visited.`,
+        type: "select",
+        timestamp: Date.now(),
+      });
+      setSteps([...localSteps]);
+      pushSnapshot(3, minNode, null, null, processed, updated);
+      if (!(await waitGate(600, runId))) return;
 
       const neighbors = weightedAdjacencyList[minNode] || [];
       for (const { nodeId: neighbor, weight } of neighbors) {
+        if (cancelRef.current || runIdRef.current !== runId) return;
         if (!visited.has(neighbor)) {
           const newDistance = distances[minNode] + weight;
           const oldDistance = distances[neighbor];
 
-          setRelaxingEdge({ from: minNode, to: neighbor, weight });
-          await speedSleep(300);
+          const edgeInfo = { from: minNode, to: neighbor, weight };
+          setRelaxingEdge(edgeInfo);
+          pushSnapshot(6, minNode, null, edgeInfo, processed, updated);
+          if (!(await waitGate(300, runId))) return;
 
           if (newDistance < oldDistance) {
             distances[neighbor] = newDistance;
@@ -420,33 +589,31 @@ export default function DijkstraPage() {
 
             const oldDistDisplay = oldDistance === Infinity ? "∞" : oldDistance;
             const formula = `distance[${minNode}] + weight(${minNode}→${neighbor}) = ${distances[minNode]} + ${weight} = ${newDistance}`;
-            setSteps((prev) => [
-              ...prev,
-              {
-                explanation: `✅ Relax edge ${minNode}→${neighbor} (weight ${weight}). Found shorter path! ${formula}. Update distance[${neighbor}]: ${oldDistDisplay} → ${newDistance}`,
-                type: "relax",
-                timestamp: Date.now(),
-              },
-            ]);
+            localSteps.push({
+              explanation: `✅ Relax edge ${minNode}→${neighbor} (weight ${weight}). Found shorter path! ${formula}. Update distance[${neighbor}]: ${oldDistDisplay} → ${newDistance}`,
+              type: "relax",
+              timestamp: Date.now(),
+            });
+            setSteps([...localSteps]);
 
             setDijkstraState((prev) => ({
               ...prev,
               distances: { ...distances },
               previous: { ...previous },
             }));
+            pushSnapshot(8, minNode, null, edgeInfo, processed, updated);
           } else {
             const oldDistDisplay = oldDistance === Infinity ? "∞" : oldDistance;
             const formula = `distance[${minNode}] + weight(${minNode}→${neighbor}) = ${distances[minNode]} + ${weight} = ${newDistance}`;
-            setSteps((prev) => [
-              ...prev,
-              {
-                explanation: `⏭️ Skip edge ${minNode}→${neighbor} (weight ${weight}). ${formula} ≥ ${oldDistDisplay}. No improvement, keep current best distance.`,
-                type: "skip",
-                timestamp: Date.now(),
-              },
-            ]);
+            localSteps.push({
+              explanation: `⏭️ Skip edge ${minNode}→${neighbor} (weight ${weight}). ${formula} ≥ ${oldDistDisplay}. No improvement, keep current best distance.`,
+              type: "skip",
+              timestamp: Date.now(),
+            });
+            setSteps([...localSteps]);
+            pushSnapshot(7, minNode, null, edgeInfo, processed, updated);
           }
-          await speedSleep(400);
+          if (!(await waitGate(400, runId))) return;
         }
       }
 
@@ -461,9 +628,12 @@ export default function DijkstraPage() {
         distances: { ...distances },
         previous: { ...previous },
       }));
+      pushSnapshot(5, minNode, null, null, processed, updated);
 
-      await speedSleep(400);
+      if (!(await waitGate(400, runId))) return;
     }
+
+    if (cancelRef.current || runIdRef.current !== runId) return;
 
     setAlgorithmState("completed");
     setDijkstraState((prev) => ({
@@ -471,22 +641,25 @@ export default function DijkstraPage() {
       currentNode: null,
     }));
     setRelaxingEdge(null);
-    setSteps((prev) => [
-      ...prev,
-      {
-        explanation: `🎉 Algorithm Complete! Processed all ${processed} nodes. Found ${updated} distance improvements. All shortest paths from source node ${sourceNode} determined. Shortest path algorithm (Dijkstra) guarantees these distances are optimal.`,
-        type: "complete",
-        timestamp: Date.now(),
-      },
-    ]);
+    localSteps.push({
+      explanation: `🎉 Algorithm Complete! Processed all ${processed} nodes. Found ${updated} distance improvements. All shortest paths from source node ${sourceNode} determined. Shortest path algorithm (Dijkstra) guarantees these distances are optimal.`,
+      type: "complete",
+      timestamp: Date.now(),
+    });
+    setSteps([...localSteps]);
+    pushSnapshot(10, null, null, null, processed, updated);
   };
 
   const handlePause = () => {
-    setAlgorithmState("paused");
+    if (algorithmState === "running") {
+      pauseRef.current = true;
+      setAlgorithmState("paused");
+    }
   };
 
   const handleResume = () => {
     if (algorithmState === "paused") {
+      pauseRef.current = false;
       setAlgorithmState("running");
     }
   };
@@ -697,6 +870,7 @@ export default function DijkstraPage() {
                       cx={x}
                       cy={y}
                       r={NODE_RADIUS}
+                      initial={{ r: NODE_RADIUS }}
                       fill={fillColor}
                       stroke={isSelectedForEdge ? GRAPH_COLORS.edge.selected : strokeColor}
                       strokeWidth={strokeWidthVal}
@@ -750,8 +924,8 @@ export default function DijkstraPage() {
                 onPause={handlePause}
                 onResume={handleResume}
                 onReset={handleReset}
-                onStepBack={() => {}}
-                onStepForward={() => {}}
+                onStepBack={handlePreviousStep}
+                onStepForward={handleNextStep}
                 onSpeedChange={setSpeed}
                 onGenerateRandomGraph={() => setShowGenerateModal(true)}
                 onClearGraph={handleClearGraph}
@@ -759,9 +933,9 @@ export default function DijkstraPage() {
                 pauseDisabled={algorithmState !== "running"}
                 resumeDisabled={algorithmState !== "paused"}
                 resetDisabled={algorithmState === "idle"}
-                stepBackDisabled={true}
-                stepForwardDisabled={true}
-                speedDisabled={algorithmState === "running"}
+                stepBackDisabled={snapshots.length === 0 || currentSnapshotIndex <= 0 || algorithmState === "running"}
+                stepForwardDisabled={snapshots.length === 0 || currentSnapshotIndex >= snapshots.length - 1 || algorithmState === "running"}
+                speedDisabled={false}
                 generateDisabled={algorithmState === "running"}
                 clearDisabled={nodes.length === 0 || algorithmState === "running"}
                 speed={speed}
@@ -769,12 +943,21 @@ export default function DijkstraPage() {
                 pauseTooltip="Pause the current run"
                 resumeTooltip="Resume the current run"
                 resetTooltip="Reset distances, queue, and progress"
-                stepBackTooltip="Step back is not available for Dijkstra"
-                stepForwardTooltip="Step forward is not available for Dijkstra"
+                stepBackTooltip="Previous recorded step"
+                stepForwardTooltip="Next recorded step"
                 speedTooltip="Adjust animation speed"
                 generateTooltip="Generate a random weighted graph"
                 clearTooltip="Clear the current graph"
               />
+              {snapshots.length > 0 && algorithmState !== "running" && (
+                <button
+                  type="button"
+                  onClick={toggleAutoplay}
+                  className="w-full rounded-xl bg-[#7D8F3B] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#556B2F]"
+                >
+                  {isAutoplay ? "Pause Timeline Autoplay" : "Auto Play Timeline"}
+                </button>
+              )}
 
               {/* Progress */}
               {algorithmState !== "idle" && (
@@ -1018,6 +1201,41 @@ export default function DijkstraPage() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <GraphAlgorithmGuideCards
+        operation="Dijkstra's Shortest Path (Greedy Relaxation)"
+        concept="Finds shortest paths from a single source in graphs with non-negative edge weights by repeatedly settling the unvisited vertex with the smallest tentative distance."
+        steps={
+          steps.length > 0
+            ? steps.slice(-5).map((step) => step.explanation)
+            : [
+                "Set dist[source] = 0 and all other distances to ∞.",
+                "Pick the unvisited vertex u with minimum dist[u].",
+                "Relax every outgoing edge (u, v, w): if dist[u] + w < dist[v], update dist[v].",
+                "Mark u as visited; its shortest distance is now final.",
+              ]
+        }
+        resultLabel="Settled vertices"
+        resultValue={`${dijkstraState.visited.size} of ${nodes.length} visited`}
+        timeComplexity="O((V + E) log V)"
+        examNote="Dijkstra's greedy choice fails if negative edge weights exist because a later negative edge could shorten an already-settled vertex."
+        pseudocode={[
+          "dist[source] = 0; dist[v != source] = ∞",
+          "pq.push((0, source))",
+          "while pq is not empty:",
+          "  u = pq.popMin()",
+          "  if u is visited: continue",
+          "  mark u as visited",
+          "  for each edge (u, v, w):",
+          "    if dist[u] + w < dist[v]:",
+          "      dist[v] = dist[u] + w",
+          "      pq.push((dist[v], v))",
+          "return dist",
+        ]}
+        activeLine={activePseudocodeLine}
+      />
+
+      <BeginnerGuidePanel guide={GRAPH_BEGINNER_GUIDES["dijkstra"]} />
     </main>
   );
 }

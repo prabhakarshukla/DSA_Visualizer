@@ -29,10 +29,10 @@ export type SpeedLevel = "slow" | "medium" | "fast";
 
 export const CELL_STATE_COLORS: Record<CellState, { bg: string; border: string; text: string }> = {
   default: { bg: "#F7F1DD", border: "#D8CCA3", text: "#4B5320" },
-  comparing: { bg: "#F1E8C7", border: "#7D8F3B", text: "#4B5320" },
+  comparing: { bg: "#FEF3C7", border: "#D97706", text: "#92400E" },
   active: { bg: "#AAB76A", border: "#556B2F", text: "#ffffff" },
   found: { bg: "#4B5320", border: "#4B5320", text: "#ffffff" },
-  sorted: { bg: "#F1E8C7", border: "#7D8F3B", text: "#4B5320" },
+  sorted: { bg: "#E2E7C3", border: "#556B2F", text: "#4B5320" },
   eliminated: { bg: "#E9DFBA", border: "#D8CCA3", text: "#7A8650" },
   swapping: { bg: "#FED66A", border: "#AAB76A", text: "#4B5320" },
 };

@@ -17,8 +17,10 @@ import {
   Info,
   CheckCircle,
 } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
-import { GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, EDGE_STROKE_WIDTH_SELECTED, EDGE_STROKE_WIDTH_CYCLE } from "@/components/graph-engine";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, EDGE_STROKE_WIDTH_SELECTED, EDGE_STROKE_WIDTH_CYCLE, GraphAlgorithmGuideCards, generateNodePosition } from "@/components/graph-engine";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { GRAPH_BEGINNER_GUIDES } from "@/lib/learning/graphs";
 import { pseudoRandom } from "@/lib/utils";
 
 type GraphNode = {
@@ -41,6 +43,7 @@ type ExecutionStep = {
   activeEdge: Edge | null;
   cycleNodes: number[];
   cycleFound: boolean | null;
+  activePseudocodeLine: number | null;
   timestamp: number;
 };
 
@@ -49,14 +52,6 @@ type AlgorithmState = "idle" | "running" | "paused" | "completed" | "stepping";
 type SpeedLevel = "slow" | "medium" | "fast";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-const generateNodePosition = (nodeCount: number, index: number) => {
-  const angle = (index / Math.max(nodeCount, 1)) * 2 * Math.PI;
-  const radius = 30 + nodeCount * 2;
-  const x = 50 + radius * Math.cos(angle);
-  const y = 50 + radius * Math.sin(angle);
-  return { x: Math.max(5, Math.min(95, x)), y: Math.max(5, Math.min(95, y)) };
-};
 
 const getSpeedMultiplier = (speedLevel: SpeedLevel) => {
   switch (speedLevel) {
@@ -190,12 +185,14 @@ export default function CycleDetectionPage() {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [isAutoplay, setIsAutoplay] = useState(false);
   const [exploredEdges, setExploredEdges] = useState<Edge[]>([]);
+  const [activePseudocodeLine, setActivePseudocodeLine] = useState<number | null>(null);
 
   // UI state
   const [showEducation, setShowEducation] = useState(false);
 
   const pauseRef = useRef(false);
   const cancelRef = useRef(false);
+  const runIdRef = useRef(0);
   const autoplayRef = useRef<NodeJS.Timeout | null>(null);
 
   const adjacencyList = useMemo(() => {
@@ -239,7 +236,8 @@ export default function CycleDetectionPage() {
 
   const speedSleep = (ms: number) => sleep(ms * getSpeedMultiplier(speed));
 
-  const recordStep = (action: string) => {
+  const recordStep = (action: string, pseudocodeLine: number | null) => {
+    setActivePseudocodeLine(pseudocodeLine);
     const step: ExecutionStep = {
       stepNumber: executionSteps.length,
       action,
@@ -249,6 +247,7 @@ export default function CycleDetectionPage() {
       activeEdge: activeEdge ? { ...activeEdge } : null,
       cycleNodes: [...cycleNodes],
       cycleFound,
+      activePseudocodeLine: pseudocodeLine,
       timestamp: Date.now(),
     };
     setExecutionSteps((prev) => [...prev, step]);
@@ -260,6 +259,7 @@ export default function CycleDetectionPage() {
     setCurrentNode(step.currentNode);
     setActiveEdge(step.activeEdge);
     setCycleNodes(step.cycleNodes);
+    setActivePseudocodeLine(step.activePseudocodeLine);
     if (step.cycleFound !== null) setCycleFound(step.cycleFound);
     setSteps((prev) => [...prev, step.action]);
   };
@@ -304,6 +304,7 @@ export default function CycleDetectionPage() {
 
   const resetAlgorithmState = () => {
     if (autoplayRef.current) clearInterval(autoplayRef.current);
+    runIdRef.current += 1;
     cancelRef.current = true;
     pauseRef.current = false;
     setIsAutoplay(false);
@@ -318,6 +319,7 @@ export default function CycleDetectionPage() {
     setExecutionSteps([]);
     setCurrentStepIndex(0);
     setExploredEdges([]);
+    setActivePseudocodeLine(null);
     setSteps(["Build your graph and start detection."]);
   };
 
@@ -639,6 +641,7 @@ export default function CycleDetectionPage() {
 
   const runCycleDetection = async () => {
     if (nodes.length === 0 || algorithmState === "running" || algorithmState === "paused") return;
+    const runId = ++runIdRef.current;
     cancelRef.current = false;
     pauseRef.current = false;
     setAlgorithmState("running");
@@ -669,14 +672,14 @@ export default function CycleDetectionPage() {
 
     const waitGate = async (ms: number) => {
       await speedSleep(ms);
-      while (pauseRef.current) {
+      while (pauseRef.current && !cancelRef.current && runIdRef.current === runId) {
         await sleep(200);
       }
-      return !cancelRef.current;
+      return !cancelRef.current && runIdRef.current === runId;
     };
 
     const dfs = async (nodeId: number, parent: number | null): Promise<void> => {
-      if (cancelRef.current || foundCycle) return;
+      if (cancelRef.current || runIdRef.current !== runId || foundCycle) return;
 
       visited.add(nodeId);
       inStack.add(nodeId);
@@ -688,7 +691,7 @@ export default function CycleDetectionPage() {
 
       const visitAction = `Visiting node ${nodeId}`;
       setSteps((prev) => [...prev, visitAction]);
-      recordStep(visitAction);
+      recordStep(visitAction, 1);
 
       if (!(await waitGate(400))) return;
 
@@ -703,14 +706,14 @@ export default function CycleDetectionPage() {
 
         const exploreAction = `Exploring neighbor ${neighbor} from node ${nodeId}`;
         setSteps((prev) => [...prev, exploreAction]);
-        recordStep(exploreAction);
+        recordStep(exploreAction, 2);
 
         if (!(await waitGate(300))) return;
 
         if (!visited.has(neighbor)) {
           const recurseAction = `Node ${neighbor} is unvisited, recursing...`;
           setSteps((prev) => [...prev, recurseAction]);
-          recordStep(recurseAction);
+          recordStep(recurseAction, 3);
 
           if (!(await waitGate(200))) return;
           await dfs(neighbor, nodeId);
@@ -730,9 +733,9 @@ export default function CycleDetectionPage() {
             const cyclelenAction = `Cycle length: ${cycle.length - 1}`;
 
             setSteps((prev) => [...prev, backEdgeAction, cycleFoundAction, cyclelenAction]);
-            recordStep(backEdgeAction);
-            recordStep(cycleFoundAction);
-            recordStep(cyclelenAction);
+            recordStep(backEdgeAction, 4);
+            recordStep(cycleFoundAction, 4);
+            recordStep(cyclelenAction, 4);
 
             foundCycle = true;
             if (!(await waitGate(500))) return;
@@ -741,7 +744,7 @@ export default function CycleDetectionPage() {
         } else {
           const visitedAction = `Node ${neighbor} already visited (no back edge)`;
           setSteps((prev) => [...prev, visitedAction]);
-          recordStep(visitedAction);
+          recordStep(visitedAction, 2);
 
           if (!(await waitGate(150))) return;
         }
@@ -754,7 +757,7 @@ export default function CycleDetectionPage() {
 
       const backtrackAction = `Backtracking from node ${nodeId}`;
       setSteps((prev) => [...prev, backtrackAction]);
-      recordStep(backtrackAction);
+      recordStep(backtrackAction, 5);
 
       if (!(await waitGate(250))) return;
     };
@@ -764,7 +767,7 @@ export default function CycleDetectionPage() {
       if (!visited.has(node.id)) {
         const startAction = `Starting DFS from node ${node.id}`;
         setSteps((prev) => [...prev, startAction]);
-        recordStep(startAction);
+        recordStep(startAction, 0);
 
         if (!(await waitGate(300))) return;
         await dfs(node.id, null);
@@ -780,12 +783,14 @@ export default function CycleDetectionPage() {
     if (!foundCycle) {
       setCycleFound(false);
       setCycleLength(0);
+      setActivePseudocodeLine(graphMode === "directed" ? 6 : 5);
       setSteps((prev) => [
         ...prev,
         "DFS traversal complete",
         "No cycles detected in the graph",
       ]);
     } else {
+      setActivePseudocodeLine(4);
       setSteps((prev) => [
         ...prev,
         "Cycle detection complete",
@@ -812,6 +817,16 @@ export default function CycleDetectionPage() {
         : algorithmState === "completed"
           ? "Completed"
           : "Ready";
+
+  useEffect(() => {
+    const intervalRef = autoplayRef;
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+      runIdRef.current += 1;
+      cancelRef.current = true;
+      pauseRef.current = false;
+    };
+  }, []);
 
   return (
     <main className="min-h-screen bg-[#F1E8C7] px-4 py-10 text-[#4B5320] sm:px-6 lg:px-8">
@@ -1073,6 +1088,15 @@ export default function CycleDetectionPage() {
                 </div>
               </div>
 
+              {(executionSteps[currentStepIndex]?.action || steps.length > 0) && (
+                <div className="mt-3 rounded-2xl border border-[#D8CCA3] bg-[#F1E8C7] px-4 py-3">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">Current Step Explanation</p>
+                  <p className="mt-1 text-sm text-[#4B5320]">
+                    {executionSteps[currentStepIndex]?.action ?? steps[steps.length - 1]}
+                  </p>
+                </div>
+              )}
+
               <div className="mt-4 flex justify-center overflow-x-auto rounded-2xl bg-[#F1E8C7] p-4">
                 <svg
                   width={svgWidth}
@@ -1196,6 +1220,7 @@ export default function CycleDetectionPage() {
                             cx={x}
                             cy={y}
                             r={NODE_RADIUS}
+                            initial={{ r: NODE_RADIUS }}
                             fill={fillColor}
                             stroke={strokeColor}
                             strokeWidth={isSelected || isActive ? EDGE_STROKE_WIDTH_SELECTED : EDGE_STROKE_WIDTH}
@@ -1561,6 +1586,58 @@ export default function CycleDetectionPage() {
               </div>
             </motion.div>
           </div>
+
+        <GraphAlgorithmGuideCards
+          operation={`DFS Cycle Detection (${graphMode === "directed" ? "Directed" : "Undirected"} Graph)`}
+          concept={
+            graphMode === "directed"
+              ? "A directed graph has a cycle if DFS encounters a back-edge to a vertex currently on the active recursion stack."
+              : "An undirected graph has a cycle if DFS encounters an already-visited neighbor that is not the immediate parent."
+          }
+          steps={
+            steps.length > 0
+              ? steps.slice(-5)
+              : [
+                  "Mark the current vertex as visited (and add to recursion stack for directed graphs).",
+                  "Inspect every adjacent neighbor v of u.",
+                  "If v is unvisited, recurse on v.",
+                  "If a back-edge is found, report the cycle immediately.",
+                ]
+          }
+          resultLabel="Cycle status"
+          resultValue={
+            cycleFound === true
+              ? `Cycle detected: ${cycleNodes.join(" → ")}`
+              : cycleFound === false
+                ? "No cycle detected (Acyclic)"
+                : "Run cycle detection to inspect graph"
+          }
+          timeComplexity="O(V + E)"
+          examNote="Directed cycle detection requires tracking the recursion stack separately from visited nodes; undirected graphs only check parent != neighbor."
+          pseudocode={
+            graphMode === "directed"
+              ? [
+                  "DFS(u):",
+                  "  visited[u] = true; inStack[u] = true",
+                  "  for each neighbor v of u:",
+                  "    if not visited[v] and DFS(v): return true",
+                  "    else if inStack[v]: return true  // back-edge",
+                  "  inStack[u] = false",
+                  "  return false",
+                ]
+              : [
+                  "DFS(u, parent):",
+                  "  visited[u] = true",
+                  "  for each neighbor v of u:",
+                  "    if not visited[v] and DFS(v, u): return true",
+                  "    else if v != parent: return true  // cycle",
+                  "  return false",
+                ]
+          }
+          activeLine={activePseudocodeLine}
+        />
+
+        <BeginnerGuidePanel guide={GRAPH_BEGINNER_GUIDES["cycle-detection"]} />
       </div>
     </main>
   );

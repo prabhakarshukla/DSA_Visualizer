@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { Shuffle } from "lucide-react";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { SEARCHING_SORTING_BEGINNER_GUIDES } from "@/lib/learning/searching-sorting";
 import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
@@ -233,6 +235,7 @@ export default function BinarySearchPage() {
 
   const cancelRef = useRef(false);
   const pauseRef = useRef(false);
+  const runIdRef = useRef(0);
 
   const target = Number(targetInput);
   const isValidTarget = !Number.isNaN(target) && targetInput.trim() !== "";
@@ -258,6 +261,7 @@ export default function BinarySearchPage() {
   };
 
   const resetVisualizer = useCallback(() => {
+    runIdRef.current += 1;
     cancelRef.current = true;
     pauseRef.current = false;
     setAlgorithmState("idle");
@@ -278,7 +282,6 @@ export default function BinarySearchPage() {
       newArray.push(value);
     }
     setArray(newArray);
-    setTargetInput("");
     resetVisualizer();
   }, [isLocked, resetVisualizer]);
 
@@ -300,6 +303,7 @@ export default function BinarySearchPage() {
     }
     setValidationError(null);
 
+    const runId = ++runIdRef.current;
     cancelRef.current = false;
     pauseRef.current = false;
     setAlgorithmState("running");
@@ -310,11 +314,11 @@ export default function BinarySearchPage() {
     setCurrentStepIndex(0);
 
     for (let i = 0; i < generatedSteps.length; i += 1) {
-      if (cancelRef.current) return;
+      if (cancelRef.current || runIdRef.current !== runId) return;
 
       while (pauseRef.current) {
         await speedSleep(100);
-        if (cancelRef.current) return;
+        if (cancelRef.current || runIdRef.current !== runId) return;
       }
 
       setCurrentStepIndex(i);
@@ -333,6 +337,7 @@ export default function BinarySearchPage() {
       }
 
       await speedSleep(900 * getSpeedMultiplier(speed));
+      if (cancelRef.current || runIdRef.current !== runId) return;
     }
 
     setAlgorithmState("idle");
@@ -630,6 +635,8 @@ export default function BinarySearchPage() {
             </div>
           </div>
         </section>
+
+        <BeginnerGuidePanel guide={SEARCHING_SORTING_BEGINNER_GUIDES["binary-search"]} />
       </div>
     </main>
   );

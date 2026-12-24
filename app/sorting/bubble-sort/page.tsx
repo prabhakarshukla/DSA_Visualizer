@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { Shuffle } from "lucide-react";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { StepExplanationCard } from "@/components/learning/step-explanation-card";
+import { SEARCHING_SORTING_BEGINNER_GUIDES } from "@/lib/learning/searching-sorting";
 import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
@@ -248,6 +251,7 @@ export default function BubbleSortPage() {
 
   const cancelRef = useRef(false);
   const pauseRef = useRef(false);
+  const runIdRef = useRef(0);
 
   const currentStep = steps[currentStepIndex] ?? null;
   const isRunning = algorithmState === "running";
@@ -269,6 +273,7 @@ export default function BubbleSortPage() {
   };
 
   const resetVisualizer = useCallback(() => {
+    runIdRef.current += 1;
     cancelRef.current = true;
     pauseRef.current = false;
     setAlgorithmState("idle");
@@ -297,6 +302,7 @@ export default function BubbleSortPage() {
       return;
     }
 
+    const runId = ++runIdRef.current;
     cancelRef.current = false;
     pauseRef.current = false;
     setAlgorithmState("running");
@@ -307,11 +313,11 @@ export default function BubbleSortPage() {
     setCurrentStepIndex(0);
 
     for (let i = 0; i < generatedSteps.length; i += 1) {
-      if (cancelRef.current) return;
+      if (cancelRef.current || runIdRef.current !== runId) return;
 
       while (pauseRef.current) {
         await speedSleep(100);
-        if (cancelRef.current) return;
+        if (cancelRef.current || runIdRef.current !== runId) return;
       }
 
       setCurrentStepIndex(i);
@@ -330,6 +336,7 @@ export default function BubbleSortPage() {
       }
 
       await speedSleep(700 * getSpeedMultiplier(speed));
+      if (cancelRef.current || runIdRef.current !== runId) return;
     }
 
     setAlgorithmState("idle");
@@ -459,6 +466,31 @@ export default function BubbleSortPage() {
             </div>
           </div>
 
+          {currentStep && (
+            <StepExplanationCard
+              operation={
+                currentStep.result === "completed"
+                  ? "Sorting Complete"
+                  : Object.values(currentStep.cellStates).includes("swapping")
+                    ? "Swap Adjacent Elements"
+                    : "Compare Adjacent Elements"
+              }
+              why="Bubble Sort repeatedly compares adjacent pairs and swaps out-of-order elements so the largest remaining value moves to the right."
+              details={[
+                currentStep.explanation,
+                `Pass ${currentStep.pass}: comparisons = ${currentStep.comparisons}, swaps = ${currentStep.swaps}.`,
+              ]}
+              stateLabel="Current array"
+              stateValue={`[${currentStep.array.join(", ")}]`}
+              nextStep={
+                currentStep.result === "completed"
+                  ? "All elements are in ascending order."
+                  : "Continue scanning adjacent pairs in the current pass."
+              }
+              timeComplexity="O(n²) worst / O(n) best"
+            />
+          )}
+
           {resultMessage && (
             <div className="mt-4 rounded-xl border border-[#AAB76A] bg-[#F7F1DD] p-3">
               <p className="text-sm font-medium text-[#4B5320]">{resultMessage}</p>
@@ -522,7 +554,7 @@ export default function BubbleSortPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
+          <div className="rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
             <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
             <div className="mt-3 space-y-1 font-mono text-sm leading-6 text-[#F7F1DD]/95">
               {pseudocode.map((line, index) => {
@@ -560,7 +592,7 @@ export default function BubbleSortPage() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
                   Average / Worst case
                 </p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(nÂ²)</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(n²)</p>
                 <p className="mt-1 text-xs text-[#7A8650]">
                   Reverse sorted or random
                 </p>
@@ -575,6 +607,8 @@ export default function BubbleSortPage() {
             </div>
           </div>
         </section>
+
+        <BeginnerGuidePanel guide={SEARCHING_SORTING_BEGINNER_GUIDES["bubble-sort"]} />
       </div>
     </main>
   );

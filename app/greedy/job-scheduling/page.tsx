@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { Shuffle } from "lucide-react";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { StepExplanationCard } from "@/components/learning/step-explanation-card";
+import { GREEDY_DP_BEGINNER_GUIDES } from "@/lib/learning/greedy-dp";
 import { useCallback, useMemo, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
@@ -428,6 +431,7 @@ export default function JobSchedulingPage() {
 
   const cancelRef = useRef(false);
   const pauseRef = useRef(false);
+  const runIdRef = useRef(0);
 
   const currentStep = steps[currentStepIndex] ?? null;
   const isRunning = algorithmState === "running";
@@ -448,6 +452,7 @@ export default function JobSchedulingPage() {
   };
 
   const resetVisualizer = useCallback(() => {
+    runIdRef.current += 1;
     cancelRef.current = true;
     pauseRef.current = false;
     setAlgorithmState("idle");
@@ -481,6 +486,7 @@ export default function JobSchedulingPage() {
       return;
     }
 
+    const runId = ++runIdRef.current;
     cancelRef.current = false;
     pauseRef.current = false;
     setAlgorithmState("running");
@@ -491,11 +497,11 @@ export default function JobSchedulingPage() {
     setCurrentStepIndex(0);
 
     for (let i = 0; i < generatedSteps.length; i += 1) {
-      if (cancelRef.current) return;
+      if (cancelRef.current || runIdRef.current !== runId) return;
 
       while (pauseRef.current) {
         await speedSleep(100);
-        if (cancelRef.current) return;
+        if (cancelRef.current || runIdRef.current !== runId) return;
       }
 
       setCurrentStepIndex(i);
@@ -509,12 +515,13 @@ export default function JobSchedulingPage() {
       if (step.result === "completed") {
         setAlgorithmState("completed");
         setResultMessage(
-          `Total profit = ${totalProfit}. ${step.scheduledCount} job(s) scheduled, ${step.skippedCount} skipped.`
+          `Total profit = ${step.totalProfit}. ${step.scheduledCount} job(s) scheduled, ${step.skippedCount} skipped.`
         );
         return;
       }
 
       await speedSleep(700 * getSpeedMultiplier(speed));
+      if (cancelRef.current || runIdRef.current !== runId) return;
     }
 
     setAlgorithmState("idle");
@@ -659,11 +666,11 @@ export default function JobSchedulingPage() {
 
             <div className="mt-4">
               <ItemBarCanvas
-                items={currentStep?.jobs ?? []}
+                items={currentStep?.jobs ?? jobs}
                 getLabel={(job) => `${job.id} (d=${job.deadline}, p=${job.profit})`}
                 getValue={(job) => job.profit}
                 getMaxValue={() => {
-                  const profits = (currentStep?.jobs ?? []).map((j) => j.profit);
+                  const profits = (currentStep?.jobs ?? jobs).map((j) => j.profit);
                   return profits.length > 0 ? Math.max(...profits) : 1;
                 }}
                 cellStates={activeSlots.reduce<Record<number, CellState>>((acc, jobId, i) => {
@@ -691,6 +698,7 @@ export default function JobSchedulingPage() {
                   profit: jobId ? 1 : 0,
                   label: `Slot ${index + 1}: ${jobId ?? "Empty"}`,
                 }))}
+                emptyState={<p className="text-sm text-[#556B2F]">Press Start to schedule jobs into slots.</p>}
                 getLabel={(slot) => slot.label}
                 getValue={(slot) => slot.profit}
                 getMaxValue={() => 1}
@@ -764,7 +772,7 @@ export default function JobSchedulingPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
+          <div className="rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
             <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
             <div className="mt-3 space-y-1 font-mono text-sm leading-6 text-[#F7F1DD]/95">
               {pseudocode.map((line, index) => {
@@ -789,7 +797,7 @@ export default function JobSchedulingPage() {
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] p-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">Time</p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(nÂ²)</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(n²)</p>
                 <p className="mt-1 text-xs text-[#7A8650]">Slot search per job</p>
               </div>
               <div className="rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] p-3">
@@ -800,6 +808,27 @@ export default function JobSchedulingPage() {
             </div>
           </div>
         </section>
+
+        {currentStep && (
+          <StepExplanationCard
+            operation={
+              currentStep.result === "completed"
+                ? "Job Scheduling Complete"
+                : "Assign Highest-Profit Job to Latest Free Slot"
+            }
+            why="Placing high-profit jobs in the latest free slot <= deadline leaves earlier slots open for tighter deadlines."
+            details={[
+              currentStep.explanation,
+              `Total profit = ${currentStep.totalProfit}, scheduled = ${currentStep.scheduledCount}, skipped = ${currentStep.skippedCount}.`,
+            ]}
+            nextStep={
+              currentStep.result === "completed"
+                ? "All jobs have been evaluated."
+                : "Evaluate the next highest-profit job."
+            }
+            timeComplexity="O(n²)"
+          />
+        )}
 
         {resultMessage && (
           <div className="mt-4 rounded-xl border border-[#AAB76A] bg-[#F7F1DD] p-3">
@@ -836,6 +865,8 @@ export default function JobSchedulingPage() {
             })}
           </div>
         </div>
+
+        <BeginnerGuidePanel guide={GREEDY_DP_BEGINNER_GUIDES["job-scheduling"]} />
       </div>
     </main>
   );

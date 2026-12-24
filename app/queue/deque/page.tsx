@@ -170,8 +170,8 @@ export default function DoubleEndedQueuePage() {
         "Queue order rear side ke relative preserve raha.",
       ],
       finalQueue: formatQueue(next),
-      timeComplexity: "O(1)",
-      examNote: "Deque ki flexibility ka main point: front insertion allowed hota hai.",
+      timeComplexity: "O(n)",
+      examNote: "Linear array model me front insertion ke liye sabhi elements ko right shift karna padta hai, isliye O(n) lagta hai (circular/linked deque me O(1)).",
     });
   };
 
@@ -234,8 +234,8 @@ export default function DoubleEndedQueuePage() {
         "Remaining order preserve raha.",
       ],
       finalQueue: formatQueue(next),
-      timeComplexity: "O(1)",
-      examNote: "Front deletion deque ko stack-queue hybrid jaisa powerful banata hai.",
+      timeComplexity: "O(n)",
+      examNote: "Linear array model me front deletion ke baad remaining elements ko left shift karna padta hai, isliye O(n) lagta hai.",
     });
   };
 

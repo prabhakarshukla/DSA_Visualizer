@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { Shuffle } from "lucide-react";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { StepExplanationCard } from "@/components/learning/step-explanation-card";
+import { GREEDY_DP_BEGINNER_GUIDES } from "@/lib/learning/greedy-dp";
 import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
@@ -705,6 +708,7 @@ export default function HuffmanCodingPage() {
 
   const cancelRef = useRef(false);
   const pauseRef = useRef(false);
+  const runIdRef = useRef(0);
 
   const currentStep = steps[currentStepIndex] ?? null;
   const isRunning = algorithmState === "running";
@@ -725,6 +729,7 @@ export default function HuffmanCodingPage() {
   };
 
   const resetVisualizer = useCallback(() => {
+    runIdRef.current += 1;
     cancelRef.current = true;
     pauseRef.current = false;
     setAlgorithmState("idle");
@@ -758,6 +763,7 @@ export default function HuffmanCodingPage() {
       return;
     }
 
+    const runId = ++runIdRef.current;
     cancelRef.current = false;
     pauseRef.current = false;
     setAlgorithmState("running");
@@ -768,11 +774,11 @@ export default function HuffmanCodingPage() {
     setCurrentStepIndex(0);
 
     for (let i = 0; i < generatedSteps.length; i += 1) {
-      if (cancelRef.current) return;
+      if (cancelRef.current || runIdRef.current !== runId) return;
 
       while (pauseRef.current) {
         await speedSleep(100);
-        if (cancelRef.current) return;
+        if (cancelRef.current || runIdRef.current !== runId) return;
       }
 
       setCurrentStepIndex(i);
@@ -838,7 +844,7 @@ export default function HuffmanCodingPage() {
         `Encoding complete. Original: ${originalBits} bits, Encoded: ${encodedBits} bits, Ratio: ${ratio}%, Saved: ${saved}%.`
       );
     } else {
-      setAlgorithmState("idle");
+      setAlgorithmState(algorithmState === "paused" ? "paused" : "idle");
       setResultMessage(null);
     }
   }, [steps, currentStepIndex, algorithmState, text]);
@@ -855,7 +861,7 @@ export default function HuffmanCodingPage() {
     setTotalFrequency(step.totalFrequency);
     setCodes(step.codes);
     setEncodedText(step.encodedText);
-    setAlgorithmState("idle");
+    setAlgorithmState(algorithmState === "paused" ? "paused" : "idle");
     setResultMessage(null);
   }, [steps, currentStepIndex, algorithmState]);
 
@@ -982,6 +988,7 @@ export default function HuffmanCodingPage() {
                     }, {})
                   : {}}
                 className="max-h-64 overflow-y-auto"
+                emptyState={<p className="text-sm text-[#556B2F]">Press Start to compute character frequencies.</p>}
               />
             </div>
 
@@ -1022,6 +1029,7 @@ export default function HuffmanCodingPage() {
                   const freqs = (currentStep?.queue ?? []).map((n) => n.frequency);
                   return freqs.length > 0 ? Math.max(...freqs) : 1;
                 }}
+                emptyState={<p className="text-sm text-[#556B2F]">Press Start to build the priority queue.</p>}
                 cellStates={currentStep?.queue
                   ? currentStep.queue.reduce<Record<number, CellState>>((acc, node, i) => {
                       if (currentStep.currentExtracted &&
@@ -1155,7 +1163,7 @@ export default function HuffmanCodingPage() {
                             fontWeight="bold"
                             fill="#4B5320"
                           >
-                            {node.char ?? "â€¢"}
+                            {node.char ?? "•"}
                           </text>
                           <text
                             x={pos.x}
@@ -1250,7 +1258,7 @@ export default function HuffmanCodingPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
+          <div className="rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
             <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
             <div className="mt-3 space-y-1 font-mono text-sm leading-6 text-[#F7F1DD]/95">
               {pseudocode.map((line, index) => {
@@ -1275,17 +1283,38 @@ export default function HuffmanCodingPage() {
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] p-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">Time</p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(n + Î£ log Î£)</p>
-                <p className="mt-1 text-xs text-[#7A8650]">n = text length, Î£ = unique chars</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(n + Σ log Σ)</p>
+                <p className="mt-1 text-xs text-[#7A8650]">n = text length, Σ = unique chars</p>
               </div>
               <div className="rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] p-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">Space</p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(Î£ + n Ã— L)</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(Σ + n × L)</p>
                 <p className="mt-1 text-xs text-[#7A8650]">L = max code length</p>
               </div>
             </div>
           </div>
         </section>
+
+        {currentStep && (
+          <StepExplanationCard
+            operation={
+              currentStep.result === "completed"
+                ? "Huffman Tree & Codes Complete"
+                : "Merge Two Lowest-Frequency Nodes"
+            }
+            why="Merging the two least frequent symbols first pushes rare characters deeper so frequent characters get shorter bit codes."
+            details={[
+              currentStep.explanation,
+              `Unique symbols = ${currentStep.uniqueChars}, merges = ${currentStep.merges}, comparisons = ${currentStep.comparisons}.`,
+            ]}
+            nextStep={
+              currentStep.result === "completed"
+                ? "Prefix-free binary codes are ready."
+                : "Repeat until a single root tree remains, then assign 0/1 codes."
+            }
+            timeComplexity="O(n + k log k)"
+          />
+        )}
 
         {resultMessage && (
           <div className="mt-4 rounded-xl border border-[#AAB76A] bg-[#F7F1DD] p-3">
@@ -1315,6 +1344,8 @@ export default function HuffmanCodingPage() {
             </p>
           </div>
         )}
+
+        <BeginnerGuidePanel guide={GREEDY_DP_BEGINNER_GUIDES["huffman-coding"]} />
       </div>
     </main>
   );

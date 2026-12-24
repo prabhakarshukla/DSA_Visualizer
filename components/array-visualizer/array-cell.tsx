@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 import type { ArrayCellProps } from "./types";
 import { CELL_STATE_COLORS } from "./types";
@@ -10,6 +10,7 @@ const baseClassName =
 
 export function ArrayCell({ value, index, state }: ArrayCellProps) {
   const style = CELL_STATE_COLORS[state];
+  const shouldReduceMotion = useReducedMotion();
 
   return (
     <motion.div
@@ -24,8 +25,8 @@ export function ArrayCell({ value, index, state }: ArrayCellProps) {
         borderColor: style.border,
         color: style.text,
       }}
-      exit={{ opacity: 0, y: -12, scale: 0.9 }}
-      transition={{ type: "spring", stiffness: 340, damping: 26 }}
+      exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.9 }}
+      transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 340, damping: 26 }}
       className={baseClassName}
       style={{
         backgroundColor: style.bg,

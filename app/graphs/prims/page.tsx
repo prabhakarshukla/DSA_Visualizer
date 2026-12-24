@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Plus,
   Trash2,
@@ -18,8 +18,21 @@ import {
   Upload,
   Zap,
 } from "lucide-react";
-import { useState, useMemo, useRef } from "react";
-import { GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, EDGE_STROKE_WIDTH_SELECTED, EDGE_STROKE_WIDTH_MST } from "@/components/graph-engine";
+import { useState, useMemo, useRef, useEffect } from "react";
+import {
+  GRAPH_COLORS,
+  EDGE_STROKE_WIDTH,
+  EDGE_STROKE_WIDTH_ACTIVE,
+  EDGE_STROKE_WIDTH_SELECTED,
+  EDGE_STROKE_WIDTH_MST,
+  GraphAlgorithmGuideCards,
+  generateNodePosition,
+  getNodeRadius,
+  getUndirectedEdgeGeometry,
+  toSvgPoint,
+} from "@/components/graph-engine";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { GRAPH_BEGINNER_GUIDES } from "@/lib/learning/graphs";
 import { pseudoRandom } from "@/lib/utils";
 
 type GraphNode = {
@@ -50,6 +63,7 @@ type AlgorithmSnapshot = {
   state: PrimsState;
   explanation: string;
   candidateEdges: WeightedEdge[];
+  activePseudocodeLine: number | null;
 };
 
 type SpeedLevel = "slow" | "medium" | "fast";
@@ -67,6 +81,9 @@ export default function PrimsVisualizer() {
   const [edges, setEdges] = useState<WeightedEdge[]>([]);
   const [nextNodeId, setNextNodeId] = useState(1);
   const generateSeedRef = useRef(0);
+  const autoplayRunIdRef = useRef(0);
+  const isAutoplayRef = useRef(false);
+  const speedRef = useRef<"slow" | "medium" | "fast">("medium");
 
   // Algorithm state
   const [algorithmState, setAlgorithmState] = useState<AlgorithmState>("idle");
@@ -116,7 +133,18 @@ export default function PrimsVisualizer() {
     info: false,
   });
 
-  const speedSleep = (ms: number) => sleep(ms * getSpeedMultiplier(speed));
+  useEffect(() => {
+    speedRef.current = speed;
+  }, [speed]);
+
+  useEffect(() => {
+    return () => {
+      autoplayRunIdRef.current += 1;
+      isAutoplayRef.current = false;
+    };
+  }, []);
+
+  const speedSleep = (ms: number) => sleep(ms * getSpeedMultiplier(speedRef.current));
 
   const undirectedAdjacencyList = useMemo(() => {
     const list: Record<number, Array<{ nodeId: number; weight: number }>> = {};
@@ -257,7 +285,7 @@ export default function PrimsVisualizer() {
 
     for (const node of nodes) {
       const distance = Math.sqrt((x - node.x) ** 2 + (y - node.y) ** 2);
-      if (distance < nodeDragRadius) {
+      if (distance < 6) {
         setDraggingNode(node.id);
         setDragStart({ x: x - node.x, y: y - node.y });
         return;
@@ -286,6 +314,8 @@ export default function PrimsVisualizer() {
   };
 
   const handleReset = () => {
+    autoplayRunIdRef.current += 1;
+    isAutoplayRef.current = false;
     setAlgorithmState("idle");
     setPrimsState({
       visited: new Set(),
@@ -353,6 +383,10 @@ export default function PrimsVisualizer() {
   const handleStartAlgorithm = async () => {
     if (sourceNode === null || nodes.length === 0) return;
 
+    autoplayRunIdRef.current += 1;
+    isAutoplayRef.current = false;
+    setIsAutoplay(false);
+
     setAlgorithmState("step-by-step");
     setSteps([]);
     setSnapshots([]);
@@ -387,6 +421,7 @@ export default function PrimsVisualizer() {
       },
       explanation: `📍 Initialize: Start MST from node ${sourceNode}. Mark as visited. Unvisited: ${unvisited.size}`,
       candidateEdges: [],
+      activePseudocodeLine: 0,
     });
 
     setSteps([
@@ -413,7 +448,23 @@ export default function PrimsVisualizer() {
         }
       }
 
-      if (candidateEdges.length === 0) break;
+      if (candidateEdges.length === 0) {
+        allSnapshots.push({
+          step: stepNum,
+          state: {
+            visited: new Set(visited),
+            unvisited: new Set(unvisited),
+            mstEdges: [...mstEdges],
+            totalWeight,
+            currentEdge: null,
+            candidateEdges: [],
+          },
+          explanation: "No candidate edge connects visited to unvisited vertices; stopping.",
+          candidateEdges: [],
+          activePseudocodeLine: 3,
+        });
+        break;
+      }
 
       candidateEdges.sort((a, b) => a.weight - b.weight);
       const minEdge = candidateEdges[0];
@@ -431,6 +482,7 @@ export default function PrimsVisualizer() {
         },
         explanation: `🔍 Candidate edges: ${candidateEdges.length} options. Minimum: (${minEdge.from}→${minEdge.to}) weight ${minEdge.weight}`,
         candidateEdges,
+        activePseudocodeLine: 2,
       });
 
       stepNum++;
@@ -448,6 +500,7 @@ export default function PrimsVisualizer() {
         },
         explanation: `⭐ Select minimum edge (${minEdge.from}→${minEdge.to}) weight ${minEdge.weight}`,
         candidateEdges,
+        activePseudocodeLine: 2,
       });
 
       stepNum++;
@@ -470,6 +523,7 @@ export default function PrimsVisualizer() {
         },
         explanation: `✅ Add to MST: (${minEdge.from}→${minEdge.to}). Weight: ${totalWeight}. Visited: ${visited.size}/${nodes.length}`,
         candidateEdges: [],
+        activePseudocodeLine: 4,
       });
 
       stepNum++;
@@ -489,6 +543,7 @@ export default function PrimsVisualizer() {
       },
       explanation: `🎉 Complete! MST: ${mstEdges.length} edges, weight ${totalWeight}. Time: O(E log V)`,
       candidateEdges: [],
+      activePseudocodeLine: 5,
     });
 
     setSnapshots(allSnapshots);
@@ -497,20 +552,31 @@ export default function PrimsVisualizer() {
   };
 
   const handleAutoplay = async () => {
-    if (isAutoplay) {
+    if (isAutoplayRef.current) {
+      autoplayRunIdRef.current += 1;
+      isAutoplayRef.current = false;
       setIsAutoplay(false);
       return;
     }
+    if (snapshots.length === 0) return;
 
+    const runId = ++autoplayRunIdRef.current;
+    isAutoplayRef.current = true;
     setIsAutoplay(true);
-    for (let i = currentStep; i < snapshots.length; i++) {
-      if (!isAutoplay) break;
+    setAlgorithmState("running");
+
+    const startIndex = currentStep >= snapshots.length - 1 ? 0 : currentStep;
+    for (let i = startIndex; i < snapshots.length; i++) {
+      if (!isAutoplayRef.current || autoplayRunIdRef.current !== runId) return;
       setCurrentStep(i);
       setPrimsState(snapshots[i].state);
       await speedSleep(800);
+      if (!isAutoplayRef.current || autoplayRunIdRef.current !== runId) return;
     }
-    if (isAutoplay) {
+
+    if (isAutoplayRef.current && autoplayRunIdRef.current === runId) {
       setAlgorithmState("completed");
+      isAutoplayRef.current = false;
       setIsAutoplay(false);
     }
   };
@@ -524,12 +590,8 @@ export default function PrimsVisualizer() {
 
   const svgWidth = 700;
   const svgHeight = 500;
-  const nodeRadius = 2.5;
-  const nodeActiveRadius = 3.5;
-  const nodeSelectedRadius = 4;
-  const nodeDragRadius = 10;
-  const nodeDeleteOffset = nodeRadius + 2;
-  const nodeDeleteRadius = 5;
+  const shouldReduceMotion = useReducedMotion();
+  const dynamicNodeRadius = getNodeRadius(nodes.length);
   const displayState = currentSnapshot?.state || primsState;
 
   return (
@@ -558,13 +620,13 @@ export default function PrimsVisualizer() {
         <div className="grid lg:grid-cols-4 md:grid-cols-1 gap-6">
           {/* Left: Graph Canvas */}
           <div className="lg:col-span-3">
-            <div className="rounded-3xl border-2 border-[#D8CCA3] bg-gradient-to-br from-[#F7F1DD] to-[#F1E8C7] p-8 shadow-lg">
+            <div className="rounded-3xl border-2 border-[#D8CCA3] bg-gradient-to-br from-[#F7F1DD] to-[#F1E8C7] p-4 shadow-lg sm:p-6">
               <div className="flex justify-center">
                 <svg
                   width={svgWidth}
                   height={svgHeight}
-                  viewBox={`0 0 100 100`}
-                  className="border-2 border-[#D8CCA3] rounded-2xl bg-white cursor-grab active:cursor-grabbing"
+                  viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+                  className="h-auto w-full max-w-[700px] rounded-2xl border-2 border-[#D8CCA3] bg-white cursor-grab active:cursor-grabbing"
                   onMouseDown={handleSvgMouseDown}
                   onMouseMove={handleSvgMouseMove}
                   onMouseUp={handleSvgMouseUp}
@@ -597,14 +659,33 @@ export default function PrimsVisualizer() {
                       const toNode = nodes.find((n) => n.id === edge.to);
                       if (!fromNode || !toNode) return null;
 
-                      // Validate coordinates
-                      const x1 = isNaN(fromNode.x) || fromNode.x === undefined ? 50 : fromNode.x;
-                      const y1 = isNaN(fromNode.y) || fromNode.y === undefined ? 50 : fromNode.y;
-                      const x2 = isNaN(toNode.x) || toNode.x === undefined ? 50 : toNode.x;
-                      const y2 = isNaN(toNode.y) || toNode.y === undefined ? 50 : toNode.y;
+                      const fromPt = toSvgPoint(
+                        { x: isNaN(fromNode.x) ? 50 : fromNode.x, y: isNaN(fromNode.y) ? 50 : fromNode.y },
+                        svgWidth,
+                        svgHeight
+                      );
+                      const toPt = toSvgPoint(
+                        { x: isNaN(toNode.x) ? 50 : toNode.x, y: isNaN(toNode.y) ? 50 : toNode.y },
+                        svgWidth,
+                        svgHeight
+                      );
 
-                      const midX = (x1 + x2) / 2;
-                      const midY = (y1 + y2) / 2;
+                      const parallelMatches = edges.filter(
+                        (candidate) =>
+                          (candidate.from === edge.from && candidate.to === edge.to) ||
+                          (candidate.from === edge.to && candidate.to === edge.from)
+                      );
+                      const parallelIndex = parallelMatches.indexOf(edge);
+                      const curveOffset =
+                        parallelMatches.length > 1
+                          ? (parallelIndex - (parallelMatches.length - 1) / 2) * 28
+                          : 0;
+
+                      const geometry = getUndirectedEdgeGeometry(fromPt, toPt, {
+                        nodeRadius: dynamicNodeRadius,
+                        curveOffset,
+                      });
+                      if (!geometry) return null;
 
                       const isRelaxing =
                         relaxingEdge &&
@@ -626,12 +707,12 @@ export default function PrimsVisualizer() {
                       let strokeColor: string = GRAPH_COLORS.edge.normal;
                       let strokeWidthVal = EDGE_STROKE_WIDTH;
                       let filterUrl = "none";
-                      let opacity = 0.6;
+                      let opacity = 0.78;
 
                       if (isInMST) {
                         strokeColor = GRAPH_COLORS.edge.mst;
                         strokeWidthVal = EDGE_STROKE_WIDTH_MST;
-                        opacity = 0.9;
+                        opacity = 0.95;
                         filterUrl = "url(#mstGlow)";
                       } else if (isRelaxing) {
                         strokeColor = GRAPH_COLORS.edge.cycle;
@@ -641,35 +722,53 @@ export default function PrimsVisualizer() {
                       } else if (isCandidate) {
                         strokeColor = GRAPH_COLORS.edge.selected;
                         strokeWidthVal = EDGE_STROKE_WIDTH_SELECTED;
-                        opacity = 0.8;
+                        opacity = 0.9;
                       }
+
+                      const isNegativeWeight = edge.weight < 0;
 
                       return (
                         <g key={`edge-${idx}`}>
-                          <motion.line
-                            x1={isNaN(x1) ? 50 : x1}
-                            y1={isNaN(y1) ? 50 : y1}
-                            x2={isNaN(x2) ? 50 : x2}
-                            y2={isNaN(y2) ? 50 : y2}
+                          <motion.path
+                            d={geometry.path}
+                            fill="none"
                             stroke={strokeColor}
                             strokeWidth={strokeWidthVal}
+                            strokeLinecap="round"
                             filter={filterUrl}
-                            strokeDasharray={isInMST ? "5,5" : isCandidate ? "3,3" : "0"}
+                            strokeDasharray={isInMST ? "7,5" : isCandidate ? "4,4" : undefined}
                             animate={{
-                              strokeDashoffset: isInMST ? [0, -10] : isCandidate ? [0, -6] : 0,
-                              opacity: isRelaxing ? [0.5, 1, 0.5] : opacity,
+                              strokeDashoffset: isInMST && !shouldReduceMotion ? [0, -12] : isCandidate && !shouldReduceMotion ? [0, -8] : 0,
+                              opacity: isRelaxing && !shouldReduceMotion ? [0.65, 1, 0.65] : opacity,
                             }}
-                            transition={{ repeat: isInMST || (isRelaxing && isCandidate) ? Infinity : 0, duration: 1.5 }}
+                            transition={
+                              shouldReduceMotion
+                                ? { duration: 0 }
+                                : { repeat: isInMST || (isRelaxing && isCandidate) ? Infinity : 0, duration: 1.5 }
+                            }
                           />
-                          <text
-                            x={isNaN(midX) ? 50 : midX}
-                            y={isNaN(midY) ? 50 : midY - 5}
-                            textAnchor="middle"
-                            className="text-xs font-bold fill-[#556B2F] pointer-events-none"
-                            style={{ fontSize: "5px" }}
-                          >
-                            {edge.weight}
-                          </text>
+                          <g transform={`translate(${geometry.label.x}, ${geometry.label.y})`}>
+                            <rect
+                              x={-13}
+                              y={-9}
+                              width={26}
+                              height={18}
+                              rx={6}
+                              fill={isNegativeWeight ? "#FEF2F2" : "#FFFDF5"}
+                              stroke={isRelaxing ? "#DC2626" : isInMST ? "#4B5320" : isNegativeWeight ? "#FCA5A5" : "#D8CCA3"}
+                              strokeWidth={isRelaxing || isInMST ? 1.5 : 1}
+                            />
+                            <text
+                              x={0}
+                              y={1}
+                              textAnchor="middle"
+                              dominantBaseline="middle"
+                              className="pointer-events-none text-[11px] font-bold"
+                              fill={isNegativeWeight ? "#B91C1C" : "#4B5320"}
+                            >
+                              {edge.weight}
+                            </text>
+                          </g>
                         </g>
                       );
                     })}
@@ -678,9 +777,11 @@ export default function PrimsVisualizer() {
                   {/* Nodes */}
                   <AnimatePresence>
                     {nodes.map((node) => {
-                      // Validate node coordinates
-                      const x = isNaN(node.x) || node.x === undefined ? 50 : node.x;
-                      const y = isNaN(node.y) || node.y === undefined ? 50 : node.y;
+                      const pt = toSvgPoint(
+                        { x: isNaN(node.x) ? 50 : node.x, y: isNaN(node.y) ? 50 : node.y },
+                        svgWidth,
+                        svgHeight
+                      );
 
                       const isVisited = displayState.visited.has(node.id);
                       const isSource = sourceNode === node.id;
@@ -701,37 +802,39 @@ export default function PrimsVisualizer() {
                         strokeColor = GRAPH_COLORS.node.completed.stroke;
                       }
 
-                      const strokeWidthVal = isSelectedForDeletion ? EDGE_STROKE_WIDTH_ACTIVE : isSelectedForEdge ? EDGE_STROKE_WIDTH_SELECTED : isSource || isVisited ? EDGE_STROKE_WIDTH : EDGE_STROKE_WIDTH;
+                      const strokeWidthVal = isSelectedForDeletion ? EDGE_STROKE_WIDTH_ACTIVE : isSelectedForEdge ? EDGE_STROKE_WIDTH_SELECTED : EDGE_STROKE_WIDTH;
+                      const textFill = isVisited && !isSource && !isSelectedForDeletion ? "#F7F1DD" : "#4B5320";
 
                       return (
                         <motion.g
                           key={`node-${node.id}`}
-                          initial={{ scale: 0.8, opacity: 0 }}
+                          initial={{ scale: 0.85, opacity: 0 }}
                           animate={{ scale: 1, opacity: 1 }}
-                          whileHover={{ scale: 1.15 }}
-                          transition={{ type: "spring", stiffness: 260, damping: 20 }}
+                          whileHover={shouldReduceMotion ? undefined : { scale: 1.08 }}
+                          transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 20 }}
                           onClick={(e) => handleNodeClick(node.id, e as unknown as React.MouseEvent)}
-                          style={{ cursor: edgeMode ? "pointer" : "pointer" }}
+                          style={{ cursor: "pointer" }}
                         >
                           <motion.circle
-                            cx={isNaN(x) ? 50 : x}
-                            cy={isNaN(y) ? 50 : y}
-                            r={NODE_RADIUS}
+                            cx={pt.x}
+                            cy={pt.y}
+                            r={dynamicNodeRadius}
+                            initial={{ r: dynamicNodeRadius }}
                             fill={fillColor}
                             stroke={isSelectedForDeletion ? GRAPH_COLORS.edge.cycle : isSelectedForEdge ? GRAPH_COLORS.edge.selected : strokeColor}
                             strokeWidth={strokeWidthVal}
                             animate={{
-                              r: isSelectedForDeletion ? NODE_RADIUS + 4 : isSource || isVisited ? NODE_RADIUS + 2 : NODE_RADIUS,
+                              r: isSelectedForDeletion ? dynamicNodeRadius + 3 : isSource || isVisited ? dynamicNodeRadius + 1.5 : dynamicNodeRadius,
                             }}
-                            transition={{ duration: 0.3 }}
+                            transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.25 }}
                           />
                           <text
-                            x={isNaN(x) ? 50 : x}
-                            y={isNaN(y) ? 50 : y}
+                            x={pt.x}
+                            y={pt.y}
                             textAnchor="middle"
                             dominantBaseline="middle"
-                            className="pointer-events-none text-xs font-bold fill-[#4B5320]"
-                            style={{ fontSize: "6px" }}
+                            className="pointer-events-none text-xs font-bold"
+                            fill={textFill}
                           >
                             {node.id}
                           </text>
@@ -1252,6 +1355,36 @@ export default function PrimsVisualizer() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <GraphAlgorithmGuideCards
+        operation="Prim's Minimum Spanning Tree"
+        concept="Grows a single Minimum Spanning Tree greedily from the source vertex by always picking the minimum-weight edge connecting a visited vertex to an unvisited vertex."
+        steps={
+          currentSnapshot
+            ? [currentSnapshot.explanation]
+            : [
+                "Start from the selected source vertex and mark it visited.",
+                "Find the minimum-weight edge crossing from visited to unvisited vertices.",
+                "Add that edge to the MST and mark the new vertex visited.",
+                "Repeat until all reachable vertices are included.",
+              ]
+        }
+        resultLabel="Current MST"
+        resultValue={`${primsState.mstEdges.length} edge(s), total weight = ${primsState.totalWeight}`}
+        timeComplexity="O(E log V)"
+        examNote="Prim's algorithm works best on dense graphs with a binary or Fibonacci heap and requires the graph to be connected to span all V vertices."
+        pseudocode={[
+          "visited = {source}; mst = []",
+          "while visited.size < V:",
+          "  pick min-weight edge (u, v, w) with u in visited, v not in visited",
+          "  if no such edge exists: break",
+          "  mst.append((u, v, w))",
+          "  visited.add(v)",
+        ]}
+        activeLine={currentSnapshot?.activePseudocodeLine ?? null}
+      />
+
+      <BeginnerGuidePanel guide={GRAPH_BEGINNER_GUIDES["prims"]} />
     </main>
   );
 }
@@ -1272,18 +1405,6 @@ function getSpeedMultiplier(level: SpeedLevel): number {
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function generateNodePosition(totalNodes: number, index: number) {
-  const angle = (index / totalNodes) * 2 * Math.PI - Math.PI / 2;
-  const radius = 35;
-  const centerX = 50;
-  const centerY = 50;
-
-  return {
-    x: centerX + radius * Math.cos(angle),
-    y: centerY + radius * Math.sin(angle),
-  };
 }
 
 // Collapsible Section Component

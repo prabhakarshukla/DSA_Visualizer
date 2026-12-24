@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { RotateCcw, Zap, Plus, Trash2, Settings } from "lucide-react";
-import { useState, useMemo } from "react";
-import { GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE } from "@/components/graph-engine";
+import { useState, useMemo, useRef, useEffect } from "react";
+import { GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, GraphAlgorithmGuideCards, generateNodePosition } from "@/components/graph-engine";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { GRAPH_BEGINNER_GUIDES } from "@/lib/learning/graphs";
 
 type GraphNode = {
   id: number;
@@ -31,15 +33,20 @@ type RecursionStack = {
 
 type SpeedLevel = "slow" | "medium" | "fast";
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-const generateNodePosition = (nodeCount: number, index: number) => {
-  const angle = (index / Math.max(nodeCount, 1)) * 2 * Math.PI;
-  const radius = 30 + nodeCount * 2;
-  const x = 50 + radius * Math.cos(angle);
-  const y = 50 + radius * Math.sin(angle);
-  return { x: Math.max(5, Math.min(95, x)), y: Math.max(5, Math.min(95, y)) };
+type TraversalSnapshot = {
+  stepNumber: number;
+  mode: "bfs" | "dfs";
+  visitedNodes: number[];
+  traversalOrder: number[];
+  activeNode: number | null;
+  activeEdges: Array<{ from: number; to: number }>;
+  traversalSteps: string[];
+  queueState: QueueState;
+  recursionStack: RecursionStack;
+  activePseudocodeLine: number | null;
 };
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export default function GraphTraversalPage() {
   const [nodes, setNodes] = useState<GraphNode[]>([]);
@@ -58,11 +65,22 @@ export default function GraphTraversalPage() {
   const [activeEdges, setActiveEdges] = useState<Array<{ from: number; to: number }>>([]);
   const [recursionStack, setRecursionStack] = useState<RecursionStack>({ stack: [], returned: [] });
   const [speed, setSpeed] = useState<SpeedLevel>("medium");
+  const [snapshots, setSnapshots] = useState<TraversalSnapshot[]>([]);
+  const [currentSnapshotIndex, setCurrentSnapshotIndex] = useState(0);
+  const [activePseudocodeLine, setActivePseudocodeLine] = useState<number | null>(null);
+  const [isAutoplay, setIsAutoplay] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const runIdRef = useRef(0);
+  const pauseRef = useRef(false);
+  const autoplayRef = useRef<NodeJS.Timeout | null>(null);
+  const speedRef = useRef<SpeedLevel>("medium");
 
   const [sourceNode, setSourceNode] = useState<number | null>(null);
   const [destNode, setDestNode] = useState<number | null>(null);
   const [draggingNode, setDraggingNode] = useState<number | null>(null);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const didDragRef = useRef(false);
+  const dragOriginRef = useRef({ x: 0, y: 0 });
 
   const adjacencyList = useMemo(() => {
     const list: Record<number, number[]> = {};
@@ -94,11 +112,112 @@ export default function GraphTraversalPage() {
     }
   };
 
-  const speedSleep = (ms: number) => sleep(ms * getSpeedMultiplier(speed));
+  const speedSleep = (ms: number) => sleep(ms * getSpeedMultiplier(speedRef.current));
+
+  const waitGate = async (ms: number, runId: number) => {
+    await speedSleep(ms);
+    while (pauseRef.current && runIdRef.current === runId) {
+      await sleep(120);
+    }
+    return runIdRef.current === runId;
+  };
+
+  const applySnapshot = (snapshot: TraversalSnapshot) => {
+    setActiveTraversal(snapshot.mode);
+    setVisitedNodes([...snapshot.visitedNodes]);
+    setTraversalOrder([...snapshot.traversalOrder]);
+    setActiveNode(snapshot.activeNode);
+    setActiveEdges([...snapshot.activeEdges]);
+    setTraversalSteps([...snapshot.traversalSteps]);
+    setQueueState({
+      queue: [...snapshot.queueState.queue],
+      dequeued: [...snapshot.queueState.dequeued],
+    });
+    setRecursionStack({
+      stack: [...snapshot.recursionStack.stack],
+      returned: [...snapshot.recursionStack.returned],
+    });
+    setActivePseudocodeLine(snapshot.activePseudocodeLine);
+  };
+
+  const handlePreviousStep = () => {
+    if (snapshots.length === 0 || currentSnapshotIndex <= 0 || isAnimating) return;
+    if (autoplayRef.current) {
+      clearInterval(autoplayRef.current);
+      autoplayRef.current = null;
+      setIsAutoplay(false);
+    }
+    const next = currentSnapshotIndex - 1;
+    setCurrentSnapshotIndex(next);
+    applySnapshot(snapshots[next]);
+  };
+
+  const handleNextStep = () => {
+    if (snapshots.length === 0 || currentSnapshotIndex >= snapshots.length - 1 || isAnimating) return;
+    if (autoplayRef.current) {
+      clearInterval(autoplayRef.current);
+      autoplayRef.current = null;
+      setIsAutoplay(false);
+    }
+    const next = currentSnapshotIndex + 1;
+    setCurrentSnapshotIndex(next);
+    applySnapshot(snapshots[next]);
+  };
+
+  const toggleAutoplay = () => {
+    if (snapshots.length === 0 || isAnimating) return;
+    if (isAutoplay) {
+      if (autoplayRef.current) clearInterval(autoplayRef.current);
+      autoplayRef.current = null;
+      setIsAutoplay(false);
+      return;
+    }
+    if (currentSnapshotIndex >= snapshots.length - 1) {
+      setCurrentSnapshotIndex(0);
+      applySnapshot(snapshots[0]);
+    }
+    setIsAutoplay(true);
+    autoplayRef.current = setInterval(() => {
+      setCurrentSnapshotIndex((prev) => {
+        if (prev < snapshots.length - 1) {
+          const next = prev + 1;
+          applySnapshot(snapshots[next]);
+          return next;
+        }
+        if (autoplayRef.current) clearInterval(autoplayRef.current);
+        autoplayRef.current = null;
+        setIsAutoplay(false);
+        return prev;
+      });
+    }, 650 * getSpeedMultiplier(speedRef.current));
+  };
+
+  useEffect(() => {
+    speedRef.current = speed;
+  }, [speed]);
 
   const handleAddNode = () => {
     const newId = nextNodeId;
-    const position = generateNodePosition(nodes.length, nodes.length);
+    const targetCount = nodes.length + 1;
+    let position = generateNodePosition(targetCount, nodes.length);
+    const isOverlapping = (candidate: { x: number; y: number }) =>
+      nodes.some((n) => Math.hypot(n.x - candidate.x, n.y - candidate.y) < 12);
+
+    if (isOverlapping(position)) {
+      for (let attempt = 0; attempt < 24; attempt += 1) {
+        const angle = -Math.PI / 2 + (attempt / 24) * 2 * Math.PI;
+        const radius = attempt % 2 === 0 ? 34 : 20;
+        const candidate = {
+          x: Math.max(12, Math.min(88, 50 + radius * Math.cos(angle))),
+          y: Math.max(12, Math.min(88, 50 + radius * Math.sin(angle))),
+        };
+        if (!isOverlapping(candidate)) {
+          position = candidate;
+          break;
+        }
+      }
+    }
+
     setNodes([...nodes, { id: newId, x: position.x, y: position.y }]);
     setNextNodeId(newId + 1);
   };
@@ -141,6 +260,7 @@ export default function GraphTraversalPage() {
 
   const handleSvgMouseDown = (e: React.MouseEvent<SVGSVGElement>) => {
     if (isAnimating) return;
+    didDragRef.current = false;
     const svg = e.currentTarget;
     const rect = svg.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
@@ -151,6 +271,7 @@ export default function GraphTraversalPage() {
       if (distance < 5) {
         setDraggingNode(node.id);
         setDragStart({ x: x - node.x, y: y - node.y });
+        dragOriginRef.current = { x, y };
         return;
       }
     }
@@ -161,8 +282,13 @@ export default function GraphTraversalPage() {
 
     const svg = e.currentTarget;
     const rect = svg.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100 - dragStart.x;
-    const y = ((e.clientY - rect.top) / rect.height) * 100 - dragStart.y;
+    const rawX = ((e.clientX - rect.left) / rect.width) * 100;
+    const rawY = ((e.clientY - rect.top) / rect.height) * 100;
+    if (Math.hypot(rawX - dragOriginRef.current.x, rawY - dragOriginRef.current.y) > 0.8) {
+      didDragRef.current = true;
+    }
+    const x = rawX - dragStart.x;
+    const y = rawY - dragStart.y;
 
     setNodes(
       nodes.map((n) =>
@@ -181,10 +307,20 @@ export default function GraphTraversalPage() {
 
   const handleBFS = async () => {
     if (isAnimating || nodes.length === 0) return;
+    if (autoplayRef.current) {
+      clearInterval(autoplayRef.current);
+      autoplayRef.current = null;
+    }
+    setIsAutoplay(false);
+    const runId = ++runIdRef.current;
+    pauseRef.current = false;
+    setIsPaused(false);
     setIsAnimating(true);
     setVisitedNodes([]);
     setTraversalOrder([]);
     setTraversalSteps([]);
+    setSnapshots([]);
+    setCurrentSnapshotIndex(0);
     setActiveTraversal("bfs");
     setQueueState({ queue: [], dequeued: [] });
     setActiveEdges([]);
@@ -193,15 +329,40 @@ export default function GraphTraversalPage() {
     const queue: number[] = [nodes[0].id];
     const order: number[] = [];
     const steps: string[] = [];
+    const localSnapshots: TraversalSnapshot[] = [];
+
+    const pushBfsSnapshot = (
+      line: number | null,
+      activeNodeVal: number | null,
+      activeEdgesVal: Array<{ from: number; to: number }>
+    ) => {
+      setActivePseudocodeLine(line);
+      localSnapshots.push({
+        stepNumber: localSnapshots.length,
+        mode: "bfs",
+        visitedNodes: Array.from(visited),
+        traversalOrder: [...order],
+        activeNode: activeNodeVal,
+        activeEdges: [...activeEdgesVal],
+        traversalSteps: [...steps],
+        queueState: { queue: [...queue], dequeued: [...order] },
+        recursionStack: { stack: [], returned: [] },
+        activePseudocodeLine: line,
+      });
+      setSnapshots([...localSnapshots]);
+      setCurrentSnapshotIndex(localSnapshots.length - 1);
+    };
 
     visited.add(nodes[0].id);
     setVisitedNodes([nodes[0].id]);
     setQueueState({ queue: [nodes[0].id], dequeued: [] });
     steps.push(`Initialize BFS: Add node ${nodes[0].id} to queue`);
-    setTraversalSteps(steps);
-    await speedSleep(500);
+    setTraversalSteps([...steps]);
+    pushBfsSnapshot(1, null, []);
+    if (!(await waitGate(500, runId))) return;
 
     while (queue.length > 0) {
+      if (runIdRef.current !== runId) return;
       const node = queue.shift()!;
       order.push(node);
       setTraversalOrder([...order]);
@@ -209,7 +370,8 @@ export default function GraphTraversalPage() {
       setQueueState((prev) => ({ queue: [...queue], dequeued: [...prev.dequeued, node] }));
       steps.push(`Dequeue node ${node} - Process it`);
       setTraversalSteps([...steps]);
-      await speedSleep(600);
+      pushBfsSnapshot(3, node, []);
+      if (!(await waitGate(600, runId))) return;
 
       const neighbors = adjacencyList[node] || [];
       const unvisitedNeighbors: number[] = [];
@@ -223,13 +385,16 @@ export default function GraphTraversalPage() {
       if (unvisitedNeighbors.length > 0) {
         steps.push(`Found unvisited neighbors of node ${node}: ${unvisitedNeighbors.join(", ")}`);
         setTraversalSteps([...steps]);
-        await speedSleep(400);
+        pushBfsSnapshot(4, node, []);
+        if (!(await waitGate(400, runId))) return;
 
         for (const neighbor of unvisitedNeighbors) {
-          setActiveEdges([{ from: node, to: neighbor }]);
+          const edgeArr = [{ from: node, to: neighbor }];
+          setActiveEdges(edgeArr);
           steps.push(`Explore edge ${node} → ${neighbor}`);
           setTraversalSteps([...steps]);
-          await speedSleep(300);
+          pushBfsSnapshot(4, node, edgeArr);
+          if (!(await waitGate(300, runId))) return;
 
           visited.add(neighbor);
           queue.push(neighbor);
@@ -237,30 +402,45 @@ export default function GraphTraversalPage() {
           setQueueState({ queue: [...queue], dequeued: [...order] });
           steps.push(`Add node ${neighbor} to queue (FIFO order)`);
           setTraversalSteps([...steps]);
-          await speedSleep(400);
+          pushBfsSnapshot(6, node, edgeArr);
+          if (!(await waitGate(400, runId))) return;
         }
       } else {
         steps.push(`Node ${node} has no unvisited neighbors`);
         setTraversalSteps([...steps]);
-        await speedSleep(300);
+        pushBfsSnapshot(4, node, []);
+        if (!(await waitGate(300, runId))) return;
       }
     }
+
+    if (runIdRef.current !== runId) return;
 
     setActiveEdges([]);
     steps.push(`✓ BFS Traversal Complete`);
     steps.push(`Final order: ${order.join(" → ")}`);
-    setTraversalSteps(steps);
+    setTraversalSteps([...steps]);
     setActiveNode(null);
     setQueueState({ queue: [], dequeued: order });
+    pushBfsSnapshot(7, null, []);
     setIsAnimating(false);
   };
 
   const handleDFS = async () => {
     if (isAnimating || nodes.length === 0) return;
+    if (autoplayRef.current) {
+      clearInterval(autoplayRef.current);
+      autoplayRef.current = null;
+    }
+    setIsAutoplay(false);
+    const runId = ++runIdRef.current;
+    pauseRef.current = false;
+    setIsPaused(false);
     setIsAnimating(true);
     setVisitedNodes([]);
     setTraversalOrder([]);
     setTraversalSteps([]);
+    setSnapshots([]);
+    setCurrentSnapshotIndex(0);
     setActiveTraversal("dfs");
     setActiveEdges([]);
     setRecursionStack({ stack: [], returned: [] });
@@ -269,13 +449,40 @@ export default function GraphTraversalPage() {
     const order: number[] = [];
     const steps: string[] = [];
     const startNodeId = nodes[0].id;
+    let stackLocal: number[] = [startNodeId];
+    let returnedLocal: number[] = [];
+    const localSnapshots: TraversalSnapshot[] = [];
+
+    const pushDfsSnapshot = (
+      line: number | null,
+      activeNodeVal: number | null,
+      activeEdgesVal: Array<{ from: number; to: number }>
+    ) => {
+      setActivePseudocodeLine(line);
+      localSnapshots.push({
+        stepNumber: localSnapshots.length,
+        mode: "dfs",
+        visitedNodes: Array.from(visited),
+        traversalOrder: [...order],
+        activeNode: activeNodeVal,
+        activeEdges: [...activeEdgesVal],
+        traversalSteps: [...steps],
+        queueState: { queue: [], dequeued: [] },
+        recursionStack: { stack: [...stackLocal], returned: [...returnedLocal] },
+        activePseudocodeLine: line,
+      });
+      setSnapshots([...localSnapshots]);
+      setCurrentSnapshotIndex(localSnapshots.length - 1);
+    };
 
     steps.push(`Initialize DFS: Call dfs(${startNodeId})`);
-    setTraversalSteps(steps);
+    setTraversalSteps([...steps]);
     setRecursionStack({ stack: [startNodeId], returned: [] });
-    await speedSleep(500);
+    pushDfsSnapshot(0, null, []);
+    if (!(await waitGate(500, runId))) return;
 
     const dfsHelper = async (node: number) => {
+      if (runIdRef.current !== runId) return;
       visited.add(node);
       order.push(node);
       setVisitedNodes([...Array.from(visited)]);
@@ -283,7 +490,8 @@ export default function GraphTraversalPage() {
       setActiveNode(node);
       steps.push(`Visit node ${node} - Mark as visited`);
       setTraversalSteps([...steps]);
-      await speedSleep(600);
+      pushDfsSnapshot(1, node, []);
+      if (!(await waitGate(600, runId))) return;
 
       const neighbors = adjacencyList[node] || [];
       const unvisitedNeighbors = neighbors.filter((n) => !visited.has(n));
@@ -291,48 +499,76 @@ export default function GraphTraversalPage() {
       if (unvisitedNeighbors.length > 0) {
         steps.push(`Node ${node} has unvisited neighbors: ${unvisitedNeighbors.join(", ")}`);
         setTraversalSteps([...steps]);
-        await speedSleep(400);
+        pushDfsSnapshot(2, node, []);
+        if (!(await waitGate(400, runId))) return;
 
         for (const neighbor of unvisitedNeighbors) {
-          setActiveEdges([{ from: node, to: neighbor }]);
+          if (runIdRef.current !== runId) return;
+          const edgeArr = [{ from: node, to: neighbor }];
+          setActiveEdges(edgeArr);
           steps.push(`Explore edge ${node} → ${neighbor} (move deeper)`);
           setTraversalSteps([...steps]);
-          await speedSleep(400);
+          pushDfsSnapshot(2, node, edgeArr);
+          if (!(await waitGate(400, runId))) return;
 
-          setRecursionStack((prev) => ({ stack: [...prev.stack, neighbor], returned: prev.returned }));
+          stackLocal = [...stackLocal, neighbor];
+          setRecursionStack({ stack: [...stackLocal], returned: [...returnedLocal] });
           steps.push(`Call dfs(${neighbor}) - Push to recursion stack`);
           setTraversalSteps([...steps]);
-          await speedSleep(300);
+          pushDfsSnapshot(4, node, edgeArr);
+          if (!(await waitGate(300, runId))) return;
 
           await dfsHelper(neighbor);
+          if (runIdRef.current !== runId) return;
 
-          setRecursionStack((prev) => ({
-            stack: prev.stack.slice(0, -1),
-            returned: [...prev.returned, neighbor],
-          }));
+          stackLocal = stackLocal.slice(0, -1);
+          returnedLocal = [...returnedLocal, neighbor];
+          setRecursionStack({ stack: [...stackLocal], returned: [...returnedLocal] });
           steps.push(`Return from dfs(${neighbor}) - Backtrack to node ${node}`);
           setTraversalSteps([...steps]);
-          await speedSleep(400);
+          pushDfsSnapshot(2, node, []);
+          if (!(await waitGate(400, runId))) return;
         }
       } else {
         steps.push(`Node ${node} has no unvisited neighbors - Backtrack`);
         setTraversalSteps([...steps]);
-        await speedSleep(300);
+        pushDfsSnapshot(2, node, []);
+        if (!(await waitGate(300, runId))) return;
       }
     };
 
     await dfsHelper(startNodeId);
+    if (runIdRef.current !== runId) return;
 
     setActiveEdges([]);
     setActiveNode(null);
+    stackLocal = [];
+    returnedLocal = [...order];
     setRecursionStack({ stack: [], returned: order });
     steps.push(`✓ DFS Traversal Complete`);
     steps.push(`Final order: ${order.join(" → ")}`);
-    setTraversalSteps(steps);
+    setTraversalSteps([...steps]);
+    pushDfsSnapshot(5, null, []);
     setIsAnimating(false);
   };
 
+  const handleTogglePause = () => {
+    if (!isAnimating) return;
+    const next = !pauseRef.current;
+    pauseRef.current = next;
+    setIsPaused(next);
+  };
+
   const handleReset = () => {
+    if (autoplayRef.current) {
+      clearInterval(autoplayRef.current);
+      autoplayRef.current = null;
+    }
+    setIsAutoplay(false);
+    runIdRef.current += 1;
+    pauseRef.current = false;
+    setIsPaused(false);
+    setIsAnimating(false);
     setVisitedNodes([]);
     setTraversalOrder([]);
     setActiveNode(null);
@@ -341,7 +577,18 @@ export default function GraphTraversalPage() {
     setQueueState({ queue: [], dequeued: [] });
     setActiveEdges([]);
     setRecursionStack({ stack: [], returned: [] });
+    setSnapshots([]);
+    setCurrentSnapshotIndex(0);
+    setActivePseudocodeLine(null);
   };
+
+  useEffect(() => {
+    return () => {
+      if (autoplayRef.current) clearInterval(autoplayRef.current);
+      runIdRef.current += 1;
+      pauseRef.current = false;
+    };
+  }, []);
 
   const svgHeight = 400;
   const svgWidth = 600;
@@ -376,7 +623,10 @@ export default function GraphTraversalPage() {
                     onMouseUp={handleSvgMouseUp}
                     onMouseLeave={handleSvgMouseUp}
                     onClick={(e) => {
-                      if (isAnimating || draggingNode !== null) return;
+                      if (isAnimating || didDragRef.current) {
+                        didDragRef.current = false;
+                        return;
+                      }
                       const svg = e.currentTarget;
                       const rect = svg.getBoundingClientRect();
                       const x = ((e.clientX - rect.left) / rect.width) * 100;
@@ -455,6 +705,25 @@ export default function GraphTraversalPage() {
                         return (
                           <motion.g
                             key={`node-${node.id}`}
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`Node ${node.id}`}
+                            style={{ cursor: isAnimating ? "default" : "pointer" }}
+                            onKeyDown={(e) => {
+                              if (isAnimating) return;
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                if (sourceNode === node.id) {
+                                  setSourceNode(null);
+                                } else if (sourceNode === null) {
+                                  setSourceNode(node.id);
+                                } else if (destNode === node.id) {
+                                  setDestNode(null);
+                                } else {
+                                  setDestNode(node.id);
+                                }
+                              }
+                            }}
                             initial={{ scale: 0.8, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             whileHover={{ scale: 1.15 }}
@@ -464,6 +733,7 @@ export default function GraphTraversalPage() {
                               cx={x}
                               cy={y}
                               r={NODE_RADIUS}
+                              initial={{ r: NODE_RADIUS }}
                               fill={fillColor}
                               stroke={strokeColor}
                               strokeWidth={isSourceOrDest || isActive ? EDGE_STROKE_WIDTH_ACTIVE : EDGE_STROKE_WIDTH}
@@ -723,11 +993,46 @@ export default function GraphTraversalPage() {
                   <motion.button
                     whileTap={{ scale: 0.98 }}
                     onClick={handleReset}
-                    disabled={isAnimating}
-                    className="w-full rounded-xl border-2 border-[#7D8F3B] bg-white px-4 py-2.5 text-sm font-medium text-[#7D8F3B] transition hover:bg-[#F1E8C7] disabled:opacity-50"
+                    className="w-full rounded-xl border-2 border-[#7D8F3B] bg-white px-4 py-2.5 text-sm font-medium text-[#7D8F3B] transition hover:bg-[#F1E8C7]"
                   >
                     <RotateCcw className="mb-1 inline h-4 w-4" /> Reset
                   </motion.button>
+                  {isAnimating && (
+                    <button
+                      type="button"
+                      onClick={handleTogglePause}
+                      className="w-full rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] px-4 py-2 text-xs font-semibold text-[#4B5320] transition hover:bg-[#E2E7C3]"
+                    >
+                      {isPaused ? "Resume" : "Pause"}
+                    </button>
+                  )}
+                  {snapshots.length > 0 && !isAnimating && (
+                    <div className="grid grid-cols-3 gap-1.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={handlePreviousStep}
+                        disabled={currentSnapshotIndex <= 0}
+                        className="rounded-lg border border-[#D8CCA3] bg-white px-2 py-1.5 text-xs font-semibold text-[#556B2F] disabled:opacity-50"
+                      >
+                        Prev
+                      </button>
+                      <button
+                        type="button"
+                        onClick={toggleAutoplay}
+                        className="rounded-lg bg-[#7D8F3B] px-2 py-1.5 text-xs font-semibold text-white"
+                      >
+                        {isAutoplay ? "Pause" : "Auto"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleNextStep}
+                        disabled={currentSnapshotIndex >= snapshots.length - 1}
+                        className="rounded-lg border border-[#D8CCA3] bg-white px-2 py-1.5 text-xs font-semibold text-[#556B2F] disabled:opacity-50"
+                      >
+                        Next
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -789,6 +1094,58 @@ export default function GraphTraversalPage() {
             </div>
           </div>
         </div>
+
+        <GraphAlgorithmGuideCards
+          operation={
+            activeTraversal === "bfs"
+              ? "Breadth-First Search (BFS)"
+              : activeTraversal === "dfs"
+                ? "Depth-First Search (DFS)"
+                : "Graph Traversal (BFS / DFS)"
+          }
+          concept={
+            activeTraversal === "dfs"
+              ? "DFS explores as deep as possible along each branch using a recursion stack before backtracking."
+              : "BFS explores vertices level by level from the start node using a FIFO queue."
+          }
+          steps={
+            traversalSteps.length > 1 || (traversalSteps.length === 1 && activeTraversal !== "idle")
+              ? traversalSteps.slice(-5)
+              : [
+                  "Start at the first vertex and mark it visited.",
+                  "Use a queue (BFS) or recursion stack (DFS) to track pending vertices.",
+                  "Visit each unvisited neighbor and record the traversal order.",
+                ]
+          }
+          resultLabel="Traversal order"
+          resultValue={traversalOrder.length > 0 ? traversalOrder.join(" → ") : "Run BFS or DFS to view traversal order"}
+          timeComplexity="O(V + E)"
+          examNote="BFS guarantees shortest paths in unweighted graphs; DFS is ideal for cycle detection and topological sorting."
+          pseudocode={
+            activeTraversal === "dfs"
+              ? [
+                  "DFS(u):",
+                  "  mark u as visited",
+                  "  for each neighbor v of u:",
+                  "    if v is not visited:",
+                  "      DFS(v)",
+                  "  return",
+                ]
+              : [
+                  "BFS(start):",
+                  "  mark start as visited, enqueue(start)",
+                  "  while queue is not empty:",
+                  "    u = dequeue()",
+                  "    for each neighbor v of u:",
+                  "      if v is not visited:",
+                  "        mark v as visited, enqueue(v)",
+                  "  return order",
+                ]
+          }
+          activeLine={activePseudocodeLine}
+        />
+
+        <BeginnerGuidePanel guide={GRAPH_BEGINNER_GUIDES["traversal"]} />
       </div>
     </main>
   );

@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { RefreshCcw, Shuffle, Trash2 } from "lucide-react";
+import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { StepExplanationCard } from "@/components/learning/step-explanation-card";
+import { BACKTRACKING_STRINGS_BEGINNER_GUIDES } from "@/lib/learning/backtracking-strings";
 import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
@@ -236,6 +239,21 @@ async function generateStepsAsync(
   onStep: (step: PuzzleStep) => void
 ): Promise<void> {
   let stepIndex = 0;
+  const initialH = manhattanDistance(initialBoard);
+
+  const state: SearchState = {
+    threshold: initialH,
+    expandedNodes: 0,
+    generatedSuccessors: 0,
+    backtracks: 0,
+    prunedStates: 0,
+    iterations: 0,
+    solved: false,
+    budgetExceeded: false,
+    solutionPath: null,
+    minExceeded: Infinity,
+    stack: [],
+  };
 
   const addStep = ({
     board,
@@ -315,7 +333,6 @@ async function generateStepsAsync(
   }
 
   // Initial state
-  const initialH = manhattanDistance(initialBoard);
   addStep({
     board: [...initialBoard],
     blankPos: initialBoard.indexOf(0),
@@ -331,20 +348,6 @@ async function generateStepsAsync(
     pseudocodeLine: pseudocodeLineByStep[1],
     result: "running",
   });
-
-  const state: SearchState = {
-    threshold: initialH,
-    expandedNodes: 0,
-    generatedSuccessors: 0,
-    backtracks: 0,
-    prunedStates: 0,
-    iterations: 0,
-    solved: false,
-    budgetExceeded: false,
-    solutionPath: null,
-    minExceeded: Infinity,
-    stack: [],
-  };
 
   // IDA* main loop - processes threshold iterations
   while (!state.solved && !state.budgetExceeded && !control.cancelled) {
@@ -878,7 +881,7 @@ export default function FifteenPuzzlePage() {
             15-Puzzle Visualizer
           </h1>
           <p className="mt-3 max-w-3xl text-[#556B2F]">
-            Slide tiles 1â€“15 into order using IDA* (Iterative Deepening A*) with Manhattan Distance heuristic.
+            Slide tiles 1–15 into order using IDA* (Iterative Deepening A*) with Manhattan Distance heuristic.
             Slide tiles into the empty cell to reach the goal state.
           </p>
 
@@ -937,7 +940,7 @@ export default function FifteenPuzzlePage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-semibold text-[#4B5320]">Puzzle Board</h2>
               <div className="rounded-full border border-[#AAB76A] bg-[#F1E8C7] px-3 py-1 text-xs font-medium text-[#556B2F]">
-                4Ã—4 Board
+                4×4 Board
               </div>
             </div>
 
@@ -1087,7 +1090,7 @@ export default function FifteenPuzzlePage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
+          <div className="rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
             <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
             <div className="mt-3 space-y-1 font-mono text-sm leading-6 text-[#F7F1DD]/95">
               {pseudocode.map((line, index) => {
@@ -1128,6 +1131,27 @@ export default function FifteenPuzzlePage() {
           </div>
         </section>
 
+        {currentStep && (
+          <StepExplanationCard
+            operation={
+              currentStep.result === "completed"
+                ? "15-Puzzle Solved"
+                : "IDA* Heuristic Search Step"
+            }
+            why="IDA* slides tiles bounded by f = g + ManhattanDistance <= threshold so it finds an optimal solution in linear memory."
+            details={[
+              currentStep.explanation,
+              `Depth g = ${currentStep.depth}, threshold = ${currentStep.threshold}, expanded nodes = ${currentStep.expandedNodes}.`,
+            ]}
+            nextStep={
+              currentStep.result === "completed"
+                ? "Goal board reached!"
+                : "Expand the next valid slide or raise the IDA* threshold."
+            }
+            timeComplexity="Exponential in depth d"
+          />
+        )}
+
         {resultMessage && (
           <div className="mt-4 rounded-xl border border-[#AAB76A] bg-[#F7F1DD] p-3">
             <p className="text-sm font-medium text-[#4B5320]">{resultMessage}</p>
@@ -1142,6 +1166,8 @@ export default function FifteenPuzzlePage() {
             </p>
           </div>
         )}
+
+        <BeginnerGuidePanel guide={BACKTRACKING_STRINGS_BEGINNER_GUIDES["15-puzzle"]} />
       </div>
     </main>
   );
