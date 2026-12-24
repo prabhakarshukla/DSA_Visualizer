@@ -113,7 +113,7 @@ export default function Home() {
         <Hero />
 
         <section className="px-4 py-6 sm:px-6 lg:px-8">
-          <div className="mx-auto w-full max-w-6xl rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/80 p-5 shadow-[0_10px_30px_rgba(75,83,32,0.06)] sm:p-7">
+          <div className="mx-auto w-full max-w-7xl rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/80 p-5 shadow-[0_10px_30px_rgba(75,83,32,0.06)] sm:p-7">
             <div className="mb-5 flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-2xl font-bold tracking-tight text-[#4B5320] sm:text-3xl">
@@ -165,7 +165,7 @@ export default function Home() {
         </section>
 
         <section className="px-4 pt-4 sm:px-6 lg:px-8">
-          <div className="mx-auto w-full max-w-6xl rounded-3xl border border-[#D8CCA3] bg-gradient-to-r from-[#4B5320] to-[#7D8F3B] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
+          <div className="mx-auto w-full max-w-7xl rounded-3xl border border-[#D8CCA3] bg-gradient-to-r from-[#4B5320] to-[#7D8F3B] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
             <h3 className="text-xl font-semibold tracking-tight">Why visualize?</h3>
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
               {whyItems.map((item) => (

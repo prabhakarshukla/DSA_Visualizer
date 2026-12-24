@@ -495,7 +495,7 @@ export default function NQueensPage() {
 
   return (
     <main className="min-h-screen bg-[#F1E8C7] px-4 py-10 text-[#4B5320] sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-6xl space-y-6">
+      <div className="mx-auto w-full max-w-7xl space-y-6">
         <Link href="/" className="inline-flex items-center text-sm font-medium text-[#556B2F] hover:text-[#4B5320]">
           &larr; Back to homepage
         </Link>
@@ -505,7 +505,7 @@ export default function NQueensPage() {
             N-Queens Visualizer
           </h1>
           <p className="mt-3 max-w-3xl text-[#556B2F]">
-            Place N queens on an N×N chessboard so that no two queens attack each other.
+            Place N queens on an NÃ—N chessboard so that no two queens attack each other.
             Uses backtracking to explore all valid solutions.
           </p>
 
@@ -537,9 +537,9 @@ export default function NQueensPage() {
         <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.08)]">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold text-[#4B5320]">N×N Board</h2>
+              <h2 className="text-lg font-semibold text-[#4B5320]">NÃ—N Board</h2>
               <div className="rounded-full border border-[#AAB76A] bg-[#F1E8C7] px-3 py-1 text-xs font-medium text-[#556B2F]">
-                Size: {n}×{n}
+                Size: {n}Ã—{n}
               </div>
             </div>
 
@@ -569,7 +569,7 @@ export default function NQueensPage() {
                                   : "bg-transparent text-[#556B2F] text-sm"
                         )}
                       >
-                        {hasQueen ? "♕" : ""}
+                        {hasQueen ? "â™•" : ""}
                       </div>
                     );
                   })
@@ -669,7 +669,7 @@ export default function NQueensPage() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
                   Space complexity
                 </p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(N²)</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(NÂ²)</p>
                 <p className="mt-1 text-xs text-[#7A8650]">Board + recursion stack</p>
               </div>
             </div>

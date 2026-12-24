@@ -672,7 +672,7 @@ export default function HeapSortPage() {
 
   return (
     <main className="min-h-screen bg-[#F1E8C7] px-4 py-10 text-[#4B5320] sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-6xl space-y-6">
+      <div className="mx-auto w-full max-w-7xl space-y-6">
         <Link href="/" className="inline-flex items-center text-sm font-medium text-[#556B2F] hover:text-[#4B5320]">
           &larr; Back to homepage
         </Link>
@@ -804,13 +804,13 @@ export default function HeapSortPage() {
               <div className="mt-2 flex items-center gap-2 text-sm text-[#4B5320]">
                 <span className="font-semibold">Parent:</span>
                 <span className="rounded-xl border border-[#AAB76A] bg-[#F1E8C7] px-2.5 py-1 font-mono">
-                  index {currentStep.parentIndex} (value {array[currentStep.parentIndex] ?? "—"})
+                  index {currentStep.parentIndex} (value {array[currentStep.parentIndex] ?? "â€”"})
                 </span>
                 {currentStep.leftChildIndex != null && (
                   <span className="ml-2">
                     <span className="font-semibold">Left:</span>
                     <span className="rounded-xl border border-[#7D8F3B] bg-[#F1E8C7] px-2.5 py-1 font-mono">
-                      index {currentStep.leftChildIndex} (value {array[currentStep.leftChildIndex] ?? "—"})
+                      index {currentStep.leftChildIndex} (value {array[currentStep.leftChildIndex] ?? "â€”"})
                     </span>
                   </span>
                 )}
@@ -818,7 +818,7 @@ export default function HeapSortPage() {
                   <span className="ml-2">
                     <span className="font-semibold">Right:</span>
                     <span className="rounded-xl border border-[#7D8F3B] bg-[#F1E8C7] px-2.5 py-1 font-mono">
-                      index {currentStep.rightChildIndex} (value {array[currentStep.rightChildIndex] ?? "—"})
+                      index {currentStep.rightChildIndex} (value {array[currentStep.rightChildIndex] ?? "â€”"})
                     </span>
                   </span>
                 )}

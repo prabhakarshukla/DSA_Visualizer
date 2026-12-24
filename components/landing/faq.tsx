@@ -4,6 +4,12 @@ import { useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { Plus } from "lucide-react"
 import { Reveal } from "./reveal"
+import { ALGORITHM_COUNT, groupAlgorithmsByCategory } from "@/lib/data"
+
+const categories = groupAlgorithmsByCategory()
+const supportedAlgorithmsAnswer = `All ${ALGORITHM_COUNT} visualizers across ${categories.length} categories: ${categories
+  .map(([category, items]) => `${category} (${items.map((item) => item.title).join(", ")})`)
+  .join("; ")}.`
 
 const faqs = [
   {
@@ -16,7 +22,7 @@ const faqs = [
   },
   {
     q: "Which algorithms and structures are supported?",
-    a: "Sorting (Bubble, Merge, Quick, Heap), graph algorithms (BFS, DFS, Dijkstra), binary search trees, stacks, queues and core array operations.",
+    a: supportedAlgorithmsAnswer,
   },
   {
     q: "Can I control the animation speed?",
@@ -72,7 +78,7 @@ function Item({ q, a, index }: { q: string; a: string; index: number }) {
 export function Faq() {
   return (
     <section className="px-4 py-20 lg:py-28">
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-7xl">
         <Reveal className="text-center">
           <span className="text-sm font-semibold text-primary">FAQ</span>
           <h2 className="mt-3 text-balance font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">

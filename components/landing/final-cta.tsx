@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { motion } from "motion/react"
 import { Play, Star } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -8,7 +9,7 @@ import { Reveal } from "./reveal"
 export function FinalCta() {
   return (
     <section className="px-4 py-16 lg:py-24">
-      <Reveal className="mx-auto max-w-5xl">
+      <Reveal className="mx-auto max-w-7xl">
         <div className="relative overflow-hidden rounded-[2rem] border border-border bg-card px-6 py-16 text-center shadow-[0_30px_80px_-40px_rgb(52_51_31_/_0.6)] sm:px-12">
           <motion.div
             aria-hidden
@@ -32,10 +33,13 @@ export function FinalCta() {
               clear, memorable animations today.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Button size="lg" className="gap-2 rounded-xl px-7 text-base font-semibold shadow-sm">
+              <Link
+                href="/algorithms"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-7 text-base font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
+              >
                 <Play className="size-4" />
                 Launch Visualizer
-              </Button>
+              </Link>
               <Button
                 size="lg"
                 variant="outline"

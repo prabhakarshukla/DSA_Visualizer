@@ -868,7 +868,7 @@ export default function FifteenPuzzlePage() {
 
   return (
     <main className="min-h-screen bg-[#F1E8C7] px-4 py-10 text-[#4B5320] sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-6xl space-y-6">
+      <div className="mx-auto w-full max-w-7xl space-y-6">
         <Link href="/" className="inline-flex items-center text-sm font-medium text-[#556B2F] hover:text-[#4B5320]">
           &larr; Back to homepage
         </Link>
@@ -878,7 +878,7 @@ export default function FifteenPuzzlePage() {
             15-Puzzle Visualizer
           </h1>
           <p className="mt-3 max-w-3xl text-[#556B2F]">
-            Slide tiles 1–15 into order using IDA* (Iterative Deepening A*) with Manhattan Distance heuristic.
+            Slide tiles 1â€“15 into order using IDA* (Iterative Deepening A*) with Manhattan Distance heuristic.
             Slide tiles into the empty cell to reach the goal state.
           </p>
 
@@ -937,7 +937,7 @@ export default function FifteenPuzzlePage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-semibold text-[#4B5320]">Puzzle Board</h2>
               <div className="rounded-full border border-[#AAB76A] bg-[#F1E8C7] px-3 py-1 text-xs font-medium text-[#556B2F]">
-                4×4 Board
+                4Ã—4 Board
               </div>
             </div>
 

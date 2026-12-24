@@ -908,7 +908,7 @@ export default function HuffmanCodingPage() {
 
   return (
     <main className="min-h-screen bg-[#F1E8C7] px-4 py-10 text-[#4B5320] sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-6xl space-y-6">
+      <div className="mx-auto w-full max-w-7xl space-y-6">
         <Link href="/" className="inline-flex items-center text-sm font-medium text-[#556B2F] hover:text-[#4B5320]">
           &larr; Back to homepage
         </Link>
@@ -1156,7 +1156,7 @@ export default function HuffmanCodingPage() {
                             fontWeight="bold"
                             fill="#4B5320"
                           >
-                            {node.char ?? "•"}
+                            {node.char ?? "â€¢"}
                           </text>
                           <text
                             x={pos.x}
@@ -1276,12 +1276,12 @@ export default function HuffmanCodingPage() {
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] p-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">Time</p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(n + Σ log Σ)</p>
-                <p className="mt-1 text-xs text-[#7A8650]">n = text length, Σ = unique chars</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(n + Î£ log Î£)</p>
+                <p className="mt-1 text-xs text-[#7A8650]">n = text length, Î£ = unique chars</p>
               </div>
               <div className="rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] p-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">Space</p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(Σ + n × L)</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(Î£ + n Ã— L)</p>
                 <p className="mt-1 text-xs text-[#7A8650]">L = max code length</p>
               </div>
             </div>

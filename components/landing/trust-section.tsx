@@ -14,7 +14,7 @@ const badges = [
 export function TrustSection() {
   return (
     <section className="px-4 py-8">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-7xl">
         <p className="mb-6 text-center text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
           Loved by students learning to code
         </p>

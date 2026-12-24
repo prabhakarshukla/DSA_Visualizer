@@ -33,10 +33,12 @@ export function AlgorithmCompletionBar() {
   const isPending = pendingSlugs.has(algorithm.id);
 
   return (
-    <aside
-      aria-label="Algorithm progress tracker"
-      className="fixed bottom-4 right-4 z-40 w-[calc(100vw-2rem)] max-w-sm rounded-2xl border-2 border-[#9CA763]/60 bg-card p-3.5 shadow-[0_12px_32px_rgba(52,51,31,0.16)] sm:bottom-6 sm:right-6"
-    >
+    <>
+      <div className="h-20 sm:h-24" aria-hidden="true" />
+      <aside
+        aria-label="Algorithm progress tracker"
+        className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-[#9CA763]/60 bg-card px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-6px_24px_rgba(52,51,31,0.12)] sm:inset-x-auto sm:bottom-5 sm:right-6 sm:w-auto sm:min-w-[300px] sm:max-w-sm sm:rounded-2xl sm:border-2 sm:p-3.5 sm:pb-3.5 sm:shadow-[0_12px_32px_rgba(52,51,31,0.16)]"
+      >
       <div className="mb-2 flex items-center justify-between gap-2 border-b border-border/70 pb-1.5">
         <span className="text-[11px] font-bold uppercase tracking-wider text-[#556B2F]">
           DSA Progress Tracker
@@ -121,6 +123,7 @@ export function AlgorithmCompletionBar() {
           <span>{error}</span>
         </div>
       )}
-    </aside>
+      </aside>
+    </>
   );
 }

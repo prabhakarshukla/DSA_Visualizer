@@ -25,7 +25,7 @@ const steps = [
 export function HowItWorks() {
   return (
     <section id="how-it-works" className="px-4 py-20 lg:py-28">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-7xl">
         <Reveal className="mx-auto max-w-2xl text-center">
           <span className="text-sm font-semibold text-primary">How it works</span>
           <h2 className="mt-3 text-balance font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">

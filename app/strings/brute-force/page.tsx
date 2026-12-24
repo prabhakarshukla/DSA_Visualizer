@@ -489,7 +489,7 @@ export default function BruteForcePage() {
 
   return (
     <main className="min-h-screen bg-[#F1E8C7] px-4 py-10 text-[#4B5320] sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-6xl space-y-6">
+      <div className="mx-auto w-full max-w-7xl space-y-6">
         <Link href="/" className="inline-flex items-center text-sm font-medium text-[#556B2F] hover:text-[#4B5320]">
           &larr; Back to homepage
         </Link>
@@ -561,7 +561,7 @@ export default function BruteForcePage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-semibold text-[#4B5320]">Pattern Alignment</h2>
               <div className="rounded-full border border-[#AAB76A] bg-[#F1E8C7] px-3 py-1 text-xs font-medium text-[#556B2F]">
-                Text: {text.length} · Pattern: {pattern.length}
+                Text: {text.length} Â· Pattern: {pattern.length}
               </div>
             </div>
 
@@ -758,7 +758,7 @@ export default function BruteForcePage() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
                   Time (worst)
                 </p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(n × m)</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(n Ã— m)</p>
                 <p className="mt-1 text-xs text-[#7A8650]">Repeated partial matches</p>
               </div>
               <div className="rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] p-3">

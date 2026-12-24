@@ -676,7 +676,7 @@ export default function KMPPage() {
 
   return (
     <main className="min-h-screen bg-[#F1E8C7] px-4 py-10 text-[#4B5320] sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-6xl space-y-6">
+      <div className="mx-auto w-full max-w-7xl space-y-6">
         <Link href="/" className="inline-flex items-center text-sm font-medium text-[#556B2F] hover:text-[#4B5320]">
           &larr; Back to homepage
         </Link>
@@ -686,7 +686,7 @@ export default function KMPPage() {
             KMP String Matching
           </h1>
           <p className="mt-3 max-w-3xl text-[#556B2F]">
-            Knuth–Morris–Pratt string matching: precomputes an LPS (Longest Proper Prefix which
+            Knuthâ€“Morrisâ€“Pratt string matching: precomputes an LPS (Longest Proper Prefix which
             is also Suffix) array to skip ahead on mismatches without re-examining text
             characters. Reports every occurrence, including overlapping matches.
           </p>
@@ -749,7 +749,7 @@ export default function KMPPage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-semibold text-[#4B5320]">Pattern Alignment</h2>
               <div className="rounded-full border border-[#AAB76A] bg-[#F1E8C7] px-3 py-1 text-xs font-medium text-[#556B2F]">
-                Text: {text.length} · Pattern: {pattern.length}
+                Text: {text.length} Â· Pattern: {pattern.length}
               </div>
             </div>
 

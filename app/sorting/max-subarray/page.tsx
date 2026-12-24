@@ -740,7 +740,7 @@ export default function MaxSubarrayPage() {
 
   return (
     <main className="min-h-screen bg-[#F1E8C7] px-4 py-10 text-[#4B5320] sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-6xl space-y-6">
+      <div className="mx-auto w-full max-w-7xl space-y-6">
         <Link href="/" className="inline-flex items-center text-sm font-medium text-[#556B2F] hover:text-[#4B5320]">
           &larr; Back to homepage
         </Link>
@@ -889,19 +889,19 @@ export default function MaxSubarrayPage() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
                   Max Sum
                 </p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">{maxSum ?? "—"}</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">{maxSum ?? "â€”"}</p>
               </div>
               <div className="rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] p-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
                   Start Index
                 </p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">{winningStart ?? "—"}</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">{winningStart ?? "â€”"}</p>
               </div>
               <div className="rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] p-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
                   End Index
                 </p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">{winningEnd ?? "—"}</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">{winningEnd ?? "â€”"}</p>
               </div>
             </div>
           </div>

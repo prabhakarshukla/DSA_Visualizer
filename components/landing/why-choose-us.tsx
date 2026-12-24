@@ -16,7 +16,7 @@ const points = [
 export function WhyChooseUs() {
   return (
     <section id="why" className="px-4 py-20 lg:py-28">
-      <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
         <Reveal>
           <div className="relative">
             <div className="rounded-3xl border border-border bg-card p-6 shadow-[0_24px_60px_-30px_rgb(52_51_31_/_0.5)]">

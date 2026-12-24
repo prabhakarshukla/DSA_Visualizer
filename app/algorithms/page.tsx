@@ -101,7 +101,7 @@ export default function AlgorithmsPage() {
       <Navbar />
       <main className="pb-16">
         <section className="px-4 pt-28 pb-8 sm:px-6 lg:px-8">
-          <div className="mx-auto w-full max-w-6xl">
+          <div className="mx-auto w-full max-w-7xl">
             <Link href="/" className="inline-flex items-center text-sm font-medium text-[#556B2F] hover:text-[#4B5320] mb-6 block">
               &larr; Back to homepage
             </Link>
@@ -229,7 +229,7 @@ export default function AlgorithmsPage() {
         </section>
 
         <section className="px-4 pb-16 sm:px-6 lg:px-8">
-          <div className="mx-auto w-full max-w-6xl">
+          <div className="mx-auto w-full max-w-7xl">
             {categories.map(([categoryName, algos]) => {
               const visibleAlgos = filteredAlgorithms.filter(
                 (a) => a.category === categoryName

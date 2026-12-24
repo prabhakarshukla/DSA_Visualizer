@@ -79,7 +79,7 @@ export function Navbar() {
   };
 
   const navClasses = scrolled
-    ? "border border-border/70 bg-background/70 shadow-[0_8px_30px_rgb(52_51_31_/_0.08)] backdrop-blur-xl"
+    ? "border border-[#D8CCA3] bg-[#F7F1DD] shadow-[0_8px_24px_rgba(52,51,31,0.08)]"
     : "border border-transparent";
 
   return (
@@ -89,7 +89,7 @@ export function Navbar() {
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-x-0 top-0 z-50 px-4 pt-4"
     >
-      <nav className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-4 py-3 transition-all duration-300 sm:px-5 ${navClasses}`}>
+      <nav className={`mx-auto flex max-w-7xl items-center justify-between rounded-2xl px-4 py-3 transition-all duration-300 sm:px-6 ${navClasses}`}>
         <Link
           href="/"
           className="flex items-center gap-2.5"
@@ -180,7 +180,7 @@ export function Navbar() {
         <motion.div
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mx-auto mt-2 max-w-6xl rounded-2xl border border-border bg-card p-3 shadow-lg lg:hidden"
+          className="mx-auto mt-2 max-w-7xl rounded-2xl border border-border bg-card p-3 shadow-lg lg:hidden"
         >
           <ul className="grid gap-1">
             {links.map((l) => (

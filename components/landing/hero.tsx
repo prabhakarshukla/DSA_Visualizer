@@ -4,25 +4,32 @@ import { motion } from "motion/react";
 import { ArrowRight, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { VisualizerMockup } from "./visualizer-mockup";
+import { ALGORITHM_COUNT, ALGORITHMS } from "@/lib/data";
+
+const DATA_STRUCTURE_CATEGORIES = new Set([
+  "Arrays",
+  "Linked List",
+  "Stack",
+  "Queue",
+  "Trees",
+]);
+const DATA_STRUCTURE_COUNT = ALGORITHMS.filter((algo) =>
+  DATA_STRUCTURE_CATEGORIES.has(algo.category)
+).length;
 
 export function Hero() {
   return (
-    <section id="home" className="relative overflow-hidden px-4 pb-16 pt-32 sm:pt-36 lg:pb-24">
-      {/* floating abstract shapes */}
-      <motion.div
+    <section id="home" className="relative overflow-hidden px-4 pb-16 pt-28 sm:px-6 sm:pt-36 lg:px-8 lg:pb-24">
+      <div
         aria-hidden
-        animate={{ y: [0, -20, 0] }}
-        transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute -left-10 top-28 size-48 rounded-full bg-primary/20 blur-3xl"
+        className="pointer-events-none absolute -left-10 top-28 size-48 rounded-full bg-primary/15 blur-3xl"
       />
-      <motion.div
+      <div
         aria-hidden
-        animate={{ y: [0, 24, 0] }}
-        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute right-0 top-48 size-64 rounded-full bg-[color:var(--chart-2)]/25 blur-3xl"
+        className="pointer-events-none absolute right-0 top-48 size-64 rounded-full bg-[color:var(--chart-2)]/20 blur-3xl"
       />
 
-      <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
         <div>
           <motion.span
             initial={{ opacity: 0, y: 16 }}
@@ -63,7 +70,7 @@ export function Hero() {
           >
             <Link
               href="/algorithms"
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-base font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-base font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 sm:w-auto"
             >
               <ArrowRight className="size-4" />
               Explore Algorithms
@@ -74,11 +81,11 @@ export function Hero() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.36 }}
-            className="mt-8 flex items-center gap-6 text-sm text-muted-foreground"
+            className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground"
           >
-            <span><strong className="text-foreground">10+</strong> algorithms</span>
+            <span><strong className="text-foreground">{ALGORITHM_COUNT}</strong> algorithms</span>
             <span className="h-4 w-px bg-border" />
-            <span><strong className="text-foreground">6+</strong> data structures</span>
+            <span><strong className="text-foreground">{DATA_STRUCTURE_COUNT}</strong> data structures</span>
             <span className="h-4 w-px bg-border" />
             <span><strong className="text-foreground">100%</strong> interactive</span>
           </motion.div>

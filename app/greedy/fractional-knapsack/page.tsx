@@ -694,7 +694,7 @@ export default function FractionalKnapsackPage() {
 
   return (
     <main className="min-h-screen bg-[#F1E8C7] px-4 py-10 text-[#4B5320] sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-6xl space-y-6">
+      <div className="mx-auto w-full max-w-7xl space-y-6">
         <Link href="/" className="inline-flex items-center text-sm font-medium text-[#556B2F] hover:text-[#4B5320]">
           &larr; Back to homepage
         </Link>
@@ -892,7 +892,7 @@ export default function FractionalKnapsackPage() {
               return (
                 <div key={id} className="flex justify-between items-center p-2 rounded border border-[#D8CCA3] bg-[#F1E8C7]">
                   <span className="text-sm font-medium text-[#4B5320]">
-                    {item.id} × {fraction === 1 ? "whole" : fraction.toFixed(3)}
+                    {item.id} Ã— {fraction === 1 ? "whole" : fraction.toFixed(3)}
                   </span>
                   <span className="text-sm font-mono text-[#556B2F]">
                     value={itemValue}, weight={itemWeight}

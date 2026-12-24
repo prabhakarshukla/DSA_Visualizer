@@ -57,7 +57,7 @@ const pseudocode: string[] = [
   "            recurse",
   "    if no valid move remains:",
   "        unmark current square (backtrack)",
-  "    if all n² squares visited:",
+  "    if all nÂ² squares visited:",
   "        tour complete",
   "return tour or failure",
 ];
@@ -73,7 +73,7 @@ const pseudocodeLineByStep: Record<number, string> = {
   7: "            recurse",
   8: "    if no valid move remains:",
   9: "        unmark current square (backtrack)",
-  10: "    if all n² squares visited:",
+  10: "    if all nÂ² squares visited:",
   11: "        tour complete",
   12: "return tour or failure",
 };
@@ -233,7 +233,7 @@ function generateSteps(
     placements: 0,
     backtracks: 0,
     phase: "selecting",
-    explanation: `Starting Knight's Tour at (${startRow}, ${startCol}) on ${n}×${n} board.`,
+    explanation: `Starting Knight's Tour at (${startRow}, ${startCol}) on ${n}Ã—${n} board.`,
     pseudocodeLine: pseudocodeLineByStep[0],
     result: "running",
   });
@@ -371,7 +371,7 @@ function generateSteps(
           placements: totalPlacements,
           backtracks: totalBacktracks,
           phase: "moving",
-          explanation: `Moved knight to (${cand.row}, ${cand.col}) — move ${moveNumber + 1}.`,
+          explanation: `Moved knight to (${cand.row}, ${cand.col}) â€” move ${moveNumber + 1}.`,
           pseudocodeLine: pseudocodeLineByStep[5],
           result: "running",
         });
@@ -399,7 +399,7 @@ function generateSteps(
           placements: totalPlacements,
           backtracks: totalBacktracks,
           phase: "backtracking",
-          explanation: `Backtracked from (${cand.row}, ${cand.col}) — no continuation found.`,
+          explanation: `Backtracked from (${cand.row}, ${cand.col}) â€” no continuation found.`,
           pseudocodeLine: pseudocodeLineByStep[8],
           result: "running",
         });
@@ -421,7 +421,7 @@ function generateSteps(
       placements: totalPlacements,
       backtracks: totalBacktracks,
       phase: "backtracking",
-      explanation: `No valid moves from (${pos.row}, ${pos.col}) — backtracking.`,
+      explanation: `No valid moves from (${pos.row}, ${pos.col}) â€” backtracking.`,
       pseudocodeLine: pseudocodeLineByStep[8],
       result: "running",
     });
@@ -455,7 +455,7 @@ function generateSteps(
   return steps;
 }
 
-// SVG Knight illustration — Staunton-style horse head profile
+// SVG Knight illustration â€” Staunton-style horse head profile
 function KnightSvg({
   color,
   outline,
@@ -758,7 +758,7 @@ export default function KnightsTourPage() {
 
   return (
     <main className="min-h-screen bg-[#F1E8C7] px-4 py-10 text-[#4B5320] sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-6xl space-y-6">
+      <div className="mx-auto w-full max-w-7xl space-y-6">
         <Link href="/" className="inline-flex items-center text-sm font-medium text-[#556B2F] hover:text-[#4B5320]">
           &larr; Back to homepage
         </Link>
@@ -768,7 +768,7 @@ export default function KnightsTourPage() {
             Knight&apos;s Tour Visualizer
           </h1>
           <p className="mt-3 max-w-3xl text-[#556B2F]">
-            Move a knight across an N×N chessboard so it visits every square exactly once.
+            Move a knight across an NÃ—N chessboard so it visits every square exactly once.
             Uses backtracking with optional Warnsdorff&apos;s heuristic.
           </p>
 
@@ -815,9 +815,9 @@ export default function KnightsTourPage() {
         <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.08)]">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold text-[#4B5320]">N×N Chessboard</h2>
+              <h2 className="text-lg font-semibold text-[#4B5320]">NÃ—N Chessboard</h2>
               <div className="rounded-full border border-[#AAB76A] bg-[#F1E8C7] px-3 py-1 text-xs font-medium text-[#556B2F]">
-                Size: {n}×{n}
+                Size: {n}Ã—{n}
               </div>
             </div>
 
@@ -909,7 +909,7 @@ export default function KnightsTourPage() {
                       : "bg-[#7D8F3B] text-white hover:bg-[#556B2F]"
                   )}
                 >
-                  Start row ▲
+                  Start row â–²
                 </button>
                 <button
                   onClick={() => handleStartPosChange(Math.min(n - 1, startRow + 1), startCol)}
@@ -921,7 +921,7 @@ export default function KnightsTourPage() {
                       : "bg-[#7D8F3B] text-white hover:bg-[#556B2F]"
                   )}
                 >
-                  Start row ▼
+                  Start row â–¼
                 </button>
               </div>
               <div className="flex items-center justify-between gap-2 mt-2">
@@ -935,7 +935,7 @@ export default function KnightsTourPage() {
                       : "bg-[#7D8F3B] text-white hover:bg-[#556B2F]"
                   )}
                 >
-                  Start col ◀
+                  Start col â—€
                 </button>
                 <button
                   onClick={() => handleStartPosChange(startRow, Math.min(n - 1, startCol + 1))}
@@ -947,7 +947,7 @@ export default function KnightsTourPage() {
                       : "bg-[#7D8F3B] text-white hover:bg-[#556B2F]"
                   )}
                 >
-                  Start col ▶
+                  Start col â–¶
                 </button>
               </div>
             </div>
@@ -1022,14 +1022,14 @@ export default function KnightsTourPage() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
                   Time complexity
                 </p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(8^(N²))</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(8^(NÂ²))</p>
                 <p className="mt-1 text-xs text-[#7A8650]">Worst case: exponential backtracking</p>
               </div>
               <div className="rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] p-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
                   Space complexity
                 </p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(N²)</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(NÂ²)</p>
                 <p className="mt-1 text-xs text-[#7A8650]">Board + recursion stack</p>
               </div>
             </div>
@@ -1047,7 +1047,7 @@ export default function KnightsTourPage() {
           <div className="mt-3 flex flex-wrap gap-4">
             <div className="flex items-center gap-2">
               <span className="text-sm text-[#556B2F]">8 possible moves:</span>
-              <span className="text-xs font-mono text-[#4B5320]">(±2, ±1) and (±1, ±2)</span>
+              <span className="text-xs font-mono text-[#4B5320]">(Â±2, Â±1) and (Â±1, Â±2)</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-sm text-[#556B2F]">Default start:</span>
@@ -1055,7 +1055,7 @@ export default function KnightsTourPage() {
             </div>
             <div className="flex items-center gap-2">
               <span className="text-sm text-[#556B2F]">Max board:</span>
-              <span className="text-xs font-mono text-[#4B5320]">{MAX_N}×{MAX_N}</span>
+              <span className="text-xs font-mono text-[#4B5320]">{MAX_N}Ã—{MAX_N}</span>
             </div>
           </div>
         </div>

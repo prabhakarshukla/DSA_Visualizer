@@ -421,7 +421,7 @@ export default function DoublyLinkedListPage() {
 
   return (
     <main className="min-h-screen bg-[#F1E8C7] px-4 py-10 text-[#4B5320] sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-6xl space-y-6">
+      <div className="mx-auto w-full max-w-7xl space-y-6">
         <div className="flex flex-wrap items-center gap-4 text-sm font-medium">
           <Link href="/linked-list" className="text-[#556B2F] hover:text-[#4B5320]">
             &larr; Back to Linked List overview

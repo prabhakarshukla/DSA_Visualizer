@@ -428,7 +428,7 @@ export default function SelectionSortPage() {
 
   return (
     <main className="min-h-screen bg-[#F1E8C7] px-4 py-10 text-[#4B5320] sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-6xl space-y-6">
+      <div className="mx-auto w-full max-w-7xl space-y-6">
         <Link href="/" className="inline-flex items-center text-sm font-medium text-[#556B2F] hover:text-[#4B5320]">
           &larr; Back to homepage
         </Link>
@@ -575,7 +575,7 @@ export default function SelectionSortPage() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
                   Best case
                 </p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(n²)</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(nÂ²)</p>
                 <p className="mt-1 text-xs text-[#7A8650]">
                   Always scans all remaining elements
                 </p>
@@ -584,14 +584,14 @@ export default function SelectionSortPage() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
                   Average case
                 </p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(n²)</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(nÂ²)</p>
                 <p className="mt-1 text-xs text-[#7A8650]">Random array</p>
               </div>
               <div className="rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] p-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
                   Worst case
                 </p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(n²)</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(nÂ²)</p>
                 <p className="mt-1 text-xs text-[#7A8650]">Reverse sorted</p>
               </div>
               <div className="rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] p-3">

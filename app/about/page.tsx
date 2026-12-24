@@ -63,7 +63,7 @@ export default function AboutPage() {
       <Navbar />
       <main className="pb-16">
         <section className="px-4 pt-28 pb-16 sm:px-6 lg:px-8">
-          <div className="mx-auto w-full max-w-6xl">
+          <div className="mx-auto w-full max-w-7xl">
             <Link href="/" className="inline-flex items-center text-sm font-medium text-[#556B2F] hover:text-[#4B5320] mb-6 block">
               &larr; Back to homepage
             </Link>
@@ -82,7 +82,7 @@ export default function AboutPage() {
         </section>
 
         <section className="px-4 py-12 sm:px-6 lg:px-8">
-          <div className="mx-auto w-full max-w-6xl">
+          <div className="mx-auto w-full max-w-7xl">
             <Reveal className="mx-auto max-w-2xl text-center">
               <span className="text-sm font-semibold text-primary">Why this project exists</span>
               <h2 className="mt-3 text-balance font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
@@ -99,7 +99,7 @@ export default function AboutPage() {
         </section>
 
         <section className="px-4 py-12 sm:px-6 lg:px-8">
-          <div className="mx-auto w-full max-w-6xl">
+          <div className="mx-auto w-full max-w-7xl">
             <div className="mb-8 text-center">
               <span className="text-sm font-semibold text-primary">Key capabilities</span>
               <h2 className="mt-3 text-balance font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
@@ -128,7 +128,7 @@ export default function AboutPage() {
         </section>
 
         <section className="px-4 py-12 sm:px-6 lg:px-8">
-          <div className="mx-auto w-full max-w-6xl">
+          <div className="mx-auto w-full max-w-7xl">
             <div className="mb-8 text-center">
               <span className="text-sm font-semibold text-primary">Technology stack</span>
               <h2 className="mt-3 text-balance font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">

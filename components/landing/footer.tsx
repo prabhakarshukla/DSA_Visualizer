@@ -6,7 +6,7 @@ const GITHUB_REPO_URL = "https://github.com/prabhakarshukla/DSA_Visualizer";
 export function Footer() {
   return (
     <footer className="border-t border-border px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-7xl">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-6 border-b border-border pb-8">
           {/* Left: Brand */}
           <div className="flex items-center gap-2.5">

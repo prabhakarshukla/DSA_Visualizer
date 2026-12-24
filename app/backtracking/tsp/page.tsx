@@ -835,7 +835,7 @@ export default function TspPage() {
 
   return (
     <main className="min-h-screen bg-[#F1E8C7] px-4 py-10 text-[#4B5320] sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-6xl space-y-6">
+      <div className="mx-auto w-full max-w-7xl space-y-6">
         <Link href="/" className="inline-flex items-center text-sm font-medium text-[#556B2F] hover:text-[#4B5320]">
           &larr; Back to homepage
         </Link>
@@ -915,7 +915,7 @@ Example: 0,10,15,20;10,0,35,25;15,35,0,30;20,25,30,0"
               </div>
             </div>
 
-            <div className="mt-4 flex justify-center">
+            <div className="mt-4 flex justify-center overflow-x-auto">
               <GraphCanvas
                 title=""
                 nodes={graphNodes}
@@ -1154,7 +1154,7 @@ Example: 0,10,15,20;10,0,35,25;15,35,0,30;20,25,30,0"
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">
                   Space complexity
                 </p>
-                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(N²)</p>
+                <p className="mt-1 font-mono text-lg text-[#4B5320]">O(NÂ²)</p>
                 <p className="mt-1 text-xs text-[#7A8650]">Cost matrix + recursion</p>
               </div>
             </div>

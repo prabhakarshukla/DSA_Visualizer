@@ -2,12 +2,24 @@
 
 import { useEffect, useRef, useState } from "react"
 import { motion, useInView } from "motion/react"
+import { ALGORITHM_COUNT, ALGORITHMS } from "@/lib/data"
 
 type Stat = { value: number; suffix: string; label: string }
 
+const DATA_STRUCTURE_CATEGORIES = new Set([
+  "Arrays",
+  "Linked List",
+  "Stack",
+  "Queue",
+  "Trees",
+])
+const DATA_STRUCTURE_COUNT = ALGORITHMS.filter((algo) =>
+  DATA_STRUCTURE_CATEGORIES.has(algo.category)
+).length
+
 const stats: Stat[] = [
-  { value: 10, suffix: "+", label: "Algorithms" },
-  { value: 6, suffix: "+", label: "Data Structures" },
+  { value: ALGORITHM_COUNT, suffix: "", label: "Algorithms" },
+  { value: DATA_STRUCTURE_COUNT, suffix: "", label: "Data Structures" },
   { value: 100, suffix: "%", label: "Interactive" },
   { value: 0, suffix: "OSS", label: "Open Source" },
 ]
@@ -49,7 +61,7 @@ function Counter({ stat }: { stat: Stat }) {
 export function Stats() {
   return (
     <section className="px-4 py-12">
-      <div className="mx-auto max-w-6xl rounded-3xl border border-border bg-card p-8 shadow-[0_18px_50px_-30px_rgb(52_51_31_/_0.5)] sm:p-10">
+      <div className="mx-auto max-w-7xl rounded-3xl border border-border bg-card p-8 shadow-[0_18px_50px_-30px_rgb(52_51_31_/_0.5)] sm:p-10">
         <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
           {stats.map((s, i) => (
             <motion.div
