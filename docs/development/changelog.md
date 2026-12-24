@@ -1347,3 +1347,43 @@ The following were identified but intentionally left for a future phase:
 - **Pseudocode React Keys:** Replaced `key={line}` with index-based `key={\`pseudocode-${index}\`}` across 22 algorithm pages.
 - **Navigation Consistency:** Added `<Navbar />` to `app/about/page.tsx` and all 9 category overview pages (`backtracking`, `dynamic-programming`, `graphs`, `greedy`, `linked-list`, `queue`, `searching-sorting`, `sorting`, `trees`).
 - **Progress Route Docs:** Updated current route references in `docs/development/user-progress-tracker.md` from `/dashboard` (`app/dashboard/page.tsx`) to `/my-progress` (`app/my-progress/page.tsx`). (Historical Phase 4 changelog entries preserved.)
+
+---
+
+## Phase 5 Milestone 3: Responsive Layouts & UI Polish
+
+### Changes Made
+
+- Standardized desktop/mobile container widths and gutters across the landing page, `/algorithms`, `/about`, `/my-progress`, category pages, and algorithm visualizers.
+- Updated landing page statistics and FAQ to reflect all **41 algorithms** across **12 categories**, and linked the **Launch Visualizer** CTA to `/algorithms`.
+
+---
+
+## Phase 6: Codebase Cleanup, Comment Refinement & Simplification
+
+### Changes Made
+
+- Removed verified empty/unused files and obsolete leftovers while preserving Next.js special files, migrations, and documentation.
+- Consolidated duplicated icon and progress-fetch helpers and refined comments across `app/`, `components/`, and `lib/`.
+- Reduced ESLint warnings across algorithm pages and shared components with zero TypeScript or build regressions.
+
+---
+
+## Phase 7: Visualization & Animation Polish
+
+### Changes Made
+
+- **Backtracking Chessboards:** Upgraded N-Queens (`app/backtracking/n-queens/page.tsx`) and Knight's Tour (`app/backtracking/knights-tour/page.tsx`) to responsive chessboard visualizations with Queen/Knight SVG pieces, move numbering, and backtracking highlights.
+- **Graph Engine (`components/graph-engine/`):** Improved dynamic node sizing (`getNodeRadius`), two-ring collision-free positioning (`generateNodePosition`), and edge weight/arrow readability across 4–20 node graphs.
+- **Async Playback Cancellation:** Added `runIdRef` / cancellation guards across async visualizers including Dijkstra, Kruskal, and Prim's (`app/graphs/dijkstra/page.tsx`, `kruskal/page.tsx`, `prims/page.tsx`).
+- **Bellman-Ford & Progress Widget:** Fixed Bellman-Ford Framer Motion animation and compacted the floating `AlgorithmCompletionBar` (`components/progress/algorithm-completion-bar.tsx`).
+
+---
+
+## Phase 8: Beginner-First Learning Experience & QA Remediation
+
+### Changes Made
+
+- **Beginner-First Learning Modules:** Added `BeginnerGuidePanel` (`components/learning/beginner-guide-panel.tsx`), `StepExplanationCard` (`components/learning/step-explanation-card.tsx`), and four domain content modules (`lib/learning/graphs.ts`, `searching-sorting.ts`, `greedy-dp.ts`, `backtracking-strings.ts`) covering intuition, analogies, prerequisites, dry runs, complexity, edge cases, and knowledge checks.
+- **Execution-Linked Pseudocode & Step Explanations:** Synchronized full-list pseudocode highlighting and beginner-friendly step explanations across Graph, Searching & Sorting, Greedy, DP, Backtracking, and String Matching visualizers.
+- **41-Algorithm QA Remediation:** Fixed 15-Puzzle `state` TDZ `ReferenceError`, Floyd-Warshall step/progress (`101%`) overflow and mobile grid overflow, Graph Traversal node overlap and node selection/`Connect Nodes`, shared `<motion.circle>` `r="undefined"` warnings across 7 graph pages, Topological Sort spring keyframe error, Bellman-Ford completion pseudocode highlight, Kruskal `"Need -1 edges"` empty-state text, UTF-8 mojibake across visualizer pages, and minor UI defects (`0/$50` typo, `No items.` pre-start text, target preservation on Linear/Binary Search, Huffman Pause→Step state, Deque `O(n)` shift complexity, duplicate Binary Tree `Reset Tree` button, and KMP mobile alignment scroll).

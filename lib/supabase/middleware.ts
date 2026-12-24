@@ -6,6 +6,25 @@ import { getSafeRedirectPath } from "@/lib/auth/redirect";
 const PROTECTED_PATHS = ["/my-progress"];
 const AUTH_PATHS = ["/login", "/signup"];
 
+export function hasSupabaseAuthCookie(
+  cookies: ReadonlyArray<{ name: string; value?: string }>
+): boolean {
+  return cookies.some(
+    (cookie) =>
+      cookie.name.startsWith("sb-") &&
+      cookie.name.includes("-auth-token") &&
+      Boolean(cookie.value)
+  );
+}
+
+export function shouldMarkSessionExpired(
+  cookies: ReadonlyArray<{ name: string; value?: string }>,
+  error: { name?: string } | null
+): boolean {
+  if (!error) return false;
+  return hasSupabaseAuthCookie(cookies);
+}
+
 function matchesPath(pathname: string, prefixes: string[]): boolean {
   return prefixes.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
@@ -60,7 +79,7 @@ export async function updateSession(request: NextRequest) {
     loginUrl.search = "";
     const safeTarget = getSafeRedirectPath(`${pathname}${search}`, "/my-progress");
     loginUrl.searchParams.set("redirectTo", safeTarget);
-    if (error) {
+    if (shouldMarkSessionExpired(request.cookies.getAll(), error)) {
       loginUrl.searchParams.set("error", "session_expired");
     }
     return NextResponse.redirect(loginUrl);
