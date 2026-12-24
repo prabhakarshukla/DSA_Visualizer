@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { useProgress } from "@/components/progress/progress-provider";
+import { getAlgorithmByPathname } from "@/lib/progress/algorithms";
 
 export type ModuleStatus = "Active" | "Ready" | "Next" | "Planned";
 
@@ -24,6 +26,10 @@ const badgeStyles: Record<ModuleStatus, string> = {
 };
 
 export function VisualizerCard({ title, subtitle, href, status, icon, featured = false }: VisualizerTileProps) {
+  const { isCompleted } = useProgress();
+  const algorithm = getAlgorithmByPathname(href);
+  const completed = algorithm ? isCompleted(algorithm.id) : false;
+
   return (
     <motion.div whileHover={{ y: -5 }} transition={{ type: "spring", stiffness: 260, damping: 20 }} className="h-full">
       <Link
@@ -36,7 +42,15 @@ export function VisualizerCard({ title, subtitle, href, status, icon, featured =
       >
         <div className="mb-3 flex items-start justify-between gap-3">
           <span className="rounded-xl bg-[#4B5320] p-2 text-[#F7F1DD]">{icon}</span>
-          <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${badgeStyles[status]}`}>{status}</span>
+          <div className="flex items-center gap-1.5">
+            {completed && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#9CA763] bg-[#EEF0D9] px-2.5 py-1 text-xs font-semibold text-[#4B5320]">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                Completed
+              </span>
+            )}
+            <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${badgeStyles[status]}`}>{status}</span>
+          </div>
         </div>
 
         <p className="text-base font-semibold text-[#4B5320]">{title}</p>

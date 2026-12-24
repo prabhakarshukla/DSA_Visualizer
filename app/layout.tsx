@@ -1,6 +1,8 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono, Plus_Jakarta_Sans } from 'next/font/google'
+import { ProgressProvider } from '@/components/progress/progress-provider'
+import { AlgorithmCompletionBar } from '@/components/progress/algorithm-completion-bar'
 import './globals.css'
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
@@ -54,7 +56,10 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${jakarta.variable} bg-background`}
     >
       <body className="font-sans antialiased">
-        {children}
+        <ProgressProvider>
+          {children}
+          <AlgorithmCompletionBar />
+        </ProgressProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
