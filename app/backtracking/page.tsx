@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Navbar } from "@/components/landing/navbar";
 import { motion } from "framer-motion";
 import { Database, Code2, RefreshCcw, Play, Zap, Shuffle } from "lucide-react";
 import type { ReactNode } from "react";
@@ -58,7 +59,9 @@ const backtrackingOptions: BacktrackingOption[] = [
 
 export default function BacktrackingPage() {
   return (
-    <main className="min-h-screen bg-[#F1E8C7] px-4 py-10 text-[#4B5320] sm:px-6 lg:px-8">
+    <>
+      <Navbar />
+      <main className="min-h-screen bg-[#F1E8C7] px-4 pt-28 pb-10 text-[#4B5320] sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-6xl space-y-6">
         <Link href="/" className="inline-flex items-center text-sm font-medium text-[#556B2F] hover:text-[#4B5320]">
           &larr; Back to homepage
@@ -89,5 +92,6 @@ export default function BacktrackingPage() {
         </section>
       </div>
     </main>
+    </>
   );
 }

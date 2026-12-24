@@ -544,7 +544,13 @@ function generateSteps(items: KnapsackItem[], capacity: number): KnapsackStep[] 
 
 export default function KnapsackPage() {
   const [items, setItems] = useState<KnapsackItem[]>(defaultItems);
+  const [rawItemsInput, setRawItemsInput] = useState<string>(() =>
+    defaultItems.map((it) => `${it.id}:${it.value}:${it.weight}`).join(", ")
+  );
   const [capacity, setCapacity] = useState<number>(50);
+  const [rawCapacityInput, setRawCapacityInput] = useState<string>("50");
+  const [inputError, setInputError] = useState<string | null>(null);
+  const [capacityError, setCapacityError] = useState<string | null>(null);
   const [algorithmState, setAlgorithmState] = useState<AlgorithmState>("idle");
   const [speed, setSpeed] = useState<"slow" | "medium" | "fast">("medium");
   const [steps, setSteps] = useState<KnapsackStep[]>([]);
@@ -601,12 +607,21 @@ export default function KnapsackPage() {
       const weight = 1 + Math.floor(pseudoRandom(i * 13 + 2) * 30); // 1-30
       newItems.push({ id, value, weight });
     }
+    const nextCapacity = 20 + Math.floor(pseudoRandom(Date.now() + 1) * 60); // 20-80
     setItems(newItems);
-    setCapacity(20 + Math.floor(pseudoRandom(Date.now() + 1) * 60)); // 20-80
+    setRawItemsInput(newItems.map((it) => `${it.id}:${it.value}:${it.weight}`).join(", "));
+    setCapacity(nextCapacity);
+    setRawCapacityInput(String(nextCapacity));
+    setInputError(null);
+    setCapacityError(null);
     resetVisualizer();
   }, [isLocked, resetVisualizer]);
 
   const handleRun = useCallback(async () => {
+    if (inputError || capacityError) {
+      setResultMessage(inputError || capacityError);
+      return;
+    }
     if (items.length === 0) {
       setResultMessage("No items to process. Add items first.");
       return;
@@ -735,45 +750,70 @@ export default function KnapsackPage() {
 
   const handleItemInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const raw = event.target.value;
-    if (raw === "") {
+    setRawItemsInput(raw);
+    if (raw.trim() === "") {
       setItems([]);
+      setSelectedItems([]);
+      setInputError("Add at least one item (e.g. A:60:10).");
+      resetVisualizer();
       return;
     }
     const parts = raw.split(",").map((s) => s.trim()).filter((s) => s !== "");
     try {
-      const newItems: KnapsackItem[] = parts.map((part, i) => {
-        const [id, valueStr, weightStr] = part.split(":").map((s) => s.trim());
+      const newItems: KnapsackItem[] = parts.map((part) => {
+        const segments = part.split(":").map((s) => s.trim());
+        if (segments.length !== 3) {
+          throw new Error(`Invalid item "${part}". Expected id:value:weight.`);
+        }
+        const [id, valueStr, weightStr] = segments;
         const value = Number(valueStr);
         const weight = Number(weightStr);
-        if (!id || Number.isNaN(value) || Number.isNaN(weight)) {
-          throw new Error(`Invalid item: ${part}`);
+        if (!id || valueStr === "" || weightStr === "" || Number.isNaN(value) || Number.isNaN(weight)) {
+          throw new Error(`Invalid item "${part}". Expected id:value:weight.`);
         }
         if (!Number.isFinite(value) || value < 0) {
-          throw new Error(`Invalid input: item ${id} has value ${value}. Value must be a non-negative number.`);
+          throw new Error(`Item "${id}" must have a non-negative value.`);
         }
-        if (!Number.isFinite(weight) || weight <= 0) {
-          throw new Error(`Invalid input: item ${id} has weight ${weight}. Weight must be a positive integer.`);
+        if (!Number.isInteger(weight) || weight <= 0) {
+          throw new Error(`Item "${id}" must have a positive integer weight.`);
         }
         return { id, value, weight };
       });
       const seenIds = new Set<string>();
       for (const item of newItems) {
         if (seenIds.has(item.id)) {
-          throw new Error(`Duplicate item id: ${item.id}. Each item must have a unique id.`);
+          throw new Error(`Duplicate item id "${item.id}". Each item must have a unique id.`);
         }
         seenIds.add(item.id);
       }
       setItems(newItems);
-    } catch {
-      // Invalid input, keep current items
+      setSelectedItems((prev) =>
+        prev.filter((id) => newItems.some((item) => item.id === id))
+      );
+      setInputError(null);
+      resetVisualizer();
+    } catch (err) {
+      setInputError(
+        err instanceof Error ? err.message : "Invalid item format. Use id:value:weight."
+      );
     }
   };
 
   const handleCapacityChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const val = Number(event.target.value);
-    if (!Number.isNaN(val) && Number.isInteger(val) && val >= 0) {
-      setCapacity(val);
+    const raw = event.target.value;
+    setRawCapacityInput(raw);
+    if (raw.trim() === "") {
+      setCapacityError("Capacity is required and must be a non-negative integer.");
+      return;
     }
+    const val = Number(raw);
+    if (!Number.isInteger(val) || val < 0) {
+      setCapacityError("Capacity must be a non-negative integer.");
+      return;
+    }
+    setCapacity(val);
+    setCapacityError(null);
+    resetVisualizer();
   };
 
   const addItem = useCallback(() => {
@@ -786,16 +826,31 @@ export default function KnapsackPage() {
       suffix += 1;
     }
     const newItem: KnapsackItem = { id: nextId, value: 10, weight: 5 };
-    setItems([...items, newItem]);
-  }, [isLocked, items]);
+    const nextItems = [...items, newItem];
+    setItems(nextItems);
+    setRawItemsInput(nextItems.map((it) => `${it.id}:${it.value}:${it.weight}`).join(", "));
+    setInputError(null);
+    resetVisualizer();
+  }, [isLocked, items, resetVisualizer]);
 
-  const removeItem = useCallback((id: string) => {
-    setItems(items.filter((it) => it.id !== id));
-  }, [items]);
+  const removeItem = useCallback(
+    (id: string) => {
+      const nextItems = items.filter((it) => it.id !== id);
+      setItems(nextItems);
+      setRawItemsInput(nextItems.map((it) => `${it.id}:${it.value}:${it.weight}`).join(", "));
+      setSelectedItems((prev) => prev.filter((itemId) => itemId !== id));
+      setInputError(null);
+      resetVisualizer();
+    },
+    [items, resetVisualizer]
+  );
 
   const currentDpTable = currentStep?.dpTable ?? [];
   const maxVal = currentDpTable[items.length]?.[capacity]?.value ?? 0;
-  const tw = selectedItems.reduce((sum, id) => sum + items.find((it) => it.id === id)!.weight, 0);
+  const tw = selectedItems.reduce(
+    (sum, id) => sum + (items.find((it) => it.id === id)?.weight ?? 0),
+    0
+  );
 
   return (
     <main className="min-h-screen bg-[#F1E8C7] px-4 py-10 text-[#4B5320] sm:px-6 lg:px-8">
@@ -816,18 +871,22 @@ export default function KnapsackPage() {
           <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-4">
             <input
               type="text"
-              value={items.map((it) => `${it.id}:${it.value}:${it.weight}`).join(",")}
+              value={rawItemsInput}
               onChange={handleItemInputChange}
+              disabled={isLocked}
               placeholder="e.g. A:60:10, B:100:20, C:120:30"
-              className="w-full rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] px-4 py-2.5 text-sm text-[#4B5320] outline-none ring-[#AAB76A] transition focus:ring"
+              className="w-full rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] px-4 py-2.5 text-sm text-[#4B5320] outline-none ring-[#AAB76A] transition focus:ring disabled:opacity-60"
               title="Comma-separated id:value:weight triples"
             />
             <input
               type="number"
-              value={capacity}
+              min={0}
+              step={1}
+              value={rawCapacityInput}
               onChange={handleCapacityChange}
+              disabled={isLocked}
               placeholder="Capacity"
-              className="w-full rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] px-4 py-2.5 text-sm text-[#4B5320] outline-none ring-[#AAB76A] transition focus:ring"
+              className="w-full rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] px-4 py-2.5 text-sm text-[#4B5320] outline-none ring-[#AAB76A] transition focus:ring disabled:opacity-60"
             />
             <div className="flex gap-2">
               <button
@@ -856,6 +915,14 @@ export default function KnapsackPage() {
               </button>
             </div>
           </div>
+          {(inputError || capacityError) && (
+            <div
+              role="alert"
+              className="mt-3 rounded-xl border border-red-300 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700"
+            >
+              {inputError || capacityError}
+            </div>
+          )}
         </section>
 
         <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -1050,11 +1117,11 @@ export default function KnapsackPage() {
           <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
             <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
             <div className="mt-3 space-y-1 font-mono text-sm leading-6 text-[#F7F1DD]/95">
-              {pseudocode.map((line) => {
+              {pseudocode.map((line, index) => {
                 const isActive = currentStep?.pseudocodeLine === line;
                 return (
                   <p
-                    key={line}
+                    key={`pseudocode-${index}`}
                     className={cn(
                       "px-2 py-1 rounded",
                       isActive ? "bg-[#AAB76A] text-[#4B5320] font-bold" : "bg-transparent text-[#F7F1DD]/90"
@@ -1088,6 +1155,14 @@ export default function KnapsackPage() {
               </div>
             </div>
           </div>
+          {(inputError || capacityError) && (
+            <div
+              role="alert"
+              className="mt-3 rounded-xl border border-red-300 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700"
+            >
+              {inputError || capacityError}
+            </div>
+          )}
         </section>
 
         {resultMessage && (

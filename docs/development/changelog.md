@@ -1307,3 +1307,43 @@ The following were identified but intentionally left for a future phase:
 
 - 91 lint warnings (unused imports/variables — non-critical).
 - No automated test suite — manual verification only.
+
+
+---
+
+## Phase 4 Milestone 1: User Authentication (Supabase SSR)
+
+### Changes Made
+
+- Installed `@supabase/supabase-js` and `@supabase/ssr`.
+- Added Supabase SSR utilities (`lib/supabase/config.ts`, `lib/supabase/client.ts`, `lib/supabase/server.ts`, `lib/supabase/middleware.ts`), open-redirect validation (`lib/auth/redirect.ts`), and Next.js 16 `proxy.ts`.
+- Added server-backed auth actions (`app/auth/actions.ts`), OAuth/email callback handler (`app/auth/callback/route.ts`), `/login`, `/signup`, and server-protected `/dashboard`.
+- Updated `components/landing/navbar.tsx` with responsive Login/Sign Up and Dashboard/Logout controls.
+
+---
+
+## Phase 4 Milestone 2: User-wise DSA Progress Tracker
+
+### Changes Made
+
+- Added PostgreSQL migration `supabase/migrations/20261224_user_algorithm_progress.sql` with `user_algorithm_progress` table, `(user_id, algorithm_slug)` unique constraint, indexes, `updated_at` trigger, and strict RLS policies (`auth.uid() = user_id`).
+- Added progress registry helpers, pure calculation utilities, and server loader (`lib/progress/types.ts`, `lib/progress/algorithms.ts`, `lib/progress/calculations.ts`, `lib/progress/server.ts`).
+- Added authenticated `GET` / `POST /api/progress` route handler (`app/api/progress/route.ts`) with slug validation and idempotent `upsert`.
+- Added `ProgressProvider` (`components/progress/progress-provider.tsx`) and shared `AlgorithmCompletionBar` (`components/progress/algorithm-completion-bar.tsx`) in `app/layout.tsx` so all 41 registered algorithm pages support completion toggling without per-page duplication.
+- Extended `/dashboard` (`app/dashboard/page.tsx`) with Overall Progress, Category-wise Progress, Recently Completed, and Continue Learning sections.
+- Extended `/algorithms` (`app/algorithms/page.tsx`) and `components/visualizer-card.tsx` with completion badges, overall progress bar, and `All` / `Completed` / `Incomplete` filtering.
+- Added architecture and setup documentation at `docs/development/user-progress-tracker.md`.
+
+
+---
+
+## Phase 5 Milestone 2A & 2B: Visualizer Fixes, Keys, Navigation & Docs
+
+### Changes Made
+
+- **Huffman Coding (`app/greedy/huffman-coding/page.tsx`):** Replaced hardcoded `x=300` / `sequenceNumber % 5` layout with recursive `computeHuffmanTreeLayout()` and fixed `marker-end` → `markerEnd`.
+- **Biconnected Components (`app/graphs/biconnected-components/page.tsx`):** Fixed pseudocode container background (`bg-[#4B5320]`) for proper text contrast.
+- **0/1 Knapsack & Fractional Knapsack (`app/dynamic-programming/knapsack/page.tsx`, `app/greedy/fractional-knapsack/page.tsx`):** Added visible input/capacity validation, enforced integer/positive constraints, removed silent `catch` blocks and unsafe `!` non-null assertions, and prevented item ID overflow past 26 items.
+- **Pseudocode React Keys:** Replaced `key={line}` with index-based `key={\`pseudocode-${index}\`}` across 22 algorithm pages.
+- **Navigation Consistency:** Added `<Navbar />` to `app/about/page.tsx` and all 9 category overview pages (`backtracking`, `dynamic-programming`, `graphs`, `greedy`, `linked-list`, `queue`, `searching-sorting`, `sorting`, `trees`).
+- **Progress Route Docs:** Updated current route references in `docs/development/user-progress-tracker.md` from `/dashboard` (`app/dashboard/page.tsx`) to `/my-progress` (`app/my-progress/page.tsx`). (Historical Phase 4 changelog entries preserved.)

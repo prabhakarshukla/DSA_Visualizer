@@ -100,6 +100,80 @@ function better(a: HuffmanNode, b: HuffmanNode): number {
   return a.sequenceNumber - b.sequenceNumber;
 }
 
+type NodePosition = { x: number; y: number };
+
+function computeHuffmanTreeLayout(
+  nodes: HuffmanNode[],
+  edges: HuffmanEdge[]
+): { positions: Map<string, NodePosition>; width: number; height: number } {
+  const positions = new Map<string, NodePosition>();
+  if (nodes.length === 0) {
+    return { positions, width: 600, height: 320 };
+  }
+
+  const X_STEP = 68;
+  const Y_STEP = 82;
+  const PAD_X = 48;
+  const PAD_Y = 44;
+
+  const nodeById = new Map(nodes.map((node) => [node.id, node]));
+  const childIds = new Set(edges.map((edge) => edge.childId));
+  const childrenByParent = new Map<string, string[]>();
+  for (const edge of edges) {
+    if (!nodeById.has(edge.parentId) || !nodeById.has(edge.childId)) continue;
+    const list = childrenByParent.get(edge.parentId) ?? [];
+    list.push(edge.childId);
+    childrenByParent.set(edge.parentId, list);
+  }
+
+  const roots = nodes.filter((node) => !childIds.has(node.id));
+  let nextSlot = 0;
+  let maxDepth = 0;
+
+  const assign = (nodeId: string, depth: number, visited: Set<string>): number => {
+    if (visited.has(nodeId)) {
+      return PAD_X + nextSlot * X_STEP;
+    }
+    visited.add(nodeId);
+    maxDepth = Math.max(maxDepth, depth);
+
+    const children = childrenByParent.get(nodeId) ?? [];
+    if (children.length === 0) {
+      const x = PAD_X + nextSlot * X_STEP;
+      const y = PAD_Y + depth * Y_STEP;
+      nextSlot += 1;
+      positions.set(nodeId, { x, y });
+      return x;
+    }
+
+    const childXs = children.map((childId) => assign(childId, depth + 1, visited));
+    const avgX = childXs.reduce((sum, x) => sum + x, 0) / childXs.length;
+    positions.set(nodeId, { x: avgX, y: PAD_Y + depth * Y_STEP });
+    return avgX;
+  };
+
+  const visited = new Set<string>();
+  roots.forEach((root, idx) => {
+    if (idx > 0) {
+      nextSlot += 0.4;
+    }
+    assign(root.id, 0, visited);
+  });
+
+  const contentWidth = Math.max(1, nextSlot - 1) * X_STEP + PAD_X * 2;
+  const width = Math.max(600, Math.ceil(contentWidth));
+  const height = Math.max(320, (maxDepth + 1) * Y_STEP + PAD_Y);
+
+  if (contentWidth < width) {
+    const offsetX = (width - contentWidth) / 2;
+    for (const [id, pos] of positions.entries()) {
+      positions.set(id, { x: pos.x + offsetX, y: pos.y });
+    }
+  }
+
+  return { positions, width, height };
+}
+
 function generateSteps(text: string, manualFreqs: Record<string, number>): HuffmanStep[] {
   const steps: HuffmanStep[] = [];
   let stepIndex = 0;
@@ -987,69 +1061,118 @@ export default function HuffmanCodingPage() {
               </div>
             </div>
 
-            <div className="mt-4 max-h-80 overflow-y-auto">
-              <svg
-                className="w-full"
-                viewBox="0 0 600 400"
-                preserveAspectRatio="xMidYMid meet"
-              >
-                {currentStep?.edges?.map((edge) => (
-                  <line
-                    key={`${edge.parentId}-${edge.childId}`}
-                    x1={300}
-                    y1={50}
-                    x2={300}
-                    y2={100}
-                    stroke="#D8CCA3"
-                    strokeWidth={2}
-                    marker-end="url(#arrowhead)"
-                  />
-                ))}
-                {currentStep?.nodes?.map((node) => (
-                  <g key={node.id}>
-                    <circle
-                      cx={300}
-                      cy={50 + (node.sequenceNumber % 5) * 60}
-                      r={20}
-                      fill={
-                        currentStep?.currentParent?.id === node.id
-                          ? "#7D8F3B"
-                          : currentStep?.currentExtracted &&
-                            (node.id === currentStep.currentExtracted.left.id ||
-                              node.id === currentStep.currentExtracted.right.id)
-                          ? "#AAB76A"
-                          : "#F7F1DD"
-                      }
-                      stroke="#4B5320"
-                      strokeWidth={2}
-                    />
-                    <text
-                      x={300}
-                      y={50 + (node.sequenceNumber % 5) * 60 + 5}
-                      textAnchor="middle"
-                      fontSize={12}
-                      fontWeight="bold"
-                      fill="#4B5320"
-                    >
-                      {node.char ?? "•"}
-                    </text>
-                    <text
-                      x={300}
-                      y={50 + (node.sequenceNumber % 5) * 60 + 20}
-                      textAnchor="middle"
-                      fontSize={10}
-                      fill="#556B2F"
-                    >
-                      {node.frequency}
-                    </text>
-                  </g>
-                ))}
-                <defs>
-                  <marker id="arrowhead" markerWidth={10} markerHeight={7} refX={0} refY={3.5} orient="auto">
-                    <polygon points="0 0, 10 3.5, 0 7" fill="#4B5320" />
-                  </marker>
-                </defs>
-              </svg>
+            <div className="mt-4 max-h-96 overflow-auto rounded-xl border border-[#D8CCA3]/60 bg-[#F1E8C7]/50 p-2">
+              {(() => {
+                const { positions, width, height } = computeHuffmanTreeLayout(
+                  currentStep?.nodes ?? [],
+                  currentStep?.edges ?? []
+                );
+                const nodeRadius = 20;
+                return (
+                  <svg
+                    className="mx-auto block"
+                    width={width}
+                    height={height}
+                    viewBox={`0 0 ${width} ${height}`}
+                    preserveAspectRatio="xMidYMid meet"
+                  >
+                    <defs>
+                      <marker
+                        id="arrowhead"
+                        markerWidth={8}
+                        markerHeight={6}
+                        refX={7}
+                        refY={3}
+                        orient="auto"
+                      >
+                        <polygon points="0 0, 8 3, 0 6" fill="#4B5320" />
+                      </marker>
+                    </defs>
+                    {currentStep?.edges?.map((edge) => {
+                      const parentPos = positions.get(edge.parentId);
+                      const childPos = positions.get(edge.childId);
+                      if (!parentPos || !childPos) return null;
+
+                      const dx = childPos.x - parentPos.x;
+                      const dy = childPos.y - parentPos.y;
+                      const dist = Math.hypot(dx, dy) || 1;
+                      const x1 = parentPos.x + (dx / dist) * nodeRadius;
+                      const y1 = parentPos.y + (dy / dist) * nodeRadius;
+                      const x2 = childPos.x - (dx / dist) * (nodeRadius + 4);
+                      const y2 = childPos.y - (dy / dist) * (nodeRadius + 4);
+                      const midX = (x1 + x2) / 2 + (edge.bit === "0" ? -10 : 10);
+                      const midY = (y1 + y2) / 2;
+
+                      return (
+                        <g key={`${edge.parentId}-${edge.childId}`}>
+                          <line
+                            x1={x1}
+                            y1={y1}
+                            x2={x2}
+                            y2={y2}
+                            stroke="#556B2F"
+                            strokeWidth={2}
+                            markerEnd="url(#arrowhead)"
+                          />
+                          <text
+                            x={midX}
+                            y={midY}
+                            textAnchor="middle"
+                            fontSize={10}
+                            fontWeight="bold"
+                            fill="#4B5320"
+                          >
+                            {edge.bit}
+                          </text>
+                        </g>
+                      );
+                    })}
+                    {currentStep?.nodes?.map((node) => {
+                      const pos = positions.get(node.id);
+                      if (!pos) return null;
+                      return (
+                        <g key={node.id}>
+                          <circle
+                            cx={pos.x}
+                            cy={pos.y}
+                            r={nodeRadius}
+                            fill={
+                              currentStep?.currentParent?.id === node.id
+                                ? "#7D8F3B"
+                                : currentStep?.currentExtracted &&
+                                  (node.id === currentStep.currentExtracted.left.id ||
+                                    node.id === currentStep.currentExtracted.right.id)
+                                ? "#AAB76A"
+                                : "#F7F1DD"
+                            }
+                            stroke="#4B5320"
+                            strokeWidth={2}
+                          />
+                          <text
+                            x={pos.x}
+                            y={pos.y + 4}
+                            textAnchor="middle"
+                            fontSize={12}
+                            fontWeight="bold"
+                            fill="#4B5320"
+                          >
+                            {node.char ?? "•"}
+                          </text>
+                          <text
+                            x={pos.x}
+                            y={pos.y + nodeRadius + 13}
+                            textAnchor="middle"
+                            fontSize={10}
+                            fill="#556B2F"
+                          >
+                            {node.frequency}
+                          </text>
+                        </g>
+                      );
+                    })}
+                  </svg>
+                );
+              })()}
             </div>
           </div>
 
@@ -1131,11 +1254,11 @@ export default function HuffmanCodingPage() {
           <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
             <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
             <div className="mt-3 space-y-1 font-mono text-sm leading-6 text-[#F7F1DD]/95">
-              {pseudocode.map((line) => {
+              {pseudocode.map((line, index) => {
                 const isActive = currentStep?.pseudocodeLine === line;
                 return (
                   <p
-                    key={line}
+                    key={`pseudocode-${index}`}
                     className={cn(
                       "px-2 py-1 rounded",
                       isActive ? "bg-[#AAB76A] text-[#4B5320] font-bold" : "bg-transparent text-[#F7F1DD]/90"

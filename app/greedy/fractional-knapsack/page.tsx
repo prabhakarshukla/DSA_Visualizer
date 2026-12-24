@@ -421,9 +421,19 @@ function generateSteps(items: KnapsackItem[], capacity: number): KnapsackStep[] 
   return steps;
 }
 
+function formatItemId(index: number): string {
+  return index < 26 ? String.fromCharCode(65 + index) : `Item${index + 1}`;
+}
+
 export default function FractionalKnapsackPage() {
   const [items, setItems] = useState<KnapsackItem[]>(defaultItems);
+  const [rawItemsInput, setRawItemsInput] = useState<string>(() =>
+    defaultItems.map((it) => `${it.value}:${it.weight}`).join(", ")
+  );
   const [capacity, setCapacity] = useState<number>(50);
+  const [rawCapacityInput, setRawCapacityInput] = useState<string>("50");
+  const [inputError, setInputError] = useState<string | null>(null);
+  const [capacityError, setCapacityError] = useState<string | null>(null);
   const [algorithmState, setAlgorithmState] = useState<AlgorithmState>("idle");
   const [speed, setSpeed] = useState<"slow" | "medium" | "fast">("medium");
   const [steps, setSteps] = useState<KnapsackStep[]>([]);
@@ -475,17 +485,26 @@ export default function FractionalKnapsackPage() {
     const count = 4 + Math.floor(pseudoRandom(Date.now()) * 4); // 4-7 items
     const newItems: KnapsackItem[] = [];
     for (let i = 0; i < count; i += 1) {
-      const id = String.fromCharCode(65 + i);
+      const id = formatItemId(i);
       const value = 10 + Math.floor(pseudoRandom(i * 7 + 1) * 90); // 10-100
       const weight = 1 + Math.floor(pseudoRandom(i * 13 + 2) * 30); // 1-30
-      newItems.push({ id, value, weight, ratio: weight === 0 ? Infinity : value / weight });
+      newItems.push({ id, value, weight, ratio: value / weight });
     }
+    const nextCapacity = 30 + Math.floor(pseudoRandom(Date.now() + 1) * 40); // 30-70
     setItems(newItems);
-    setCapacity(30 + Math.floor(pseudoRandom(Date.now() + 1) * 40)); // 30-70
+    setRawItemsInput(newItems.map((it) => `${it.value}:${it.weight}`).join(", "));
+    setCapacity(nextCapacity);
+    setRawCapacityInput(String(nextCapacity));
+    setInputError(null);
+    setCapacityError(null);
     resetVisualizer();
   }, [isLocked, resetVisualizer]);
 
   const handleRun = useCallback(async () => {
+    if (inputError || capacityError) {
+      setResultMessage(inputError || capacityError);
+      return;
+    }
     if (items.length === 0) {
       setResultMessage("No items to process. Add items first.");
       return;
@@ -601,40 +620,64 @@ export default function FractionalKnapsackPage() {
 
   const handleItemInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const raw = event.target.value;
-    if (raw === "") {
+    setRawItemsInput(raw);
+    if (raw.trim() === "") {
       setItems([]);
+      setInputError("Add at least one item (e.g. 60:10, 100:20).");
+      resetVisualizer();
       return;
     }
     const parts = raw.split(",").map((s) => s.trim()).filter((s) => s !== "");
     try {
       const newItems: KnapsackItem[] = parts.map((part, i) => {
-        const [valueStr, weightStr] = part.split(":").map((s) => s.trim());
+        const segments = part.split(":").map((s) => s.trim());
+        if (segments.length !== 2) {
+          throw new Error(`Invalid item "${part}". Expected value:weight.`);
+        }
+        const [valueStr, weightStr] = segments;
         const value = Number(valueStr);
         const weight = Number(weightStr);
-        if (Number.isNaN(value) || Number.isNaN(weight)) {
-          throw new Error(`Invalid item: ${part}`);
+        if (valueStr === "" || weightStr === "" || Number.isNaN(value) || Number.isNaN(weight)) {
+          throw new Error(`Invalid item "${part}". Expected value:weight.`);
         }
-        if (weight < 0) {
-          throw new Error(`Invalid item: ${part} has negative weight`);
+        if (!Number.isFinite(value) || value < 0) {
+          throw new Error(`Item "${part}" must have a non-negative value.`);
+        }
+        if (!Number.isFinite(weight) || weight <= 0) {
+          throw new Error(`Item "${part}" must have a strictly positive weight.`);
         }
         return {
-          id: String.fromCharCode(65 + i),
+          id: formatItemId(i),
           value,
           weight,
-          ratio: weight === 0 ? Infinity : value / weight,
+          ratio: value / weight,
         };
       });
       setItems(newItems);
-    } catch {
-      // Invalid input, keep current items
+      setInputError(null);
+      resetVisualizer();
+    } catch (err) {
+      setInputError(
+        err instanceof Error ? err.message : "Invalid item format. Use value:weight."
+      );
     }
   };
 
   const handleCapacityChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const val = Number(event.target.value);
-    if (!Number.isNaN(val)) {
-      setCapacity(val);
+    const raw = event.target.value;
+    setRawCapacityInput(raw);
+    if (raw.trim() === "") {
+      setCapacityError("Capacity is required and must be a positive number.");
+      return;
     }
+    const val = Number(raw);
+    if (!Number.isFinite(val) || val <= 0) {
+      setCapacityError("Capacity must be a positive number.");
+      return;
+    }
+    setCapacity(val);
+    setCapacityError(null);
+    resetVisualizer();
   };
 
   const selectedItems = currentStep?.selectedItems ?? {};
@@ -668,18 +711,22 @@ export default function FractionalKnapsackPage() {
           <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-4">
             <input
               type="text"
-              value={formattedItems.map((it) => `${it.value}:${it.weight}`).join(",")}
+              value={rawItemsInput}
               onChange={handleItemInputChange}
+              disabled={isLocked}
               placeholder="e.g. 60:10, 100:20, 120:30"
-              className="w-full rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] px-4 py-2.5 text-sm text-[#4B5320] outline-none ring-[#AAB76A] transition focus:ring"
+              className="w-full rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] px-4 py-2.5 text-sm text-[#4B5320] outline-none ring-[#AAB76A] transition focus:ring disabled:opacity-60"
               title="Comma-separated value:weight pairs"
             />
             <input
               type="number"
-              value={capacity}
+              min={1}
+              step="any"
+              value={rawCapacityInput}
               onChange={handleCapacityChange}
+              disabled={isLocked}
               placeholder="Capacity"
-              className="w-full rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] px-4 py-2.5 text-sm text-[#4B5320] outline-none ring-[#AAB76A] transition focus:ring"
+              className="w-full rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] px-4 py-2.5 text-sm text-[#4B5320] outline-none ring-[#AAB76A] transition focus:ring disabled:opacity-60"
             />
             <button
               onClick={handleGenerateRandomItems}
@@ -694,6 +741,14 @@ export default function FractionalKnapsackPage() {
               <Shuffle className="mr-1 inline h-4 w-4" /> Random Items
             </button>
           </div>
+          {(inputError || capacityError) && (
+            <div
+              role="alert"
+              className="mt-3 rounded-xl border border-red-300 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700"
+            >
+              {inputError || capacityError}
+            </div>
+          )}
         </section>
 
         <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -786,11 +841,11 @@ export default function FractionalKnapsackPage() {
           <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
             <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
             <div className="mt-3 space-y-1 font-mono text-sm leading-6 text-[#F7F1DD]/95">
-              {pseudocode.map((line) => {
+              {pseudocode.map((line, index) => {
                 const isActive = currentStep?.pseudocodeLine === line;
                 return (
                   <p
-                    key={line}
+                    key={`pseudocode-${index}`}
                     className={cn(
                       "px-2 py-1 rounded",
                       isActive ? "bg-[#AAB76A] text-[#4B5320] font-bold" : "bg-transparent text-[#F7F1DD]/90"

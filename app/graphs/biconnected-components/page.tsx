@@ -842,17 +842,28 @@ export default function BCCPage() {
               {/* Legend */}
               <div className="mt-4 flex flex-wrap gap-4 text-xs text-[#556B2F]">
                 <div className="flex items-center gap-1">
-                  <circle cx={6} cy={6} r={4} fill="#DC2626" /> <span>Articulation point</span>
+                  <svg width={12} height={12} viewBox="0 0 12 12" className="shrink-0" aria-hidden="true">
+                    <circle cx={6} cy={6} r={4} fill="#DC2626" />
+                  </svg>{" "}
+                  <span>Articulation point</span>
                 </div>
                 <div className="flex items-center gap-1">
-                  <rect x={2} y={2} width={8} height={8} fill="#4B5320" stroke="#4B5320" strokeWidth={2} />{" "}
+                  <svg width={12} height={12} viewBox="0 0 12 12" className="shrink-0" aria-hidden="true">
+                    <rect x={2} y={2} width={8} height={8} fill="#4B5320" stroke="#4B5320" strokeWidth={2} />
+                  </svg>{" "}
                   <span>Completed BCC edge</span>
                 </div>
                 <div className="flex items-center gap-1">
-                  <path d="M 2 2 L 8 8 M 8 2 L 2 8" stroke="#556B2F" strokeWidth={2} /> <span>Active edge</span>
+                  <svg width={10} height={10} viewBox="0 0 10 10" className="shrink-0" aria-hidden="true">
+                    <path d="M 2 2 L 8 8 M 8 2 L 2 8" stroke="#556B2F" strokeWidth={2} />
+                  </svg>{" "}
+                  <span>Active edge</span>
                 </div>
                 <div className="flex items-center gap-1">
-                  <circle cx={6} cy={6} r={3} fill="#7D8F3B" /> <span>Edge on stack</span>
+                  <svg width={12} height={12} viewBox="0 0 12 12" className="shrink-0" aria-hidden="true">
+                    <circle cx={6} cy={6} r={3} fill="#7D8F3B" />
+                  </svg>{" "}
+                  <span>Edge on stack</span>
                 </div>
               </div>
             </div>
@@ -1025,14 +1036,14 @@ export default function BCCPage() {
             </div>
 
             {/* Pseudocode */}
-            <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
+            <div className="rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
               <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
               <div className="mt-3 space-y-1 font-mono text-xs leading-5 text-[#F7F1DD]/95">
-                {pseudocode.map((line) => {
+                {pseudocode.map((line, index) => {
                   const isActive = currentStep?.pseudocodeLine === line;
                   return (
                     <p
-                      key={line}
+                      key={`pseudocode-${index}`}
                       className={cn(
                         "px-2 py-1 rounded",
                         isActive ? "bg-[#AAB76A] text-[#4B5320] font-bold" : "bg-transparent text-[#F7F1DD]/90"

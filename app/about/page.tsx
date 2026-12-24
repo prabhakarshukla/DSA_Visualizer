@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { ArrowRight, Code, GraduationCap, Play, Star, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/landing/reveal";
+import { Navbar } from "@/components/landing/navbar";
 
 const GITHUB_URL = "https://github.com/prabhakarshukla/DSA_Visualizer";
 
@@ -59,8 +60,9 @@ function ExternalButton({ children, className }: { children: React.ReactNode; cl
 export default function AboutPage() {
   return (
     <div className="min-h-screen bg-[#F1E8C7] text-[#4B5320]">
+      <Navbar />
       <main className="pb-16">
-        <section className="px-4 py-16 sm:px-6 lg:px-8">
+        <section className="px-4 pt-28 pb-16 sm:px-6 lg:px-8">
           <div className="mx-auto w-full max-w-6xl">
             <Link href="/" className="inline-flex items-center text-sm font-medium text-[#556B2F] hover:text-[#4B5320] mb-6 block">
               &larr; Back to homepage

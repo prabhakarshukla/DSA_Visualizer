@@ -583,7 +583,7 @@ export default function BinarySearchPage() {
                 const isActive = currentStep?.pseudocodeLine === line;
                 return (
                   <p
-                    key={line}
+                    key={`pseudocode-${index}`}
                     className={cn(
                       "px-2 py-1 rounded",
                       isActive

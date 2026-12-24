@@ -246,7 +246,7 @@ function generateSteps(text: string, pattern: string): KMPStep[] {
     return steps;
   }
 
-  // Phase A: Build LPS array
+  // Initial state
   addStep({
     text,
     pattern,
@@ -260,11 +260,12 @@ function generateSteps(text: string, pattern: string): KMPStep[] {
     totalComparisons: 0,
     matches: 0,
     phase: "preprocessing-lps",
-    explanation: `Building LPS array for pattern "${pattern}".`,
+    explanation: `Starting KMP search. Text length=${n}, pattern length=${m}.`,
     pseudocodeLine: pseudocodeLineByStep[0],
     result: "running",
   });
 
+  // Preprocess pattern: build LPS array
   const lps = computeLPS(pattern);
 
   // Record LPS construction steps
@@ -654,11 +655,17 @@ export default function KMPPage() {
     }
 
     // Mark pattern alignment under text at searchI - patternIndex
-    const currentStepStart = currentStep.textIndex !== null && currentStep.patternIndex !== null ? currentStep.textIndex - currentStep.patternIndex : null;
+    const currentStepStart =
+      currentStep !== null &&
+      currentStep.textIndex !== null &&
+      currentStep.patternIndex !== null
+        ? currentStep.textIndex - currentStep.patternIndex
+        : null;
     if (currentStepStart !== null) {
       for (let j = 0; j < pattern.length; j += 1) {
         const textIdx = currentStepStart + j;
         if (textIdx >= 0 && textIdx < text.length) {
+          // Don't overwrite found/eliminated/active states
           if (!textCellStates[textIdx]) {
             textCellStates[textIdx] = "comparing";
           }
@@ -679,9 +686,9 @@ export default function KMPPage() {
             KMP String Matching
           </h1>
           <p className="mt-3 max-w-3xl text-[#556B2F]">
-            Knuth–Morris–Pratt string matching: precomputes an LPS (Longest Proper Prefix
-            which is also Suffix) array to skip ahead on mismatches without re-examining
-            text characters. Reports every occurrence, including overlapping matches.
+            Knuth–Morris–Pratt string matching: precomputes an LPS (Longest Proper Prefix which
+            is also Suffix) array to skip ahead on mismatches without re-examining text
+            characters. Reports every occurrence, including overlapping matches.
           </p>
 
           <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-4">
@@ -922,11 +929,11 @@ export default function KMPPage() {
           <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
             <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
             <div className="mt-3 space-y-1 font-mono text-sm leading-6 text-[#F7F1DD]/95">
-              {pseudocode.map((line) => {
+              {pseudocode.map((line, index) => {
                 const isActive = currentStep?.pseudocodeLine === line;
                 return (
                   <p
-                    key={line}
+                    key={`pseudocode-${index}`}
                     className={cn(
                       "px-2 py-1 rounded",
                       isActive ? "bg-[#AAB76A] text-[#4B5320] font-bold" : "bg-transparent text-[#F7F1DD]/90"
