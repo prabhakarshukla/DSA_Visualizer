@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Plus, RefreshCcw, RotateCcw, Shuffle, Trash2, Zap } from "lucide-react";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { Shuffle } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
-import { GraphCard } from "@/components/graph-engine";
 import { ArrayCanvas } from "@/components/array-visualizer";
 import { cn } from "@/lib/utils";
 
@@ -359,7 +358,7 @@ export default function SelectionSortPage() {
     }
 
     setAlgorithmState("idle");
-  }, [array, isLocked, speed, resetVisualizer]);
+  }, [array, speed]);
 
   const handlePause = useCallback(() => {
     if (algorithmState === "running") {
@@ -407,7 +406,7 @@ export default function SelectionSortPage() {
     setPasses(step.pass);
     setAlgorithmState("idle");
     setResultMessage(null);
-  }, [steps, currentStepIndex]);
+  }, [steps, currentStepIndex, algorithmState]);
 
   const handleReset = useCallback(() => {
     resetVisualizer();

@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Plus, RefreshCcw, RotateCcw, Search, Shuffle, Trash2, Zap } from "lucide-react";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { Shuffle } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
-import { GraphCard } from "@/components/graph-engine";
 import { ArrayCanvas } from "@/components/array-visualizer";
 import { cn } from "@/lib/utils";
 
@@ -278,7 +277,7 @@ export default function LinearSearchPage() {
     setAlgorithmState("idle");
     setResultMessage(null);
     setComparisons(nextIndex + 1);
-  }, [steps, currentStepIndex]);
+  }, [steps, currentStepIndex, algorithmState]);
 
   const handleReset = useCallback(() => {
     resetVisualizer();

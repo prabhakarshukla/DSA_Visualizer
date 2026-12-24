@@ -5,7 +5,6 @@ import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
 import { cn } from "@/lib/utils";
-import { pseudoRandom } from "@/lib/utils";
 import type { CellState } from "@/components/array-visualizer/types";
 
 const defaultN = 5;
@@ -687,7 +686,7 @@ export default function KnightsTourPage() {
     setCurrentMove(step.currentMove);
     setAlgorithmState("idle");
     setResultMessage(null);
-  }, [steps, currentStepIndex]);
+  }, [steps, currentStepIndex, algorithmState]);
 
   const handleReset = useCallback(() => {
     resetVisualizer();

@@ -15,7 +15,6 @@ import {
   Shuffle,
   SkipBack,
   SkipForward,
-  Trash2,
   Zap,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";

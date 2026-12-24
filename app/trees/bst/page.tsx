@@ -579,7 +579,7 @@ export default function BstPage() {
               <div className="mb-3 rounded-xl border border-[#D8CCA3] bg-[#F7F1DD] px-3 py-2">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">BST Decision Path</p>
                 <ul className="mt-1 space-y-1 text-sm text-[#4B5320]">
-                  {comparisonLog.length === 0 ? <li>-</li> : comparisonLog.map((line) => <li key={line}>{line}</li>)}
+                  {comparisonLog.length === 0 ? <li>-</li> : comparisonLog.map((line, idx) => <li key={`log-${idx}`}>{line}</li>)}
                 </ul>
               </div>
               <div className="relative w-full overflow-x-auto" style={{ minHeight: `${treeHeight}px` }}>

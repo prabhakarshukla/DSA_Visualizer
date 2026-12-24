@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 const GITHUB_PROFILE_URL = "https://github.com/prabhakarshukla";
 const GITHUB_REPO_URL = "https://github.com/prabhakarshukla/DSA_Visualizer";
 
@@ -8,7 +6,6 @@ export function Footer() {
     <footer className="border-t border-border px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-6 border-b border-border pb-8">
-          {/* Left: Brand */}
           <div className="flex items-center gap-2.5">
             <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -22,7 +19,6 @@ export function Footer() {
             </span>
           </div>
 
-          {/* Right: Contact + Contribute */}
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-end gap-4">
             <div className="flex flex-col gap-2">
               <a
@@ -59,7 +55,6 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Bottom: Copyright */}
         <div className="mt-8 flex items-center justify-between gap-3 border-t border-border pt-6 sm:flex-row">
           <p className="text-sm text-muted-foreground">
             © 2026 DSA Visualizer

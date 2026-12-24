@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowRight,
   Plus,
   Trash2,
   Settings,
@@ -14,17 +13,13 @@ import {
   ChevronDown,
   ChevronUp,
   Layers,
-  BookOpen,
-  AlertTriangle,
-  TrendingUp,
   SkipBack,
   SkipForward,
-  Save,
   Upload,
   Zap,
 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
-import { GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, EDGE_STROKE_WIDTH_SELECTED, EDGE_STROKE_WIDTH_MST, EDGE_STROKE_WIDTH_CYCLE } from "@/components/graph-engine";
+import { GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, EDGE_STROKE_WIDTH_MST, EDGE_STROKE_WIDTH_CYCLE } from "@/components/graph-engine";
 import { pseudoRandom } from "@/lib/utils";
 
 type GraphNode = {

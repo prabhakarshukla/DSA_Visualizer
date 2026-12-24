@@ -1,15 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { Plus, RefreshCcw, RotateCcw, Shuffle, Trash2, Zap } from "lucide-react";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { Plus, RefreshCcw, Shuffle } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
-import { GraphCard } from "@/components/graph-engine";
 import { ItemBarCanvas } from "@/components/item-bar-canvas";
 import type { CellState } from "@/components/array-visualizer/types";
-import { cn } from "@/lib/utils";
-import { pseudoRandom } from "@/lib/utils";
+import { cn, pseudoRandom } from "@/lib/utils";
 
 const defaultItems: KnapsackItem[] = [
   { id: "A", value: 60, weight: 10, ratio: 6 },
@@ -561,7 +559,7 @@ export default function FractionalKnapsackPage() {
     }
 
     setAlgorithmState("idle");
-  }, [items, capacity, isLocked, speed, resetVisualizer]);
+  }, [items, capacity, isLocked, speed, resetVisualizer, inputError, capacityError]);
 
   const handlePause = useCallback(() => {
     if (algorithmState === "running") {
@@ -612,7 +610,7 @@ export default function FractionalKnapsackPage() {
     setFractionTaken(step.fractionTaken);
     setAlgorithmState("idle");
     setResultMessage(null);
-  }, [steps, currentStepIndex]);
+  }, [steps, currentStepIndex, algorithmState]);
 
   const handleReset = useCallback(() => {
     resetVisualizer();
@@ -682,15 +680,6 @@ export default function FractionalKnapsackPage() {
 
   const selectedItems = currentStep?.selectedItems ?? {};
   const utilization = capacity > 0 ? ((knapsackWeight / capacity) * 100).toFixed(1) : "0.0";
-
-  const formattedItems = useMemo(
-    () =>
-      items.map((item) => ({
-        ...item,
-        ratio: item.weight === 0 ? Infinity : item.value / item.weight,
-      })),
-    [items]
-  );
 
   return (
     <main className="min-h-screen bg-[#F1E8C7] px-4 py-10 text-[#4B5320] sm:px-6 lg:px-8">

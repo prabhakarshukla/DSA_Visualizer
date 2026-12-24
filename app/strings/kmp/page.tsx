@@ -1,14 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { Play, RefreshCcw, RotateCcw, Shuffle, Trash2, Zap } from "lucide-react";
+import { Play, RefreshCcw } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
 import { cn } from "@/lib/utils";
 import type { CellState } from "@/components/array-visualizer/types";
-import { CELL_STATE_COLORS } from "@/components/array-visualizer/types";
 
 const MAX_TEXT_LEN = 60;
 const MAX_PATTERN_LEN = 20;
@@ -613,7 +611,7 @@ export default function KMPPage() {
     setTotalComparisons(step.totalComparisons);
     setMatches(step.matches);
     setAlgorithmState("idle");
-  }, [steps, currentStepIndex]);
+  }, [steps, currentStepIndex, algorithmState]);
 
   const handleReset = useCallback(() => {
     resetVisualizer();

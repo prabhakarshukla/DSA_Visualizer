@@ -22,13 +22,10 @@ export function ItemBarCanvas<T>({
   items,
   getLabel,
   getValue,
-  getMaxValue,
   cellStates,
   className = "",
   emptyState,
 }: ItemBarCanvasProps<T>) {
-  const maxValue = getMaxValue();
-
   if (items.length === 0) {
     return emptyState ?? <p className="text-sm text-[#556B2F]">No items.</p>;
   }

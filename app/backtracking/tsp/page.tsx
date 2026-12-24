@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Plus, RefreshCcw, RotateCcw, Shuffle, Trash2, Zap } from "lucide-react";
+import { Shuffle } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
@@ -746,7 +746,7 @@ export default function TspPage() {
     setBestCost(step.bestCost === Infinity ? Infinity : step.bestCost);
     setAlgorithmState("idle");
     setResultMessage(null);
-  }, [steps, currentStepIndex]);
+  }, [steps, currentStepIndex, algorithmState]);
 
   const handleReset = useCallback(() => {
     resetVisualizer();

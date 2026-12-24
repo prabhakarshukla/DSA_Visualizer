@@ -1,17 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { Play, RefreshCcw, RotateCcw, Shuffle, Trash2, Zap, Circle } from "lucide-react";
+import { Play, RefreshCcw, RotateCcw, Zap, Circle } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 
-import { AlgorithmControls } from "@/components/algorithm-controls";
 import { cn } from "@/lib/utils";
-import type { CellState } from "@/components/array-visualizer/types";
-import { CELL_STATE_COLORS } from "@/components/array-visualizer/types";
 
 const MAX_NODES = 12;
-const MAX_EDGES = 18;
 
 type GraphNode = {
   id: number;
@@ -577,7 +572,7 @@ export default function BCCPage() {
     const nextIndex = Math.max(currentStepIndex - 1, 0);
     setCurrentStepIndex(nextIndex);
     setAlgorithmState("idle");
-  }, [steps, currentStepIndex]);
+  }, [steps, currentStepIndex, algorithmState]);
 
   const handleReset = useCallback(() => {
     resetVisualizer();
@@ -751,7 +746,6 @@ export default function BCCPage() {
                     const unit = { x: dx / distance, y: dy / distance };
                     const start = { x: fromNode.x + unit.x * 20, y: fromNode.y + unit.y * 20 };
                     const end = { x: toNode.x - unit.x * 20, y: toNode.y - unit.y * 20 };
-                    const angle = Math.atan2(end.y - start.y, end.x - start.x);
 
                     const arrowLength = 8;
                     const arrowWidth = 6;

@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Plus, RotateCcw, Shuffle, Trash2, Zap } from "lucide-react";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { Shuffle } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
 import { ArrayCanvas } from "@/components/array-visualizer";
@@ -515,7 +515,7 @@ export default function BucketSortPage() {
     }
 
     setAlgorithmState("idle");
-  }, [array, isLocked, speed, resetVisualizer]);
+  }, [array, speed]);
 
   const handlePause = useCallback(() => {
     if (algorithmState === "running") {
@@ -565,7 +565,7 @@ export default function BucketSortPage() {
     setBucketsUsed(step.bucketsUsed);
     setAlgorithmState("idle");
     setResultMessage(null);
-  }, [steps, currentStepIndex]);
+  }, [steps, currentStepIndex, algorithmState]);
 
   const handleReset = useCallback(() => {
     resetVisualizer();

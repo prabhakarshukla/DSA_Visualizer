@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { Navbar } from "@/components/landing/navbar";
-import { motion } from "framer-motion";
-import { CheckCircle2, Code2, Database } from "lucide-react";
+import { Database } from "lucide-react";
 import type { ReactNode } from "react";
 import { VisualizerCard } from "@/components/visualizer-card";
 

@@ -42,44 +42,45 @@ function SortingBars() {
   )
 }
 
+const MINI_GRAPH_NODES = [
+  { id: 0, x: 26, y: 22 },
+  { id: 1, x: 78, y: 30 },
+  { id: 2, x: 18, y: 70 },
+  { id: 3, x: 60, y: 74 },
+  { id: 4, x: 96, y: 66 },
+]
+const MINI_GRAPH_EDGES = [
+  [0, 1],
+  [0, 2],
+  [1, 3],
+  [2, 3],
+  [1, 4],
+  [3, 4],
+]
+
 /* Mini graph with traversal pulse */
 function MiniGraph() {
-  const nodes = [
-    { id: 0, x: 26, y: 22 },
-    { id: 1, x: 78, y: 30 },
-    { id: 2, x: 18, y: 70 },
-    { id: 3, x: 60, y: 74 },
-    { id: 4, x: 96, y: 66 },
-  ]
-  const edges = [
-    [0, 1],
-    [0, 2],
-    [1, 3],
-    [2, 3],
-    [1, 4],
-    [3, 4],
-  ]
   const [visited, setVisited] = useState(0)
   useEffect(() => {
-    const id = setInterval(() => setVisited((v) => (v + 1) % (nodes.length + 1)), 800)
+    const id = setInterval(() => setVisited((v) => (v + 1) % (MINI_GRAPH_NODES.length + 1)), 800)
     return () => clearInterval(id)
   }, [])
 
   return (
     <svg viewBox="0 0 110 92" className="h-28 w-full">
-      {edges.map(([a, b], i) => (
+      {MINI_GRAPH_EDGES.map(([a, b], i) => (
         <line
           key={i}
-          x1={nodes[a].x}
-          y1={nodes[a].y}
-          x2={nodes[b].x}
-          y2={nodes[b].y}
+          x1={MINI_GRAPH_NODES[a].x}
+          y1={MINI_GRAPH_NODES[a].y}
+          x2={MINI_GRAPH_NODES[b].x}
+          y2={MINI_GRAPH_NODES[b].y}
           stroke="var(--primary)"
           strokeOpacity={0.3}
           strokeWidth={1.5}
         />
       ))}
-      {nodes.map((n) => {
+      {MINI_GRAPH_NODES.map((n) => {
         const on = n.id < visited
         return (
           <g key={n.id}>
@@ -110,16 +111,17 @@ function MiniGraph() {
   )
 }
 
+const ARRAY_ROW_ITEMS = [12, 7, 25, 9, 18, 3]
+
 function ArrayRow() {
-  const items = [12, 7, 25, 9, 18, 3]
   const [hot, setHot] = useState(0)
   useEffect(() => {
-    const id = setInterval(() => setHot((h) => (h + 1) % items.length), 600)
+    const id = setInterval(() => setHot((h) => (h + 1) % ARRAY_ROW_ITEMS.length), 600)
     return () => clearInterval(id)
   }, [])
   return (
     <div className="flex items-center gap-1.5">
-      {items.map((v, i) => (
+      {ARRAY_ROW_ITEMS.map((v, i) => (
         <motion.div
           key={i}
           animate={{ y: i === hot ? -6 : 0 }}

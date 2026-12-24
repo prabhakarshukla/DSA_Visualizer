@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Plus, RefreshCcw, RotateCcw, Shuffle, Trash2, Zap } from "lucide-react";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { Shuffle } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
 import { cn } from "@/lib/utils";
@@ -446,7 +446,7 @@ export default function NQueensPage() {
     setSolutionsFound(step.solutionsFound);
     setAlgorithmState("idle");
     setResultMessage(null);
-  }, [steps, currentStepIndex]);
+  }, [steps, currentStepIndex, algorithmState]);
 
   const handleReset = useCallback(() => {
     resetVisualizer();

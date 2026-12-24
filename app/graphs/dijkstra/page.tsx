@@ -3,22 +3,10 @@
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowRight,
-  Plus,
-  Trash2,
-  Settings,
-  RotateCcw,
-  Play,
-  Pause,
-  Zap,
-  Download,
   ChevronDown,
   ChevronUp,
-  Activity,
   Layers,
-  BookOpen,
   AlertTriangle,
-  TrendingUp,
 } from "lucide-react";
 import { useState, useMemo, useRef } from "react";
 import { ControlsPanel, GraphCanvas, GraphControls, GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, EDGE_STROKE_WIDTH_SELECTED, EDGE_STROKE_WIDTH_PATH, generateNodePosition } from "@/components/graph-engine";

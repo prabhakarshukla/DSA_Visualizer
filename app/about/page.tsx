@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "motion/react";
-import { ArrowRight, Code, GraduationCap, Play, Star, Users } from "lucide-react";
+import { GraduationCap, Play, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/landing/reveal";
 import { Navbar } from "@/components/landing/navbar";

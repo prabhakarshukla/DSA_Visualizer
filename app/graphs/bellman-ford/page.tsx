@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle, Info, Pause, Play, Plus, RotateCcw, Shuffle, Trash2, Zap, Download, AlertTriangle, Activity, Layers, ChevronRight } from "lucide-react";
+import { Pause, Play, Plus, RotateCcw, Shuffle, Trash2, Zap, Download, ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, generateNodePosition } from "@/components/graph-engine";
 import { pseudoRandom } from "@/lib/utils";

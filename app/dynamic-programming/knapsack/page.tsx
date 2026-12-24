@@ -1,16 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { Plus, RefreshCcw, RotateCcw, Shuffle, Trash2, Zap } from "lucide-react";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { Plus, Shuffle } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
-import { ArrayCanvas } from "@/components/array-visualizer";
-import { GraphCard } from "@/components/graph-engine";
-import { ItemBarCanvas } from "@/components/item-bar-canvas";
 import type { CellState } from "@/components/array-visualizer/types";
-import { cn } from "@/lib/utils";
-import { pseudoRandom } from "@/lib/utils";
+import { cn, pseudoRandom } from "@/lib/utils";
 
 const defaultItems: KnapsackItem[] = [
   { id: "A", value: 60, weight: 10 },
@@ -688,7 +684,7 @@ export default function KnapsackPage() {
     }
 
     setAlgorithmState("idle");
-  }, [items, capacity, isLocked, speed, resetVisualizer]);
+  }, [items, capacity, isLocked, speed, resetVisualizer, inputError, capacityError]);
 
   const handlePause = useCallback(() => {
     if (algorithmState === "running") {

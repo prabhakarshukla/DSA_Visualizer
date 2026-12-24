@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowRight,
   Plus,
   Trash2,
   Settings,
@@ -14,12 +13,8 @@ import {
   ChevronDown,
   ChevronUp,
   Layers,
-  BookOpen,
-  AlertTriangle,
-  TrendingUp,
   SkipBack,
   SkipForward,
-  Save,
   Upload,
   Zap,
 } from "lucide-react";

@@ -1,60 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { getUserProgressRecords } from "@/lib/progress/server";
 import { isValidAlgorithmSlug } from "@/lib/progress/algorithms";
 
 export async function GET() {
-  if (!isSupabaseConfigured()) {
-    return NextResponse.json(
-      { authenticated: false, records: [], error: "Supabase Auth is not configured." },
-      { status: 200 }
-    );
-  }
-
-  try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return NextResponse.json(
-        { authenticated: false, records: [], error: null },
-        { status: 200 }
-      );
-    }
-
-    const { data, error } = await supabase
-      .from("user_algorithm_progress")
-      .select("algorithm_slug, is_completed, completed_at, updated_at")
-      .eq("user_id", user.id);
-
-    if (error) {
-      return NextResponse.json(
-        {
-          authenticated: true,
-          records: [],
-          error: error.message || "Failed to load progress records.",
-        },
-        { status: 500 }
-      );
-    }
-
-    return NextResponse.json(
-      { authenticated: true, records: data ?? [], error: null },
-      { status: 200 }
-    );
-  } catch {
-    return NextResponse.json(
-      {
-        authenticated: false,
-        records: [],
-        error: "Unable to load progress records.",
-      },
-      { status: 500 }
-    );
-  }
+  const result = await getUserProgressRecords();
+  const status = result.error ? 500 : 200;
+  return NextResponse.json(result, { status });
 }
 
 export async function POST(request: NextRequest) {

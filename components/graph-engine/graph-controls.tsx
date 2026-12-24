@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Pause, Play, RotateCcw, Shuffle, SkipBack, SkipForward, Trash2, Zap } from "lucide-react";
+import { Pause, Play, RotateCcw, Shuffle, SkipBack, SkipForward, Trash2 } from "lucide-react";
 
 type SpeedLevel = "slow" | "medium" | "fast";
 

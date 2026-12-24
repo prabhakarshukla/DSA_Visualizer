@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { Play, Plus, RefreshCcw, RotateCcw, Shuffle, Trash2, Zap } from "lucide-react";
+import { Play, RefreshCcw } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
@@ -432,7 +431,7 @@ export default function BruteForcePage() {
     setComparisons(step.comparisons);
     setMatches(step.matches);
     setAlgorithmState("idle");
-  }, [steps, currentStepIndex]);
+  }, [steps, currentStepIndex, algorithmState]);
 
   const handleReset = useCallback(() => {
     resetVisualizer();

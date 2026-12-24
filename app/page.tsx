@@ -9,35 +9,9 @@ import { Faq } from "@/components/landing/faq";
 import { FinalCta } from "@/components/landing/final-cta";
 import { Footer } from "@/components/landing/footer";
 import { VisualizerCard } from "@/components/visualizer-card";
+import { AlgorithmIcon } from "@/components/algorithm-icon";
 import { ALGORITHM_COUNT, groupAlgorithmsByCategory } from "@/lib/data";
-import {
-  BarChart3,
-  Boxes,
-  List,
-  Unplug,
-  ArrowRight,
-  GitBranch,
-  Network,
-  ChartColumnIncreasing,
-  RefreshCcw,
-  Play,
-  Zap,
-  Shuffle,
-  Route,
-  TrendingUp,
-  Share2,
-  CheckCircle2,
-  SortAsc,
-  Clock,
-  Search as SearchIcon,
-  Code2,
-  Database,
-  Link2,
-  CircleDot,
-  Repeat2,
-  Layers3,
-  ListOrdered,
-} from "lucide-react";
+import { BarChart3 } from "lucide-react";
 
 const whyItems = [
   {
@@ -71,35 +45,6 @@ const categoryDescriptions: Record<string, string> = {
     "Overlapping subproblems: 0/1 knapsack with bottom-up DP.",
   Backtracking:
     "Incremental candidates with backtracking: N-Queens, TSP, and 15-Puzzle.",
-};
-
-const ICON_MAP: Record<string, React.ComponentType<React.SVGProps<SVGSVGElement>>> = {
-  ArrowRight,
-  Boxes,
-  CircleDot,
-  Clock,
-  Code2,
-  Database,
-  Link2,
-  List,
-  ListOrdered,
-  Layers3,
-  Network,
-  Play,
-  RefreshCcw,
-  Route,
-  Search: SearchIcon,
-  Share2,
-  SortAsc,
-  TrendingUp,
-  Unplug,
-  Zap,
-};
-
-const renderIcon = (name: string) => {
-  const Comp = ICON_MAP[name];
-  if (!Comp) return <span>▭</span>;
-  return <Comp className="h-4 w-4" />;
 };
 
 export default function Home() {
@@ -154,7 +99,7 @@ export default function Home() {
                         subtitle={algo.description}
                         href={algo.href}
                         status={algo.status}
-                        icon={renderIcon(algo.icon)}
+                        icon={<AlgorithmIcon name={algo.icon} />}
                       />
                     ))}
                   </div>

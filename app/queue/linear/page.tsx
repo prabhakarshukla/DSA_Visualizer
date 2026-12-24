@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertTriangle, ArrowDown, ArrowRight, Eye, RotateCcw } from "lucide-react";
+import { AlertTriangle, ArrowDown, Eye, RotateCcw } from "lucide-react";
 import { useMemo, useState } from "react";
 
 type OperationKey = "enqueue" | "dequeue" | "peek-front" | "isempty" | "isfull" | "reset" | "idle";

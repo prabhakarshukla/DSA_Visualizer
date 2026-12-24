@@ -121,7 +121,7 @@ export const ALGORITHMS: AlgorithmEntry[] = [
     icon: "ListOrdered",
     preview: ["P1(40) -> P2(20) -> P3(10)"],
   },
-  // Trees (only Binary is Ready; BST, AVL, Heap are marked Planned)
+  // Trees
   {
     id: "trees-binary",
     title: "Binary Tree",

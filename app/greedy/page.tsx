@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { Navbar } from "@/components/landing/navbar";
-import { motion } from "framer-motion";
-import { TrendingUp, CheckCircle2, Clock, Code2 } from "lucide-react";
+import { TrendingUp, Clock, Code2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { VisualizerCard } from "@/components/visualizer-card";
 

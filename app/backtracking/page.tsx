@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { Navbar } from "@/components/landing/navbar";
-import { motion } from "framer-motion";
-import { Database, Code2, RefreshCcw, Play, Zap, Shuffle } from "lucide-react";
+import { RefreshCcw, Play, Zap, Shuffle } from "lucide-react";
 import type { ReactNode } from "react";
 import { VisualizerCard } from "@/components/visualizer-card";
 

@@ -5,56 +5,13 @@ import { motion } from "framer-motion";
 import { ALGORITHMS, ALGORITHM_COUNT, groupAlgorithmsByCategory } from "@/lib/data";
 import { Search as SearchIcon, CheckCircle2, LogIn, Award } from "lucide-react";
 import { Navbar } from "@/components/landing/navbar";
-import {
-  ArrowRight,
-  Boxes,
-  CircleDot,
-  Clock,
-  Code2,
-  Database,
-  Link2,
-  List,
-  ListOrdered,
-  Layers3,
-  Network,
-  Play,
-  RefreshCcw,
-  Route,
-  Share2,
-  SortAsc,
-  TrendingUp,
-  Unplug,
-  Zap,
-} from "lucide-react";
+import { AlgorithmIcon } from "@/components/algorithm-icon";
 import { useCallback, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useProgress } from "@/components/progress/progress-provider";
 import { calculateOverallProgress } from "@/lib/progress/calculations";
 
 type ProgressFilter = "all" | "completed" | "incomplete";
-
-const ICON_MAP: Record<string, React.ComponentType<React.SVGProps<SVGSVGElement>>> = {
-  ArrowRight,
-  Boxes,
-  CircleDot,
-  Clock,
-  Code2,
-  Database,
-  Link2,
-  List,
-  ListOrdered,
-  Layers3,
-  Network,
-  Play,
-  RefreshCcw,
-  Route,
-  Search: SearchIcon,
-  Share2,
-  SortAsc,
-  TrendingUp,
-  Unplug,
-  Zap,
-};
 
 export default function AlgorithmsPage() {
   const [query, setQuery] = useState("");
@@ -89,12 +46,6 @@ export default function AlgorithmsPage() {
     setCategoryFilter(null);
     setProgressFilter("all");
   }, []);
-
-  const renderIcon = (name: string) => {
-    const Comp = ICON_MAP[name];
-    if (!Comp) return <span>▭</span>;
-    return <Comp className="h-4 w-4" />;
-  };
 
   return (
     <div className="min-h-screen bg-[#F1E8C7] text-[#4B5320]">
@@ -230,7 +181,7 @@ export default function AlgorithmsPage() {
 
         <section className="px-4 pb-16 sm:px-6 lg:px-8">
           <div className="mx-auto w-full max-w-7xl">
-            {categories.map(([categoryName, algos]) => {
+            {categories.map(([categoryName]) => {
               const visibleAlgos = filteredAlgorithms.filter(
                 (a) => a.category === categoryName
               );
@@ -262,7 +213,7 @@ export default function AlgorithmsPage() {
                         >
                           <div className="mb-3 flex items-start justify-between gap-3">
                             <span className="rounded-xl bg-[#4B5320] p-2 text-[#F7F1DD]">
-                              {renderIcon(algo.icon)}
+                              <AlgorithmIcon name={algo.icon} />
                             </span>
                             <div className="flex items-center gap-1.5">
                               {isCompleted(algo.id) && (

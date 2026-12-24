@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Plus, RefreshCcw, RotateCcw, Shuffle, Trash2, Zap } from "lucide-react";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { Shuffle } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
-import { GraphCard } from "@/components/graph-engine";
 import { ItemBarCanvas } from "@/components/item-bar-canvas";
 import type { CellState } from "@/components/array-visualizer/types";
 import { cn } from "@/lib/utils";
@@ -858,7 +857,7 @@ export default function HuffmanCodingPage() {
     setEncodedText(step.encodedText);
     setAlgorithmState("idle");
     setResultMessage(null);
-  }, [steps, currentStepIndex]);
+  }, [steps, currentStepIndex, algorithmState]);
 
   const handleReset = useCallback(() => {
     resetVisualizer();

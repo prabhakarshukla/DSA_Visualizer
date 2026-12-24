@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Plus, RefreshCcw, RotateCcw, Shuffle, Trash2, Zap } from "lucide-react";
+import { RefreshCcw, Shuffle, Trash2 } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
@@ -848,7 +848,7 @@ export default function FifteenPuzzlePage() {
     setThreshold(step.threshold);
     setAlgorithmState("idle");
     setResultMessage(null);
-  }, [steps, currentStepIndex]);
+  }, [steps, currentStepIndex, algorithmState]);
 
   const handleBoardEdit = (newBoard: number[]) => {
     if (isLocked) return;
