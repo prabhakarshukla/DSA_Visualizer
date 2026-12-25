@@ -16,7 +16,7 @@ export function ArrayCell({ value, index, state }: ArrayCellProps) {
     <motion.div
       key={`cell-${index}`}
       layout
-      initial={{ opacity: 0, y: 14, scale: 0.92 }}
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 14, scale: 0.92 }}
       animate={{
         opacity: 1,
         y: 0,

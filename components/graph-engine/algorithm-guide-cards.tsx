@@ -25,7 +25,7 @@ export function GraphAlgorithmGuideCards({
 }: GraphAlgorithmGuideCardsProps) {
   return (
     <section className="mx-auto mt-6 grid w-full max-w-7xl grid-cols-1 gap-4 lg:grid-cols-2">
-      <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.08)]">
+      <div className="min-w-0 rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.08)]">
         <h3 className="text-lg font-semibold text-[#4B5320]">Step Explanation</h3>
 
         <div className="mt-4 space-y-3 text-sm">
@@ -35,7 +35,7 @@ export function GraphAlgorithmGuideCards({
           </div>
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">Concept</p>
-            <p className="mt-1 leading-6 text-[#4B5320]">{concept}</p>
+            <p className="mt-1 break-words leading-6 text-[#4B5320]">{concept}</p>
           </div>
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">Step-by-step process</p>
@@ -48,7 +48,7 @@ export function GraphAlgorithmGuideCards({
           {resultLabel && resultValue && (
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">{resultLabel}</p>
-              <p className="mt-1 font-mono text-[#4B5320]">{resultValue}</p>
+              <p className="mt-1 break-words font-mono text-[#4B5320]">{resultValue}</p>
             </div>
           )}
           <div className="flex flex-wrap items-center gap-2">
@@ -64,13 +64,17 @@ export function GraphAlgorithmGuideCards({
         </div>
       </div>
 
-      <div className="rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(15,23,42,0.2)]">
+      <div className="min-w-0 rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(15,23,42,0.2)]">
         <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
-        <div className="mt-3 space-y-1 font-mono text-sm leading-6 text-[#F7F1DD]/95">
+        <div className="mt-3 space-y-1 overflow-x-auto font-mono text-sm leading-6 text-[#F7F1DD]/95">
           {pseudocode.map((line, index) => (
             <p
               key={`pseudocode-${index}`}
-              className={activeLine === index ? "rounded bg-[#7D8F3B] px-2 text-white" : undefined}
+              className={
+                activeLine === index
+                  ? "whitespace-pre rounded bg-[#7D8F3B] px-2 text-white"
+                  : "whitespace-pre"
+              }
             >
               {line === "" ? " " : line}
             </p>

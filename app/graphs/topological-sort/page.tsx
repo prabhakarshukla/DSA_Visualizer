@@ -252,7 +252,7 @@ export default function TopologicalSortPage() {
   const sortedNodeIds = useMemo(() => nodes.map((node) => node.id).sort((a, b) => a - b), [nodes]);
   const currentTimelineStep = timelineSteps[currentStepIndex] ?? null;
   const currentPhase = isRunning
-    ? "Running Kahn&apos;s algorithm"
+    ? "Running Kahn's algorithm"
     : isPaused
       ? "Paused"
       : algorithmState === "completed"
@@ -435,7 +435,7 @@ export default function TopologicalSortPage() {
     setEdgeFrom(null);
     setEdgeTo(null);
     resetAlgorithmVisuals();
-    setSteps([`Loaded ${preset.replace(/-/g, " ")} preset.`, "Start Kahn&apos;s algorithm to generate a topological order."]);
+    setSteps([`Loaded ${preset.replace(/-/g, " ")} preset.`, "Start Kahn's algorithm to generate a topological order."]);
   };
 
   const applyTimelineStep = (step: TimelineStep) => {
@@ -504,7 +504,7 @@ export default function TopologicalSortPage() {
     if (topologicalOrder.length === 0) return;
 
     const payload = {
-      algorithm: "Kahn&apos;s Algorithm",
+      algorithm: "Kahn's Algorithm",
       order: topologicalOrder,
       generatedAt: new Date().toISOString(),
     };
@@ -615,7 +615,7 @@ export default function TopologicalSortPage() {
     setTopologicalOrder([]);
     setHasCycle(false);
     setCompletionMessage("");
-    setSteps(["Starting Kahn&apos;s algorithm.", "Computing indegrees for every node."]);
+    setSteps(["Starting Kahn's algorithm.", "Computing indegrees for every node."]);
 
     const timeline: TimelineStep[] = [];
     const indegrees: Record<number, number> = {};

@@ -224,6 +224,7 @@ function generateSteps(array: number[], target: number): BinarySearchStep[] {
 
 export default function BinarySearchPage() {
   const [array, setArray] = useState<number[]>(defaultArray);
+  const [arrayInput, setArrayInput] = useState<string>(defaultArray.join(", "));
   const [targetInput, setTargetInput] = useState(String(defaultTarget));
   const [algorithmState, setAlgorithmState] = useState<AlgorithmState>("idle");
   const [speed, setSpeed] = useState<"slow" | "medium" | "fast">("medium");
@@ -282,6 +283,7 @@ export default function BinarySearchPage() {
       newArray.push(value);
     }
     setArray(newArray);
+    setArrayInput(newArray.join(", "));
     resetVisualizer();
   }, [isLocked, resetVisualizer]);
 
@@ -393,15 +395,30 @@ export default function BinarySearchPage() {
 
   const handleArrayInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const raw = event.target.value;
-    if (raw === "") {
+    setArrayInput(raw);
+
+    if (raw.trim() === "") {
       setArray([]);
-      setValidationError(null);
+      setValidationError("Enter at least one sorted number (e.g. 10, 20, 30).");
       return;
     }
-    const parts = raw.split(",").map((s) => s.trim()).filter((s) => s !== "");
+
+    const parts = raw
+      .split(",")
+      .map((s) => s.trim())
+      .filter((s) => s !== "");
+
+    const hasInvalidToken = parts.some((part) => !/^-?\d+(\.\d+)?$/.test(part));
+    if (hasInvalidToken) {
+      setValidationError("Invalid input: enter comma-separated numbers only (e.g. 10, 20, 30).");
+      return;
+    }
+
     const numbers = parts.map((s) => Number(s));
-    if (numbers.every((n) => !Number.isNaN(n))) {
-      setArray(numbers);
+    setArray(numbers);
+    if (!isSortedAscending(numbers)) {
+      setValidationError("Array must be sorted in ascending order for Binary Search.");
+    } else {
       setValidationError(null);
     }
   };
@@ -424,7 +441,7 @@ export default function BinarySearchPage() {
           <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">
             <input
               type="text"
-              value={array.join(",")}
+              value={arrayInput}
               onChange={handleArrayInputChange}
               placeholder="e.g. 10, 20, 30, 40, 50 (must be sorted)"
               className="w-full rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] px-4 py-2.5 text-sm text-[#4B5320] outline-none ring-[#AAB76A] transition focus:ring"
@@ -580,9 +597,9 @@ export default function BinarySearchPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
+          <div className="min-w-0 rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
             <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
-            <div className="mt-3 space-y-1 font-mono text-sm leading-6 text-[#F7F1DD]/95">
+            <div className="mt-3 space-y-1 overflow-x-auto font-mono text-sm leading-6 text-[#F7F1DD]/95">
               {pseudocode.map((line, index) => {
                 const isActive = currentStep?.pseudocodeLine === line;
                 return (

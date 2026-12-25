@@ -248,7 +248,20 @@ export default function BellmanFordPage() {
   const isRunning = algorithmState === "running";
   const isPaused = algorithmState === "paused";
   const isLocked = isRunning || isPaused || isAutoplay;
-  const progressPercentage = nodes.length === 0 ? 0 : Math.round((processedEdges.length / Math.max(edges.length * Math.max(nodes.length - 1, 1), 1)) * 100);
+  const progressPercentage =
+    nodes.length === 0 || algorithmState === "idle"
+      ? 0
+      : algorithmState === "completed"
+        ? 100
+        : Math.min(
+            99,
+            Math.max(
+              0,
+              Math.round(
+                (processedEdges.length / Math.max(edges.length * Math.max(nodes.length, 1), 1)) * 100
+              )
+            )
+          );
   const statusMessage = isRunning ? "Relaxing edges..." : isPaused ? "Paused" : algorithmState === "completed" ? "Completed" : "Ready";
   const displayedDistances = Object.keys(distances).length > 0 ? distances : Object.fromEntries(nodes.map((node) => [node.id, Infinity]));
   const nodeIds = useMemo(() => nodes.map((node) => node.id).sort((a, b) => a - b), [nodes]);
@@ -1113,7 +1126,17 @@ export default function BellmanFordPage() {
     setCurrentStepMessage("Resumed.");
   };
 
-  const timelineProgress = timelineSteps.length === 0 ? 0 : Math.round(((currentTimelineIndex + 1) / timelineSteps.length) * 100);
+  const timelineProgress =
+    timelineSteps.length === 0
+      ? 0
+      : algorithmState === "running"
+        ? progressPercentage
+        : algorithmState === "completed" && currentTimelineIndex >= timelineSteps.length - 1
+          ? 100
+          : Math.min(
+              99,
+              Math.max(0, Math.round(((currentTimelineIndex + 1) / timelineSteps.length) * 100))
+            );
 
   const handleDownloadOrder = () => {
     if (nodes.length === 0) return;

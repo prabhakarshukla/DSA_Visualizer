@@ -45,7 +45,7 @@ export function Testimonials() {
               key={r.name}
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
+              viewport={{ once: true, amount: "some" }}
               transition={{ duration: 0.5, delay: i * 0.1 }}
               className="flex flex-col rounded-3xl border border-border bg-card p-6 shadow-[0_12px_36px_-24px_rgb(52_51_31_/_0.45)]"
             >

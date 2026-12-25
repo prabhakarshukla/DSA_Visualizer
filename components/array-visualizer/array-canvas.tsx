@@ -24,7 +24,7 @@ export function ArrayCanvas({ cells, cellStates, className = "", emptyState }: A
       {cells.length === 0 ? (
         emptyState ?? <p className="text-sm text-[#556B2F]">Array is empty.</p>
       ) : (
-        <AnimatePresence>
+        <AnimatePresence initial={false}>
           {cells.map((value, index) => {
             const state = cellStates[index] ?? "default";
             return (

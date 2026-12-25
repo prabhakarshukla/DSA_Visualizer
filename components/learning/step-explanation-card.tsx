@@ -20,7 +20,7 @@ export function StepExplanationCard({
   timeComplexity,
 }: StepExplanationCardProps) {
   return (
-    <div className="mt-4 rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-5 shadow-[0_10px_30px_rgba(75,83,32,0.08)] sm:p-6">
+    <div className="mt-4 min-w-0 rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-5 shadow-[0_10px_30px_rgba(75,83,32,0.08)] sm:p-6">
       <h3 className="text-lg font-semibold text-[#4B5320]">Step Explanation</h3>
 
       <div className="mt-4 space-y-3 text-sm">
@@ -48,7 +48,7 @@ export function StepExplanationCard({
         {stateLabel && stateValue && (
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">{stateLabel}</p>
-            <p className="mt-1 font-mono text-[#4B5320]">{stateValue}</p>
+            <p className="mt-1 break-words font-mono text-[#4B5320]">{stateValue}</p>
           </div>
         )}
 

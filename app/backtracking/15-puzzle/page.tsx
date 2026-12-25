@@ -5,7 +5,7 @@ import { RefreshCcw, Shuffle, Trash2 } from "lucide-react";
 import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
 import { StepExplanationCard } from "@/components/learning/step-explanation-card";
 import { BACKTRACKING_STRINGS_BEGINNER_GUIDES } from "@/lib/learning/backtracking-strings";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { AlgorithmControls } from "@/components/algorithm-controls";
 import { cn } from "@/lib/utils";
@@ -174,30 +174,24 @@ function getLegalMoves(board: number[], blankIdx: number, prevMove: "up" | "down
 function generateRandomSolvablePuzzle(seed: number): number[] {
   const board = [...GOAL_STATE];
   let blankIdx = 15;
-  const moves: ("up" | "down" | "left" | "right")[] = ["up", "down", "left", "right"];
+  let prevBlankIdx = -1;
 
-  // Apply random legal moves from goal state to guarantee solvability
-  for (let i = 0; i < 100; i += 1) {
+  // Apply non-backtracking random legal moves from goal state to guarantee solvability
+  for (let i = 0; i < 24; i += 1) {
     const { row: r, col: c } = indexToRC(blankIdx);
-    const candidates: ("up" | "down" | "left" | "right")[] = [];
-    if (r > 0) candidates.push("down"); // tile above moves down
-    if (r < BOARD_SIZE - 1) candidates.push("up"); // tile below moves up
-    if (c > 0) candidates.push("right"); // tile left moves right
-    if (c < BOARD_SIZE - 1) candidates.push("left"); // tile right moves left
+    const candidateIndices: number[] = [];
+    if (r > 0) candidateIndices.push(rcToIndex(r - 1, c));
+    if (r < BOARD_SIZE - 1) candidateIndices.push(rcToIndex(r + 1, c));
+    if (c > 0) candidateIndices.push(rcToIndex(r, c - 1));
+    if (c < BOARD_SIZE - 1) candidateIndices.push(rcToIndex(r, c + 1));
 
-    const move = candidates[Math.floor(pseudoRandom(seed + i) * candidates.length)];
+    const filtered = candidateIndices.filter((idx) => idx !== prevBlankIdx);
+    const pool = filtered.length > 0 ? filtered : candidateIndices;
+    const newBlankIdx = pool[Math.floor(pseudoRandom(seed + i) * pool.length)];
 
-    let newBlankIdx = blankIdx;
-    switch (move) {
-      case "down": newBlankIdx = rcToIndex(r - 1, c); break;
-      case "up": newBlankIdx = rcToIndex(r + 1, c); break;
-      case "right": newBlankIdx = rcToIndex(r, c - 1); break;
-      case "left": newBlankIdx = rcToIndex(r, c + 1); break;
-    }
-
-    // Swap
     board[blankIdx] = board[newBlankIdx];
     board[newBlankIdx] = 0;
+    prevBlankIdx = blankIdx;
     blankIdx = newBlankIdx;
   }
 
@@ -393,6 +387,7 @@ async function generateStepsAsync(
           // Prune if f > threshold
           if (f > state.threshold) {
             state.prunedStates += 1;
+            state.minExceeded = Math.min(state.minExceeded, f);
             addStep({
               board: [...frame.board],
               blankPos: frame.board.indexOf(0),
@@ -656,9 +651,23 @@ export default function FifteenPuzzlePage() {
 
   const cancelRef = useRef(false);
   const pauseRef = useRef(false);
+  const speedRef = useRef(speed);
   const searchRef = useRef<Promise<void> | null>(null);
   const searchIdRef = useRef(0);
   const currentControlRef = useRef<SearchControl | null>(null);
+
+  useEffect(() => {
+    speedRef.current = speed;
+  }, [speed]);
+
+  useEffect(() => {
+    return () => {
+      if (currentControlRef.current) {
+        currentControlRef.current.cancelled = true;
+      }
+      cancelRef.current = true;
+    };
+  }, []);
 
   const currentStep = steps[currentStepIndex] ?? null;
   const isRunning = algorithmState === "running";
@@ -741,6 +750,8 @@ export default function FifteenPuzzlePage() {
     cancelRef.current = false;
     pauseRef.current = false;
     setAlgorithmState("running");
+    setSteps([]);
+    setCurrentStepIndex(0);
     setResultMessage(null);
 
     // Drop reference to old search promise
@@ -753,10 +764,29 @@ export default function FifteenPuzzlePage() {
     const control: SearchControl = { id: searchId, cancelled: false, paused: false };
     currentControlRef.current = control;
 
+    const generatedSteps: PuzzleStep[] = [];
     const searchPromise = generateStepsAsync(board, control, (step) => {
-      if (searchIdRef.current !== searchId) return; // Stale search, ignore UI updates
-      setSteps((prev) => [...prev, step]);
-      setCurrentStepIndex((prev) => prev + 1);
+      if (searchIdRef.current !== searchId || control.cancelled) return;
+      generatedSteps.push(step);
+    });
+
+    searchRef.current = searchPromise;
+    await searchPromise;
+
+    if (searchIdRef.current !== searchId || control.cancelled) return;
+
+    setSteps(generatedSteps);
+
+    for (let i = 0; i < generatedSteps.length; i += 1) {
+      if (searchIdRef.current !== searchId || control.cancelled) return;
+
+      while (control.paused) {
+        await speedSleep(100);
+        if (searchIdRef.current !== searchId || control.cancelled) return;
+      }
+
+      const step = generatedSteps[i];
+      setCurrentStepIndex(i);
       setExpandedNodes(step.expandedNodes);
       setGeneratedSuccessors(step.generatedSuccessors);
       setBacktracks(step.backtracks);
@@ -768,25 +798,31 @@ export default function FifteenPuzzlePage() {
         setAlgorithmState("completed");
         setSolutionLength(step.depth);
         setResultMessage(step.explanation);
-      } else if (step.result === "failed") {
+        return;
+      }
+      if (step.result === "failed") {
         setAlgorithmState("failed");
         setResultMessage(step.explanation);
-      } else if (step.result === "budget-exhausted") {
+        return;
+      }
+      if (step.result === "budget-exhausted") {
         setAlgorithmState("budget-exhausted");
         setResultMessage(step.explanation);
-      } else {
-        setAlgorithmState("running");
+        return;
       }
-    });
 
-    searchRef.current = searchPromise;
-
-    await searchPromise;
-
-    // Search completed - if still running (not completed/failed/budget-exhausted), set to idle
-    if (algorithmState === "running") {
-      setAlgorithmState("idle");
+      const baseDelayMs =
+        step.selectedTile !== null ||
+        step.phase === "backtracking" ||
+        step.phase === "threshold-increase" ||
+        step.phase === "pruning"
+          ? 320
+          : 160;
+      await speedSleep(baseDelayMs * getSpeedMultiplier(speedRef.current));
+      if (searchIdRef.current !== searchId || control.cancelled) return;
     }
+
+    setAlgorithmState("idle");
   }, [board, isLocked, speed, validateAndRun]);
 
   const handlePause = useCallback(() => {
@@ -1090,9 +1126,9 @@ export default function FifteenPuzzlePage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
+          <div className="min-w-0 rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
             <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
-            <div className="mt-3 space-y-1 font-mono text-sm leading-6 text-[#F7F1DD]/95">
+            <div className="mt-3 space-y-1 overflow-x-auto font-mono text-sm leading-6 text-[#F7F1DD]/95">
               {pseudocode.map((line, index) => {
                 const isActive = currentStep?.pseudocodeLine === line;
                 return (
@@ -1134,19 +1170,44 @@ export default function FifteenPuzzlePage() {
         {currentStep && (
           <StepExplanationCard
             operation={
-              currentStep.result === "completed"
+              currentStep.phase === "solved"
                 ? "15-Puzzle Solved"
-                : "IDA* Heuristic Search Step"
+                : currentStep.phase === "pruning"
+                  ? "Prune Branch (f > threshold)"
+                  : currentStep.phase === "backtracking"
+                    ? "Backtrack to Previous State"
+                    : currentStep.phase === "threshold-increase"
+                      ? "Increase IDA* Threshold"
+                      : currentStep.phase === "budget-exhausted"
+                        ? "Search Budget Reached"
+                        : currentStep.phase === "failed"
+                          ? "Unsolvable Puzzle State"
+                          : "Explore Tile Slide (IDA*)"
             }
-            why="IDA* slides tiles bounded by f = g + ManhattanDistance <= threshold so it finds an optimal solution in linear memory."
+            why={
+              currentStep.phase === "pruning"
+                ? `This branch has f = g + h = ${currentStep.f} > threshold (${currentStep.threshold}), so IDA* prunes it now and saves the smallest exceeded f-value for the next iteration.`
+                : currentStep.phase === "backtracking"
+                  ? "All valid slides from this branch were checked without solving within the current threshold, so IDA* undoes the last slide and tries the next sibling."
+                  : currentStep.phase === "threshold-increase"
+                    ? "No solution existed within the previous f-limit, so IDA* raises the threshold to the minimum f-value that exceeded it."
+                    : "IDA* slides tiles bounded by f = g + ManhattanDistance <= threshold so it finds an optimal solution in linear memory."
+            }
             details={[
               currentStep.explanation,
-              `Depth g = ${currentStep.depth}, threshold = ${currentStep.threshold}, expanded nodes = ${currentStep.expandedNodes}.`,
+              `Depth g = ${currentStep.depth}, heuristic h = ${currentStep.h}, f = ${currentStep.f}, threshold = ${currentStep.threshold}.`,
+              `Explored states = ${currentStep.expandedNodes}, pruned = ${currentStep.prunedStates}, backtracks = ${currentStep.backtracks}.`,
             ]}
+            stateLabel="Current board state"
+            stateValue={currentStep.board.map((v) => (v === 0 ? "_" : String(v))).join(" ")}
             nextStep={
-              currentStep.result === "completed"
+              currentStep.phase === "solved"
                 ? "Goal board reached!"
-                : "Expand the next valid slide or raise the IDA* threshold."
+                : currentStep.phase === "pruning" || currentStep.phase === "backtracking"
+                  ? "Backtrack up one move and try the next unvisited tile slide."
+                  : currentStep.phase === "threshold-increase"
+                    ? `Restart depth-first search from the initial board with threshold = ${currentStep.threshold}.`
+                    : "Expand the next valid tile slide within the current threshold."
             }
             timeComplexity="Exponential in depth d"
           />

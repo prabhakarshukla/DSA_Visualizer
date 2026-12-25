@@ -636,9 +636,9 @@ export default function BstPage() {
                 <div><p className="text-xs font-semibold uppercase tracking-wide text-[#556B2F]">Exam note</p><p className="mt-1 leading-6 text-[#4B5320]">{explanation.examNote}</p></div>
               </div>
             </div>
-            <div className="rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(15,23,42,0.2)]">
+            <div className="min-w-0 rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(15,23,42,0.2)]">
               <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
-              <div className="mt-3 space-y-1 font-mono text-sm leading-6 text-[#F7F1DD]/95">
+              <div className="mt-3 space-y-1 overflow-x-auto font-mono text-sm leading-6 text-[#F7F1DD]/95">
                 {pseudocode.map((line, idx) => (<p key={`${line}-${idx}`}>{line}</p>))}
               </div>
             </div>

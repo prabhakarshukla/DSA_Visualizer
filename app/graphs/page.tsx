@@ -41,12 +41,12 @@ const graphOptions: GraphOption[] = [
     preview: ["A → B → C", "C → A (cycle!)", "(detect loops)"],
   },
   {
-    title: "Minimum Spanning Tree",
-    description: "Find minimum cost tree connecting all vertices.",
-    href: "/graphs/prims",
+    title: "Biconnected Components",
+    description: "Find articulation points and biconnected components using Tarjan's DFS.",
+    href: "/graphs/biconnected-components",
     status: "Ready",
     icon: <GitBranch className="h-4 w-4" />,
-    preview: ["Weighted edges", "Connected tree", "(minimum cost)"],
+    preview: ["DFS discovery/low", "Edge stack", "(Tarjan BCC)"],
   },
   {
     title: "Prim's Algorithm",

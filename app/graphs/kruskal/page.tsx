@@ -904,7 +904,7 @@ export default function KruskalVisualizer() {
 
           {/* Right: Control Panel */}
           <div className="lg:col-span-1">
-            <div className="sticky top-24 space-y-4 max-h-[calc(100vh-150px)] overflow-y-auto rounded-3xl border-2 border-[#D8CCA3] bg-gradient-to-b from-[#F7F1DD] to-[#F1E8C7] p-5 shadow-lg">
+            <div className="space-y-4 rounded-3xl border-2 border-[#D8CCA3] bg-gradient-to-b from-[#F7F1DD] to-[#F1E8C7] p-5 shadow-lg">
               {/* Graph Controls */}
               <div className="space-y-2">
                 <h3 className="flex items-center gap-2 text-sm font-semibold text-[#4B5320]">

@@ -913,11 +913,11 @@ export default function DijkstraPage() {
             />
           </div>
 
-          {/* Right: Sticky Control Panel (30%) */}
+          {/* Right: Control Panel (30%) */}
           <div className="lg:col-span-1">
             <ControlsPanel
               title="Controls"
-              className="sticky top-24 space-y-4 max-h-[calc(100vh-150px)] overflow-y-auto"
+              className="space-y-4"
             >
               <GraphControls
                 onStart={handleStartAlgorithm}
@@ -1202,40 +1202,42 @@ export default function DijkstraPage() {
         )}
       </AnimatePresence>
 
-      <GraphAlgorithmGuideCards
-        operation="Dijkstra's Shortest Path (Greedy Relaxation)"
-        concept="Finds shortest paths from a single source in graphs with non-negative edge weights by repeatedly settling the unvisited vertex with the smallest tentative distance."
-        steps={
-          steps.length > 0
-            ? steps.slice(-5).map((step) => step.explanation)
-            : [
-                "Set dist[source] = 0 and all other distances to ∞.",
-                "Pick the unvisited vertex u with minimum dist[u].",
-                "Relax every outgoing edge (u, v, w): if dist[u] + w < dist[v], update dist[v].",
-                "Mark u as visited; its shortest distance is now final.",
-              ]
-        }
-        resultLabel="Settled vertices"
-        resultValue={`${dijkstraState.visited.size} of ${nodes.length} visited`}
-        timeComplexity="O((V + E) log V)"
-        examNote="Dijkstra's greedy choice fails if negative edge weights exist because a later negative edge could shorten an already-settled vertex."
-        pseudocode={[
-          "dist[source] = 0; dist[v != source] = ∞",
-          "pq.push((0, source))",
-          "while pq is not empty:",
-          "  u = pq.popMin()",
-          "  if u is visited: continue",
-          "  mark u as visited",
-          "  for each edge (u, v, w):",
-          "    if dist[u] + w < dist[v]:",
-          "      dist[v] = dist[u] + w",
-          "      pq.push((dist[v], v))",
-          "return dist",
-        ]}
-        activeLine={activePseudocodeLine}
-      />
+      <div className="mx-auto w-full max-w-7xl px-4 pb-10 sm:px-6 lg:px-8">
+        <GraphAlgorithmGuideCards
+          operation="Dijkstra's Shortest Path (Greedy Relaxation)"
+          concept="Finds shortest paths from a single source in graphs with non-negative edge weights by repeatedly settling the unvisited vertex with the smallest tentative distance."
+          steps={
+            steps.length > 0
+              ? steps.slice(-5).map((step) => step.explanation)
+              : [
+                  "Set dist[source] = 0 and all other distances to ∞.",
+                  "Pick the unvisited vertex u with minimum dist[u].",
+                  "Relax every outgoing edge (u, v, w): if dist[u] + w < dist[v], update dist[v].",
+                  "Mark u as visited; its shortest distance is now final.",
+                ]
+          }
+          resultLabel="Settled vertices"
+          resultValue={`${dijkstraState.visited.size} of ${nodes.length} visited`}
+          timeComplexity="O((V + E) log V)"
+          examNote="Dijkstra's greedy choice fails if negative edge weights exist because a later negative edge could shorten an already-settled vertex."
+          pseudocode={[
+            "dist[source] = 0; dist[v != source] = ∞",
+            "pq.push((0, source))",
+            "while pq is not empty:",
+            "  u = pq.popMin()",
+            "  if u is visited: continue",
+            "  mark u as visited",
+            "  for each edge (u, v, w):",
+            "    if dist[u] + w < dist[v]:",
+            "      dist[v] = dist[u] + w",
+            "      pq.push((dist[v], v))",
+            "return dist",
+          ]}
+          activeLine={activePseudocodeLine}
+        />
 
-      <BeginnerGuidePanel guide={GRAPH_BEGINNER_GUIDES["dijkstra"]} />
+        <BeginnerGuidePanel guide={GRAPH_BEGINNER_GUIDES["dijkstra"]} />
+      </div>
     </main>
   );
 }

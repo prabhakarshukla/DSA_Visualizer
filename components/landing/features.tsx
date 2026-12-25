@@ -64,7 +64,7 @@ export function Features() {
               key={f.title}
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
+              viewport={{ once: true, amount: "some" }}
               transition={{ duration: 0.5, delay: (i % 3) * 0.08 }}
               whileHover={{ y: -6 }}
               className="group rounded-3xl border border-border bg-card p-6 shadow-[0_10px_30px_-18px_rgb(52_51_31_/_0.4)] transition-shadow hover:shadow-[0_24px_50px_-24px_rgb(52_51_31_/_0.45)]"

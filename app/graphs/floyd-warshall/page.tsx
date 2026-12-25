@@ -321,10 +321,15 @@ export default function FloydWarshallPage() {
   }, [edges]);
 
   const progressPercentage = useMemo(() => {
-    if (steps.length <= 1) return steps.length === 1 && algorithmState === "completed" ? 100 : 0;
+    if (nodes.length === 0 || algorithmState === "idle") return 0;
+    if (algorithmState !== "completed") {
+      const totalEstimated = Math.max(nodes.length ** 3, 1);
+      return Math.min(99, Math.max(0, Math.round((currentStepIndex / totalEstimated) * 100)));
+    }
+    if (steps.length <= 1) return 100;
     const raw = Math.round((currentStepIndex / (steps.length - 1)) * 100);
     return Math.min(100, Math.max(0, raw));
-  }, [currentStepIndex, steps.length, algorithmState]);
+  }, [currentStepIndex, steps.length, nodes.length, algorithmState]);
 
   const displayMatrix = useMemo(() => {
     if (Object.keys(distances).length > 0) return distances;

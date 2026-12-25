@@ -63,8 +63,8 @@ export default function TreesOverviewPage() {
         <section className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(15,23,42,0.08)] sm:p-8">
           <h1 className="text-3xl font-bold tracking-tight text-[#4B5320] sm:text-4xl">Trees Visualizer</h1>
           <p className="mt-3 max-w-3xl text-[#556B2F]">
-            Trees hierarchical data structure hote hain jaha nodes parent-child relation me arranged hote hain.
-            Niche se apna tree type choose karke visuals ke saath concepts samjho.
+            Trees are hierarchical data structures where nodes are organized in parent-child relationships.
+            Choose a tree type below to explore its operations and traversals visually.
           </p>
         </section>
 

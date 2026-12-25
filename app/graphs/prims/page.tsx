@@ -159,9 +159,12 @@ export default function PrimsVisualizer() {
   }, [nodes, edges]);
 
   const progressPercentage = useMemo(() => {
-    if (nodes.length === 0) return 0;
-    return Math.round((nodesProcessed / nodes.length) * 100);
-  }, [nodesProcessed, nodes.length]);
+    if (snapshots.length === 0 || algorithmState === "idle") return 0;
+    if (algorithmState === "completed") return 100;
+    if (snapshots.length <= 1) return 0;
+    const raw = Math.round((currentStep / (snapshots.length - 1)) * 100);
+    return Math.min(99, Math.max(0, raw));
+  }, [snapshots.length, currentStep, algorithmState]);
 
   const currentSnapshot = useMemo(() => {
     return snapshots[currentStep] || null;
@@ -883,7 +886,7 @@ export default function PrimsVisualizer() {
 
           {/* Right: Control Panel */}
           <div className="lg:col-span-1">
-            <div className="sticky top-24 space-y-4 max-h-[calc(100vh-150px)] overflow-y-auto rounded-3xl border-2 border-[#D8CCA3] bg-gradient-to-b from-[#F7F1DD] to-[#F1E8C7] p-5 shadow-lg">
+            <div className="space-y-4 rounded-3xl border-2 border-[#D8CCA3] bg-gradient-to-b from-[#F7F1DD] to-[#F1E8C7] p-5 shadow-lg">
               {/* Graph Controls */}
               <div className="space-y-2">
                 <h3 className="flex items-center gap-2 text-sm font-semibold text-[#4B5320]">

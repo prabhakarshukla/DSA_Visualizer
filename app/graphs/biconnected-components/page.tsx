@@ -729,9 +729,8 @@ export default function BCCPage() {
 
               <div className="mt-4 flex justify-center overflow-x-auto rounded-2xl bg-[#F1E8C7] p-4">
                 <svg
-                  width={700}
-                  height={460}
-                  className="flex-shrink-0 cursor-grab active:cursor-grabbing"
+                  viewBox="0 0 700 460"
+                  className="w-full max-w-[700px] h-auto cursor-grab active:cursor-grabbing"
                   onMouseDown={() => {}}
                   onMouseMove={() => {}}
                   onMouseUp={() => {}}
@@ -753,12 +752,6 @@ export default function BCCPage() {
                     const start = { x: fromNode.x + unit.x * 20, y: fromNode.y + unit.y * 20 };
                     const end = { x: toNode.x - unit.x * 20, y: toNode.y - unit.y * 20 };
 
-                    const arrowLength = 8;
-                    const arrowWidth = 6;
-                    const arrowBaseX = end.x - unit.x * arrowLength;
-                    const arrowBaseY = end.y - unit.y * arrowLength;
-                    const arrowPoints = `${end.x},${end.y} ${arrowBaseX - unit.y * arrowWidth},${arrowBaseY + unit.x * arrowWidth} ${arrowBaseX + unit.y * arrowWidth},${arrowBaseY - unit.x * arrowWidth}`;
-
                     const strokeColor = edgeStateColor(edge);
                     const strokeWidth = isComponentEdge(edge) || isActiveStackEdge(edge) ? "4" : "2.5";
 
@@ -770,12 +763,6 @@ export default function BCCPage() {
                           stroke={strokeColor}
                           strokeWidth={strokeWidth}
                           strokeLinecap="round"
-                        />
-                        <polygon
-                          points={arrowPoints}
-                          fill={strokeColor}
-                          stroke={strokeColor}
-                          strokeLinejoin="round"
                         />
                         <text
                           x={(start.x + end.x) / 2}
@@ -1036,9 +1023,9 @@ export default function BCCPage() {
             </div>
 
             {/* Pseudocode */}
-            <div className="rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
+            <div className="min-w-0 rounded-3xl border border-[#D8CCA3] bg-[#4B5320] p-6 text-[#F7F1DD] shadow-[0_10px_30px_rgba(75,83,32,0.2)]">
               <h3 className="text-lg font-semibold text-[#AAB76A]">Pseudocode</h3>
-              <div className="mt-3 space-y-1 font-mono text-xs leading-5 text-[#F7F1DD]/95">
+              <div className="mt-3 space-y-1 overflow-x-auto font-mono text-xs leading-5 text-[#F7F1DD]/95">
                 {pseudocode.map((line, index) => {
                   const isActive = currentStep?.pseudocodeLine === line;
                   return (
