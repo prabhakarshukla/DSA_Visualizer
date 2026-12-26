@@ -6,6 +6,7 @@ import { Pause, Play, Plus, RotateCcw, Shuffle, Trash2, Zap, Download, ChevronRi
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GRAPH_COLORS, NODE_RADIUS, EDGE_STROKE_WIDTH, EDGE_STROKE_WIDTH_ACTIVE, generateNodePosition } from "@/components/graph-engine";
 import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { useVoiceStepSync } from "@/components/voice/voice-provider";
 import { GRAPH_BEGINNER_GUIDES } from "@/lib/learning/graphs";
 import {
   BELLMAN_FORD_PSEUDOCODE,
@@ -248,6 +249,18 @@ export default function BellmanFordPage() {
   const isRunning = algorithmState === "running";
   const isPaused = algorithmState === "paused";
   const isLocked = isRunning || isPaused || isAutoplay;
+
+  useVoiceStepSync({
+    key:
+      algorithmState !== "idle" && currentStepMessage
+        ? `bf-${currentTimelineIndex}-${processedEdges.length}-${currentStepMessage}`
+        : null,
+    title: "Bellman-Ford",
+    text: currentStepMessage,
+    source: "graph",
+    isPaused,
+    isIdle: algorithmState === "idle",
+  });
   const progressPercentage =
     nodes.length === 0 || algorithmState === "idle"
       ? 0

@@ -103,15 +103,15 @@ export default function BstPage() {
 
   const [explanation, setExplanation] = useState<ExplanationData>({
     operation: "Overview",
-    concept: "BST me har node ke liye rule fixed hota hai: left subtree < root < right subtree.",
+    concept: "A Binary Search Tree follows one strict rule at every node: left subtree < root < right subtree.",
     steps: [
-      "Insert aur Search decision comparisons se guided hote hain.",
-      "Unnecessary subtree skip hone se average case me fast operations milte hain.",
-      "Inorder traversal sorted sequence deta hai.",
+      "Insert and Search use value comparisons at each node to choose left or right.",
+      "Skipping the unused subtree makes average-case operations fast.",
+      "Inorder traversal always produces values in sorted order.",
     ],
     finalBst: serializeBst(createDefaultTree()),
     timeComplexity: "Average O(log n)",
-    examNote: "Balanced BSTs fast queries ke liye use hote hain; skewed tree me O(n) ho sakta hai.",
+    examNote: "Balanced BSTs give fast O(log n) queries, while a skewed tree degrades to O(n).",
   });
 
   const traversalTokenRef = useRef(0);
@@ -154,13 +154,13 @@ export default function BstPage() {
       operation: `${operation.toUpperCase()} (Validation)`,
       concept: message,
       steps: [
-        "Operation se pehle input aur tree state validate ki gayi.",
-        "Invalid case detect hua to tree ko unchanged rakha gaya.",
-        "Valid value ke saath operation dubara try karo.",
+        "Validated the input and current tree state before running.",
+        "Detected an invalid state, so the tree remained unchanged.",
+        "Enter a valid value and try again.",
       ],
       finalBst: serializeBst(root),
       timeComplexity: "O(1)",
-      examNote: "Validation boundary cases ko safe banata hai.",
+      examNote: "Input validation keeps edge cases safe.",
     });
   };
 
@@ -249,7 +249,7 @@ export default function BstPage() {
     setShowNotFound(false);
     setComparisonLog([]);
     if (!root) {
-      setValidationExplanation(type, "BST empty hai. Traversal run nahi ho sakta.");
+      setValidationExplanation(type, "The BST is empty. Traversal cannot run.");
       return;
     }
     const ids = getTraversalIds(type, root);
@@ -272,18 +272,18 @@ export default function BstPage() {
       levelorder: "Level Order Traversal",
     };
     const concepts: Record<TraversalType, string> = {
-      inorder: "Inorder (Left -> Root -> Right) BST me sorted output deta hai.",
-      preorder: "Preorder (Root -> Left -> Right) tree reconstruction me useful hota hai.",
-      postorder: "Postorder (Left -> Right -> Root) deletion-style problems me helpful hota hai.",
-      levelorder: "Level Order traversal breadth-first style me nodes ko level wise visit karta hai.",
+      inorder: "Inorder (Left -> Root -> Right) visits BST nodes in sorted ascending order.",
+      preorder: "Preorder (Root -> Left -> Right) is useful for copying or reconstructing a tree.",
+      postorder: "Postorder (Left -> Right -> Root) is helpful when deleting nodes bottom-up.",
+      levelorder: "Level Order traversal visits nodes breadth-first, one level at a time.",
     };
     setExplanation({
       operation: labels[type],
       concept: concepts[type],
-      steps: ["Traversal root se start hui.", `${labels[type]} rule apply hua step-by-step.`, `Visit order: ${values.join(" -> ")}`],
+      steps: ["Started traversal at the root.", `Applied ${labels[type]} step by step.`, `Visit order: ${values.join(" -> ")}`],
       finalBst: serializeBst(root),
       timeComplexity: "O(n)",
-      examNote: "BST me inorder output sorted aata hai, jo interview me frequently asked point hai.",
+      examNote: "Inorder traversal on a BST always produces sorted output.",
     });
     if (!isStepMode) await playTraversal(type, ids, 0, token);
   };
@@ -414,11 +414,11 @@ export default function BstPage() {
     setComparisonLog(logs);
     setExplanation({
       operation: "Insert Node",
-      concept: "BST insertion me comparisons se correct position locate hoti hai: left chhota, right bada.",
-      steps: logs.length > 0 ? logs : [result.inserted ? `Node ${value} inserted.` : `Node ${value} duplicate tha, insert skip hua.`],
+      concept: "BST insertion uses comparisons to find the right spot: smaller values go left, larger values go right.",
+      steps: logs.length > 0 ? logs : [result.inserted ? `Inserted node ${value}.` : `Skipped duplicate node ${value}.`],
       finalBst: serializeBst(result.next),
       timeComplexity: "Average O(log n)",
-      examNote: "Balanced BST me insert fast hota hai, skewed case me O(n) ho sakta hai.",
+      examNote: "Insertion is fast in a balanced BST, though a skewed tree can take O(n).",
     });
   };
 
@@ -435,11 +435,11 @@ export default function BstPage() {
     if (!result.found) setShowNotFound(true);
     setExplanation({
       operation: "Search Node",
-      concept: "BST property use karke unnecessary subtree skip hota hai, isliye search efficient hoti hai.",
+      concept: "Using the BST ordering property skips entire subtrees, making search efficient.",
       steps: result.logs,
       finalBst: serializeBst(root),
       timeComplexity: "Average O(log n)",
-      examNote: "BST search me har step me comparison based branching hoti hai.",
+      examNote: "Every search step branches left or right based on a single comparison.",
     });
   };
 
@@ -459,11 +459,11 @@ export default function BstPage() {
       setShowNotFound(true);
       setExplanation({
         operation: "Delete Node",
-        concept: "Delete ke liye pehle target node find karna zaroori hota hai.",
-        steps: [...notes, `Node ${value} tree me nahi mila.`],
+        concept: "Deletion first locates the target node before removing it.",
+        steps: [...notes, `Node ${value} was not found in the tree.`],
         finalBst: serializeBst(root),
         timeComplexity: "Average O(log n)",
-        examNote: "Deletion path bhi search jaisa comparisons use karta hai.",
+        examNote: "Deletion uses the same comparison path as search.",
       });
       return;
     }
@@ -471,11 +471,11 @@ export default function BstPage() {
     await sleep(200);
     setExplanation({
       operation: "Delete Node",
-      concept: "Delete case node ke children count par depend karta hai; two-child case me inorder successor use hota hai.",
+      concept: "Deletion depends on the node's children: two-child nodes are replaced with their inorder successor.",
       steps: notes,
       finalBst: serializeBst(result.next),
       timeComplexity: "Average O(log n)",
-      examNote: "Two-child delete me successor replacement interview ka common pattern hai.",
+      examNote: "Replacing a two-child node with its inorder successor preserves BST ordering.",
     });
   };
 
@@ -490,11 +490,11 @@ export default function BstPage() {
     clearTraversalPlayback();
     setExplanation({
       operation: "Reset Tree",
-      concept: "BST default structure par restore hoti hai aur learning state clean reset hoti hai.",
-      steps: ["Default BST nodes restore hue.", "Traversal playback aur highlights clear hue.", "Input field reset hui."],
+      concept: "The BST is restored to its default structure and learning state is reset.",
+      steps: ["Restored default BST nodes.", "Cleared traversal playback and highlights.", "Reset the input field."],
       finalBst: serializeBst(next),
       timeComplexity: "O(n)",
-      examNote: "Reset se same scenarios ko repeat karke concept strong banta hai.",
+      examNote: "Resetting makes it easy to replay and compare different operations.",
     });
   };
 
@@ -508,7 +508,7 @@ export default function BstPage() {
 
         <section className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(15,23,42,0.08)] sm:p-8">
           <h1 className="text-3xl font-bold tracking-tight text-[#4B5320] sm:text-4xl">Binary Search Tree Visualizer</h1>
-          <p className="mt-3 max-w-3xl text-[#556B2F]">BST me rule fixed hota hai: Left subtree &lt; Root &lt; Right subtree. Comparisons dekhkar search/insert/delete samjho.</p>
+          <p className="mt-3 max-w-3xl text-[#556B2F]">A BST follows one rule: Left subtree &lt; Root &lt; Right subtree. Watch each comparison during search, insert, and delete.</p>
 
           <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-[1fr_auto]">
             <input type="number" value={valueInput} onChange={(e) => setValueInput(e.target.value)} placeholder="Enter node value" className="w-full rounded-xl border border-[#D8CCA3] bg-[#F1E8C7] px-4 py-2.5 text-sm outline-none ring-[#AAB76A] transition focus:ring" />
@@ -599,18 +599,18 @@ export default function BstPage() {
             <div className="mt-4 rounded-2xl border border-[#AAB76A] bg-[#F7F1DD] p-4">
               <p className="text-sm font-semibold text-[#556B2F]">Key Concept</p>
               <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-[#556B2F]">
-                <li>BST sorted ordering maintain karta hai.</li>
+                <li>BST maintains sorted ordering across all nodes.</li>
                 <li>Left subtree &lt; Root &lt; Right subtree.</li>
-                <li>Inorder traversal sorted sequence deta hai.</li>
-                <li>Average search complexity O(log n) hoti hai.</li>
+                <li>Inorder traversal yields a sorted sequence.</li>
+                <li>Average search complexity is O(log n).</li>
               </ul>
             </div>
             <div className="mt-4 rounded-2xl border border-[#AAB76A] bg-[#F7F1DD] p-4">
               <p className="text-sm font-semibold text-[#4B5320]">Binary Tree vs BST</p>
               <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-[#556B2F]">
-                <li>Binary Tree me ordering rule mandatory nahi hota; BST me strict ordering hoti hai.</li>
-                <li>BST search average me faster hoti hai due to subtree skipping.</li>
-                <li>BST ka inorder traversal sorted output deta hai.</li>
+                <li>A plain Binary Tree has no ordering rule; a BST enforces strict ordering.</li>
+                <li>BST search is faster on average because it skips half the tree at each step.</li>
+                <li>BST inorder traversal produces sorted output.</li>
               </ul>
             </div>
             <div className="mt-4 rounded-2xl border border-[#AAB76A] bg-[#F7F1DD] p-4">

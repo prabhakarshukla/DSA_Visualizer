@@ -1,5 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
+import { useOptionalVoice } from "@/components/voice/voice-provider";
+
 export interface StepExplanationCardProps {
   operation: string;
   why?: string;
@@ -19,6 +22,19 @@ export function StepExplanationCard({
   nextStep,
   timeComplexity,
 }: StepExplanationCardProps) {
+  const voice = useOptionalVoice();
+  const primaryDetail = details[0] ?? why ?? "";
+
+  useEffect(() => {
+    if (!voice || !primaryDetail) return;
+    voice.reportStepEvent({
+      key: `step-${operation}-${primaryDetail}`,
+      title: operation,
+      text: primaryDetail,
+      source: "step-card",
+    });
+  }, [voice, operation, primaryDetail]);
+
   return (
     <div className="mt-4 min-w-0 rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-5 shadow-[0_10px_30px_rgba(75,83,32,0.08)] sm:p-6">
       <h3 className="text-lg font-semibold text-[#4B5320]">Step Explanation</h3>

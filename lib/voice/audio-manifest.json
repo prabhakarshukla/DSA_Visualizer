@@ -1,0 +1,175 @@
+{
+  "version": 2,
+  "provider": "mithi-v2-flash",
+  "voice": "anirban",
+  "lang": "en",
+  "sampleRate": 24000,
+  "channels": 1,
+  "format": "mp3",
+  "algorithms": {
+    "arrays": {
+      "explanationAudio": "/audio/mithi/arrays/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/arrays/walkthrough.mp3"
+    },
+    "linked-list-singly": {
+      "explanationAudio": "/audio/mithi/linked-list-singly/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/linked-list-singly/walkthrough.mp3"
+    },
+    "linked-list-doubly": {
+      "explanationAudio": "/audio/mithi/linked-list-doubly/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/linked-list-doubly/walkthrough.mp3"
+    },
+    "linked-list-circular": {
+      "explanationAudio": "/audio/mithi/linked-list-circular/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/linked-list-circular/walkthrough.mp3"
+    },
+    "linked-list-doubly-circular": {
+      "explanationAudio": "/audio/mithi/linked-list-doubly-circular/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/linked-list-doubly-circular/walkthrough.mp3"
+    },
+    "stack": {
+      "explanationAudio": "/audio/mithi/stack/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/stack/walkthrough.mp3"
+    },
+    "queue-linear": {
+      "explanationAudio": "/audio/mithi/queue-linear/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/queue-linear/walkthrough.mp3"
+    },
+    "queue-circular": {
+      "explanationAudio": "/audio/mithi/queue-circular/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/queue-circular/walkthrough.mp3"
+    },
+    "queue-deque": {
+      "explanationAudio": "/audio/mithi/queue-deque/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/queue-deque/walkthrough.mp3"
+    },
+    "queue-priority": {
+      "explanationAudio": "/audio/mithi/queue-priority/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/queue-priority/walkthrough.mp3"
+    },
+    "trees-binary": {
+      "explanationAudio": "/audio/mithi/trees-binary/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/trees-binary/walkthrough.mp3"
+    },
+    "graphs-traversal": {
+      "explanationAudio": "/audio/mithi/graphs-traversal/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/graphs-traversal/walkthrough.mp3"
+    },
+    "graphs-topological-sort": {
+      "explanationAudio": "/audio/mithi/graphs-topological-sort/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/graphs-topological-sort/walkthrough.mp3"
+    },
+    "graphs-cycle-detection": {
+      "explanationAudio": "/audio/mithi/graphs-cycle-detection/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/graphs-cycle-detection/walkthrough.mp3"
+    },
+    "graphs-prims": {
+      "explanationAudio": "/audio/mithi/graphs-prims/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/graphs-prims/walkthrough.mp3"
+    },
+    "graphs-kruskal": {
+      "explanationAudio": "/audio/mithi/graphs-kruskal/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/graphs-kruskal/walkthrough.mp3"
+    },
+    "graphs-dijkstra": {
+      "explanationAudio": "/audio/mithi/graphs-dijkstra/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/graphs-dijkstra/walkthrough.mp3"
+    },
+    "graphs-bellman-ford": {
+      "explanationAudio": "/audio/mithi/graphs-bellman-ford/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/graphs-bellman-ford/walkthrough.mp3"
+    },
+    "graphs-biconnected-components": {
+      "explanationAudio": "/audio/mithi/graphs-biconnected-components/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/graphs-biconnected-components/walkthrough.mp3"
+    },
+    "graphs-floyd-warshall": {
+      "explanationAudio": "/audio/mithi/graphs-floyd-warshall/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/graphs-floyd-warshall/walkthrough.mp3"
+    },
+    "searching-sorting-linear-search": {
+      "explanationAudio": "/audio/mithi/searching-sorting-linear-search/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/searching-sorting-linear-search/walkthrough.mp3"
+    },
+    "searching-sorting-binary-search": {
+      "explanationAudio": "/audio/mithi/searching-sorting-binary-search/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/searching-sorting-binary-search/walkthrough.mp3"
+    },
+    "sorting-bubble-sort": {
+      "explanationAudio": "/audio/mithi/sorting-bubble-sort/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/sorting-bubble-sort/walkthrough.mp3"
+    },
+    "sorting-selection-sort": {
+      "explanationAudio": "/audio/mithi/sorting-selection-sort/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/sorting-selection-sort/walkthrough.mp3"
+    },
+    "sorting-insertion-sort": {
+      "explanationAudio": "/audio/mithi/sorting-insertion-sort/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/sorting-insertion-sort/walkthrough.mp3"
+    },
+    "sorting-merge-sort": {
+      "explanationAudio": "/audio/mithi/sorting-merge-sort/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/sorting-merge-sort/walkthrough.mp3"
+    },
+    "sorting-quick-sort": {
+      "explanationAudio": "/audio/mithi/sorting-quick-sort/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/sorting-quick-sort/walkthrough.mp3"
+    },
+    "sorting-bucket-sort": {
+      "explanationAudio": "/audio/mithi/sorting-bucket-sort/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/sorting-bucket-sort/walkthrough.mp3"
+    },
+    "sorting-max-subarray": {
+      "explanationAudio": "/audio/mithi/sorting-max-subarray/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/sorting-max-subarray/walkthrough.mp3"
+    },
+    "sorting-heap-sort": {
+      "explanationAudio": "/audio/mithi/sorting-heap-sort/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/sorting-heap-sort/walkthrough.mp3"
+    },
+    "greedy-fractional-knapsack": {
+      "explanationAudio": "/audio/mithi/greedy-fractional-knapsack/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/greedy-fractional-knapsack/walkthrough.mp3"
+    },
+    "greedy-job-scheduling": {
+      "explanationAudio": "/audio/mithi/greedy-job-scheduling/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/greedy-job-scheduling/walkthrough.mp3"
+    },
+    "greedy-huffman-coding": {
+      "explanationAudio": "/audio/mithi/greedy-huffman-coding/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/greedy-huffman-coding/walkthrough.mp3"
+    },
+    "dynamic-programming-knapsack": {
+      "explanationAudio": "/audio/mithi/dynamic-programming-knapsack/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/dynamic-programming-knapsack/walkthrough.mp3"
+    },
+    "backtracking-n-queens": {
+      "explanationAudio": "/audio/mithi/backtracking-n-queens/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/backtracking-n-queens/walkthrough.mp3"
+    },
+    "backtracking-knights-tour": {
+      "explanationAudio": "/audio/mithi/backtracking-knights-tour/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/backtracking-knights-tour/walkthrough.mp3"
+    },
+    "backtracking-tsp": {
+      "explanationAudio": "/audio/mithi/backtracking-tsp/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/backtracking-tsp/walkthrough.mp3"
+    },
+    "backtracking-15-puzzle": {
+      "explanationAudio": "/audio/mithi/backtracking-15-puzzle/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/backtracking-15-puzzle/walkthrough.mp3"
+    },
+    "strings-brute-force": {
+      "explanationAudio": "/audio/mithi/strings-brute-force/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/strings-brute-force/walkthrough.mp3"
+    },
+    "strings-boyer-moore": {
+      "explanationAudio": "/audio/mithi/strings-boyer-moore/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/strings-boyer-moore/walkthrough.mp3"
+    },
+    "strings-kmp": {
+      "explanationAudio": "/audio/mithi/strings-kmp/explanation.mp3",
+      "visualizationWalkthroughAudio": "/audio/mithi/strings-kmp/walkthrough.mp3"
+    }
+  }
+}

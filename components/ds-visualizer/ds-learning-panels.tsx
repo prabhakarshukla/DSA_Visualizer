@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import { AlgorithmControls } from "@/components/algorithm-controls";
+import { useOptionalVoice } from "@/components/voice/voice-provider";
 import { cn } from "@/lib/utils";
 import type { PlaybackSpeed, PlaybackStatus } from "./use-step-playback";
 
@@ -42,9 +44,39 @@ export function DsPlaybackCard({
   onStepForward: () => void;
   onSpeedChange: (speed: PlaybackSpeed) => void;
 }) {
+  const voice = useOptionalVoice();
+  const reportStepEvent = voice?.reportStepEvent;
+  const notifyVisualizerPaused = voice?.notifyVisualizerPaused;
+  const notifyVisualizerReset = voice?.notifyVisualizerReset;
   const isPlaying = status === "playing";
   const isPaused = status === "paused";
   const hasSteps = totalSteps > 0;
+
+  useEffect(() => {
+    if (!reportStepEvent || !notifyVisualizerPaused || !notifyVisualizerReset) return;
+    if (status === "idle" && totalSteps === 0) {
+      notifyVisualizerReset();
+      return;
+    }
+    if (status === "paused") {
+      notifyVisualizerPaused();
+    }
+    if (totalSteps > 0 && statusNote) {
+      reportStepEvent({
+        key: `ds-${currentIndex}-${statusNote}`,
+        text: statusNote,
+        source: "ds",
+      });
+    }
+  }, [
+    reportStepEvent,
+    notifyVisualizerPaused,
+    notifyVisualizerReset,
+    status,
+    currentIndex,
+    totalSteps,
+    statusNote,
+  ]);
 
   return (
     <div className="rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-5 shadow-[0_10px_30px_rgba(75,83,32,0.08)]">

@@ -3,6 +3,8 @@ import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono, Plus_Jakarta_Sans } from 'next/font/google'
 import { ProgressProvider } from '@/components/progress/progress-provider'
 import { AlgorithmCompletionBar } from '@/components/progress/algorithm-completion-bar'
+import { VoiceProvider } from '@/components/voice/voice-provider'
+import { VoicePlayer } from '@/components/voice/voice-player'
 import './globals.css'
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
@@ -40,8 +42,11 @@ export default function RootLayout({
     >
       <body className="font-sans antialiased">
         <ProgressProvider>
-          {children}
-          <AlgorithmCompletionBar />
+          <VoiceProvider>
+            {children}
+            <VoicePlayer />
+            <AlgorithmCompletionBar />
+          </VoiceProvider>
         </ProgressProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

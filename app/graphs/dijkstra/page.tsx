@@ -1234,6 +1234,21 @@ export default function DijkstraPage() {
             "return dist",
           ]}
           activeLine={activePseudocodeLine}
+          stepId={
+            activePseudocodeLine === 0 || activePseudocodeLine === 1
+              ? "step-init"
+              : activePseudocodeLine === 3 || activePseudocodeLine === 5
+                ? "step-select"
+                : activePseudocodeLine === 4
+                  ? "step-skip-visited"
+                  : activePseudocodeLine === 7 || activePseudocodeLine === 8 || activePseudocodeLine === 9
+                    ? "step-relax"
+                    : activePseudocodeLine === 6
+                      ? "step-no-improve"
+                      : activePseudocodeLine === 10
+                        ? "step-complete"
+                        : undefined
+          }
         />
 
         <BeginnerGuidePanel guide={GRAPH_BEGINNER_GUIDES["dijkstra"]} />

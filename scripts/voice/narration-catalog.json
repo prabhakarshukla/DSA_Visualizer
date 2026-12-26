@@ -1,0 +1,580 @@
+{
+  "generatedAt": "2026-12-26T12:42:11.776Z",
+  "count": 82,
+  "items": [
+    {
+      "algorithmId": "arrays",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "An array is a fixed-order collection of items stored side by side in memory. We need arrays whenever we want to keep a list of related values—like student marks or daily temperatures—and jump directly to any position in a single step.\n\nThink of a row of numbered lockers in a hallway. If you know a friend's locker number is 4, you do not open lockers 0, 1, 2, and 3 first. You walk straight to locker 4.\n\nBecause every slot in an array sits next to the previous one in memory, the computer calculates the exact address of any index using a simple multiplication. That is why reading an element by index is instant, while inserting or deleting in the middle requires shifting neighbours.\n\nContiguous memory means elements sit in adjacent memory addresses with zero gaps. Zero-based indexing means the first item is always at index 0, so the last item of an array of size n is at index n minus 1.\n\nAccessing any index takes O of 1 constant time. Inserting or deleting in the middle or at the front takes O of n linear time because elements must shift. Space complexity is O of n for storing n elements.\n\nBeginners often try to access index n in an array of size n, causing an out-of-bounds error. Another common mistake is shifting elements from left to right during insertion, which overwrites values before they are moved.\n\nArrays give instant index lookups because items sit side by side in memory, while insertions and deletions in the middle cost linear shifting.",
+      "publicPath": "/audio/mithi/arrays/explanation.mp3"
+    },
+    {
+      "algorithmId": "arrays",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Arrays in the visualizer. As you select an operation and step forward, watch both the visual nodes and the highlighted pseudocode line.\n\nSuppose our array holds 10, 20, 30, and 40 at indices 0 through 3. To read index 2, we jump straight to 30. To insert 25 at index 2, we first shift 40 right to index 4, shift 30 right to index 3, and then place 25 into index 2.\n\nContiguous memory means elements sit in adjacent memory addresses with zero gaps. Zero-based indexing means the first item is always at index 0, so the last item of an array of size n is at index n minus 1.\n\nEach step updates the structure cleanly and records the exact state transition. Arrays give instant index lookups because items sit side by side in memory, while insertions and deletions in the middle cost linear shifting.",
+      "publicPath": "/audio/mithi/arrays/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "linked-list-singly",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "A singly linked list is a chain of nodes where each node stores a value and a pointer to the next node. We use it when our list grows and shrinks often and we want to insert or remove at the front without shifting everything in memory.\n\nImagine a treasure hunt where each clue only tells you the location of the next clue. To reach the fourth clue, you start at the first clue and follow each arrow one by one.\n\nUnlike arrays, nodes do not need to sit next to each other in memory. A head pointer marks the start of the chain, and the last node points to null to signal the end.\n\nAlways connect the new node's next pointer before changing the previous node's pointer. If you overwrite the old next pointer first, you lose access to the rest of the list.\n\nInserting or deleting at the head takes O of 1 time. Searching for a value or inserting at the tail without a tail pointer takes O of n time. Space complexity is O of n, with one extra pointer per node.\n\nForgetting to check whether head is null causes null-pointer crashes on an empty list. Another frequent bug is breaking the chain by updating pointers in the wrong order.\n\nA singly linked list links nodes forward one by one, making head updates instant while middle access requires walking from the start.",
+      "publicPath": "/audio/mithi/linked-list-singly/explanation.mp3"
+    },
+    {
+      "algorithmId": "linked-list-singly",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Singly Linked List in the visualizer. As you select an operation and step forward, watch both the visual nodes and the highlighted pseudocode line.\n\nSuppose the list is 10 to 20 to 30. To insert 5 at the head, we create node 5, point its next reference to 10, and move head to 5. To insert 25 after 20, we walk from head to 20, point 25's next to 30, and point 20's next to 25.\n\nAlways connect the new node's next pointer before changing the previous node's pointer. If you overwrite the old next pointer first, you lose access to the rest of the list.\n\nEach step updates the structure cleanly and records the exact state transition. A singly linked list links nodes forward one by one, making head updates instant while middle access requires walking from the start.",
+      "publicPath": "/audio/mithi/linked-list-singly/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "linked-list-doubly",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "A doubly linked list connects each node to both its next node and its previous node. We need it when we must move both forward and backward, such as browser history or undo and redo steps.\n\nThink of train coaches coupled together so you can walk from the front coach to the back, or turn around and walk back toward the engine.\n\nEvery node carries data, a next pointer, and a prev pointer. With both links available, once you are standing at a node, you can step backward or delete that node without scanning from the head again.\n\nBidirectional links mean every link has a mirror partner: if A.next points to B, then B.prev must point to A. Head's prev is null, and tail's next is null.\n\nInsertion and deletion at the head or tail with a tail pointer take O of 1 time. Searching by value still takes O of n time. Space complexity is O of n, using two pointers per node instead of one.\n\nUpdating next without updating prev leaves the list half-broken, which only shows up when traversing backward. Deleting the only node also requires setting both head and tail to null.\n\nA doubly linked list trades a little extra pointer memory for two-way navigation and cleaner deletion at known nodes.",
+      "publicPath": "/audio/mithi/linked-list-doubly/explanation.mp3"
+    },
+    {
+      "algorithmId": "linked-list-doubly",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Doubly Linked List in the visualizer. As you select an operation and step forward, watch both the visual nodes and the highlighted pseudocode line.\n\nSuppose the list has 10 linked both ways with 20 linked both ways with 30. To delete 20, we reach 20, set 10's next pointer to 30, and set 30's prev pointer back to 10. Both directions stay consistent and 20 is cleanly unlinked.\n\nBidirectional links mean every link has a mirror partner: if A.next points to B, then B.prev must point to A. Head's prev is null, and tail's next is null.\n\nEach step updates the structure cleanly and records the exact state transition. A doubly linked list trades a little extra pointer memory for two-way navigation and cleaner deletion at known nodes.",
+      "publicPath": "/audio/mithi/linked-list-doubly/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "linked-list-circular",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "A circular linked list is a singly linked list whose last node points back to the head instead of null. We use it for round-robin tasks, multiplayer turn rotation, and repeating playlists.\n\nPicture players sitting around a circular table passing a ball. After the last player passes, the ball naturally returns to the first player with no dead end.\n\nBecause there is no null at the end, traversal stops only when the moving pointer returns to the head node. Maintaining that loop invariant keeps the circle unbroken after every insertion or deletion.\n\nIn a single-node circular list, the node's next pointer points to itself. Always use a do-while style check or stop when current.next equals head so you process the first node once and exit cleanly.\n\nRotating to the next item takes O of 1 time. Finding the tail without a stored tail pointer takes O of n time, while keeping a tail pointer makes both head and tail insertions O of 1. Space is O of n.\n\nWriting while (current not equal to null) causes an infinite loop because no node ever points to null. Deleting the head without updating the tail's next link also breaks the circle.\n\nA circular linked list connects the tail back to the head, turning linear chains into continuous loops.",
+      "publicPath": "/audio/mithi/linked-list-circular/explanation.mp3"
+    },
+    {
+      "algorithmId": "linked-list-circular",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Circular Linked List in the visualizer. As you select an operation and step forward, watch both the visual nodes and the highlighted pseudocode line.\n\nSuppose the ring is 10 to 20 to 30 to back to 10. To insert 40 at the end, we walk until a node's next equals head, which is 30. We point 30's next to 40, and point 40's next back to head 10.\n\nIn a single-node circular list, the node's next pointer points to itself. Always use a do-while style check or stop when current.next equals head so you process the first node once and exit cleanly.\n\nEach step updates the structure cleanly and records the exact state transition. A circular linked list connects the tail back to the head, turning linear chains into continuous loops.",
+      "publicPath": "/audio/mithi/linked-list-circular/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "linked-list-doubly-circular",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "A doubly circular linked list combines two-way links with a closed ring: the tail's next points to the head, and the head's prev points to the tail. We use it when we need seamless next and previous wrap-around, like image carousels or task switchers.\n\nThink of a Ferris wheel with numbered cabins. You can rotate forward from the last cabin to the first, or step backward from the first cabin directly to the last.\n\nBecause head.prev already holds the tail, we never have to walk across the whole list just to find the end. Every node has valid non-null prev and next neighbours.\n\nIn a one-node ring, that single node has both next and prev pointing to itself. Every update must preserve all four local pointer connections around an insertion or deletion.\n\nInsertion and deletion at both the front and the back take O of 1 time because head.prev gives instant tail access. Searching by value takes O of n time, and space is O of n.\n\nForgetting to update head.prev when the tail changes breaks backward wrap-around. Deleting the last remaining node must reset head to null instead of leaving a self-loop.\n\nA doubly circular linked list gives O of 1 front and back updates with smooth forward and backward wrap-around.",
+      "publicPath": "/audio/mithi/linked-list-doubly-circular/explanation.mp3"
+    },
+    {
+      "algorithmId": "linked-list-doubly-circular",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Doubly Circular Linked List in the visualizer. As you select an operation and step forward, watch both the visual nodes and the highlighted pseudocode line.\n\nSuppose our ring has 10 linked both ways with 20 linked both ways with 30 with 30.next = 10 and 10.prev = 30. To insert 40 at the end, we read tail = head.prev (30), set 40.prev = 30, 40.next = 10, 30.next = 40, and 10.prev = 40.\n\nIn a one-node ring, that single node has both next and prev pointing to itself. Every update must preserve all four local pointer connections around an insertion or deletion.\n\nEach step updates the structure cleanly and records the exact state transition. A doubly circular linked list gives O of 1 front and back updates with smooth forward and backward wrap-around.",
+      "publicPath": "/audio/mithi/linked-list-doubly-circular/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "stack",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "A stack is a linear structure that follows Last In, First Out, or LIFO. We need stacks for undo history, browser back buttons, matching parentheses, and tracking function calls.\n\nImagine a stack of dinner plates in a cafeteria. You always place a clean plate on top, and when someone takes a plate, they take the top one first.\n\nAll additions and removals happen at one open end called the top. Push places a new value on top, Pop removes the top value, and Peek lets us read the top value without removing it.\n\nTrying to Pop or Peek from an empty stack causes stack underflow. Trying to Push onto a full fixed-size stack causes stack overflow.\n\nPush, Pop, and Peek each take O of 1 constant time because we only touch the top pointer. Space complexity is O of n for n stored items.\n\nConfusing Peek with Pop—Peek only inspects the top item without changing the stack. Another mistake is forgetting to check if the stack is empty before popping.\n\nA stack enforces Last In, First Out access so every Push, Pop, and Peek runs in constant O of 1 time.",
+      "publicPath": "/audio/mithi/stack/explanation.mp3"
+    },
+    {
+      "algorithmId": "stack",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Stack in the visualizer. As you select an operation and step forward, watch both the visual nodes and the highlighted pseudocode line.\n\nStart with an empty stack. Push 10, so top is 10. Push 20, so top becomes 20. Push 30, so top becomes 30. When we call Pop, 30 leaves first and 20 becomes the new top.\n\nTrying to Pop or Peek from an empty stack causes stack underflow. Trying to Push onto a full fixed-size stack causes stack overflow.\n\nEach step updates the structure cleanly and records the exact state transition. A stack enforces Last In, First Out access so every Push, Pop, and Peek runs in constant O of 1 time.",
+      "publicPath": "/audio/mithi/stack/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "queue-linear",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "A linear queue is a structure that follows First In, First Out, or FIFO. We need queues to process tasks fairly in arrival order, such as print jobs, customer support tickets, and B F S graph traversal.\n\nThink of a line at a movie ticket counter. The first person who joins the line gets served first, and new arrivals join at the back.\n\nWe track two ends: front and rear. Enqueue adds a new element at the rear, while Dequeue removes the oldest element from the front.\n\nIn a fixed-array linear queue, front moves forward as items leave. That can leave empty slots at the start that cannot be reused until the queue resets—which motivates the circular queue.\n\nEnqueue, Dequeue, and Peek take O of 1 time using front and rear indices. Space complexity is O of n for storing up to n items.\n\nShifting every remaining item left on each Dequeue turns an O of 1 operation into O of n. Also check for empty state before dequeuing to avoid underflow.\n\nA linear queue serves items strictly in arrival order, adding at the rear and removing from the front.",
+      "publicPath": "/audio/mithi/queue-linear/explanation.mp3"
+    },
+    {
+      "algorithmId": "queue-linear",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Linear Queue in the visualizer. As you select an operation and step forward, watch both the visual nodes and the highlighted pseudocode line.\n\nStart empty. Enqueue 10, then 20, then 30. Front points to 10 and rear points to 30. When we Dequeue, 10 leaves first, and front moves forward to 20.\n\nIn a fixed-array linear queue, front moves forward as items leave. That can leave empty slots at the start that cannot be reused until the queue resets—which motivates the circular queue.\n\nEach step updates the structure cleanly and records the exact state transition. A linear queue serves items strictly in arrival order, adding at the rear and removing from the front.",
+      "publicPath": "/audio/mithi/queue-linear/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "queue-circular",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "A circular queue connects the end of a fixed-size array back to index 0 using modulo wrap-around. We need it so that spaces freed by dequeuing at the front can be reused immediately without shifting elements.\n\nImagine a clock face with numbers 0 to 11. Once the hand passes 11, it wraps smoothly back to 0 instead of running off the edge.\n\nWhenever rear or front advances by one, we compute (index + 1) modulo capacity. By tracking the current count or leaving one guard slot, we can always tell full apart from empty.\n\nModulo arithmetic turns a straight array into a ring buffer. Every enqueue and dequeue stays O of 1 with zero wasted space.\n\nEnqueue, Dequeue, and Peek all run in O of 1 time. Space complexity is O of n for the fixed buffer capacity n.\n\nForgetting modulo wrap-around causes index-out-of-bounds errors at the end of the array. Failing to separate full from empty when front equals rear is another classic bug.\n\nA circular queue reuses freed front slots via modulo wrap-around, keeping fixed-buffer queues fast and space-efficient.",
+      "publicPath": "/audio/mithi/queue-circular/explanation.mp3"
+    },
+    {
+      "algorithmId": "queue-circular",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Circular Queue in the visualizer. As you select an operation and step forward, watch both the visual nodes and the highlighted pseudocode line.\n\nSuppose capacity is 4 and slots 1, 2, 3 hold 20, 30, 40 while slot 0 is free because 10 was dequeued. Rear is at 3. When we enqueue 50, (3 + 1) mod 4 equals 0, so 50 wraps neatly into index 0.\n\nModulo arithmetic turns a straight array into a ring buffer. Every enqueue and dequeue stays O of 1 with zero wasted space.\n\nEach step updates the structure cleanly and records the exact state transition. A circular queue reuses freed front slots via modulo wrap-around, keeping fixed-buffer queues fast and space-efficient.",
+      "publicPath": "/audio/mithi/queue-circular/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "queue-deque",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "A Deck, pronounced deck, is a double-ended queue that lets us insert and remove elements at both the front and the rear. We need it for sliding-window algorithms, work-stealing schedulers, and palindrome checks.\n\nThink of a narrow hallway open at both ends. People can enter or exit from either the front door or the back door.\n\nA Deck supports four core operations: Push Front, Push Back, Pop Front, and Pop Back. Using circular wrap-around or doubly linked nodes lets all four operations finish in one step.\n\nA Deck can act like a stack if you only use one end, or like a queue if you add at one end and remove from the other. Moving front backward in a circular array uses (front - 1 + capacity) mod capacity.\n\nAll four insertion and removal operations take O of 1 time. Space complexity is O of n for n elements.\n\nComputing front - 1 without adding capacity before modulo produces a negative array index in many languages. Also make sure to check for empty state before popping from either end.\n\nA Deck gives O of 1 additions and removals at both ends, combining stack and queue flexibility in one structure.",
+      "publicPath": "/audio/mithi/queue-deque/explanation.mp3"
+    },
+    {
+      "algorithmId": "queue-deque",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Double-Ended Queue (Deck) in the visualizer. As you select an operation and step forward, watch both the visual nodes and the highlighted pseudocode line.\n\nStart with [20, 30]. Push Front 10 gives [10, 20, 30]. Push Back 40 gives [10, 20, 30, 40]. Pop Front removes 10, leaving [20, 30, 40], and Pop Back removes 40, leaving [20, 30].\n\nA Deck can act like a stack if you only use one end, or like a queue if you add at one end and remove from the other. Moving front backward in a circular array uses (front - 1 + capacity) mod capacity.\n\nEach step updates the structure cleanly and records the exact state transition. A Deck gives O of 1 additions and removals at both ends, combining stack and queue flexibility in one structure.",
+      "publicPath": "/audio/mithi/queue-deque/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "queue-priority",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "A priority queue serves elements based on priority rather than arrival order. We need it for hospital triage, CPU task scheduling, Dyke-stra's shortest path, and Huffman coding.\n\nImagine an emergency room. A patient with a critical injury is treated before someone with a minor sprain, even if the minor case arrived earlier.\n\nEach item carries a priority value. Behind the scenes, priority queues usually use a binary heap so the highest-priority item always sits at the root and can be pulled out quickly.\n\nA min-priority queue serves the smallest priority key first, while a max-priority queue serves the largest key first. Only the top-priority item needs to be at the root; the rest stay partially ordered.\n\nWith a binary heap, inserting and removing the highest-priority item both take O of log n time. Peeking at the top takes O of 1 time, and space complexity is O of n.\n\nAssuming a priority queue keeps every single item fully sorted in array order is incorrect—only the heap parent-child rule is guaranteed. Mixing up min-heap and max-heap comparisons also reverses the order.\n\nA priority queue always delivers the highest-priority item next in O of log n time, regardless of arrival order.",
+      "publicPath": "/audio/mithi/queue-priority/explanation.mp3"
+    },
+    {
+      "algorithmId": "queue-priority",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Priority Queue in the visualizer. As you select an operation and step forward, watch both the visual nodes and the highlighted pseudocode line.\n\nSuppose lower numbers mean higher priority, and we enqueue tasks with priorities 30, 10, and 20. Even though 30 arrived first, 10 moves to the top. When we dequeue, 10 is served first, followed by 20, then 30.\n\nA min-priority queue serves the smallest priority key first, while a max-priority queue serves the largest key first. Only the top-priority item needs to be at the root; the rest stay partially ordered.\n\nEach step updates the structure cleanly and records the exact state transition. A priority queue always delivers the highest-priority item next in O of log n time, regardless of arrival order.",
+      "publicPath": "/audio/mithi/queue-priority/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "trees-binary",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "A binary tree is a hierarchical structure where each node has at most two children: left and right. We need binary trees to represent expressions, file hierarchies, and fast search structures.\n\nThink of a family tree or a company chart where each manager can directly oversee at most two team leads, one on the left and one on the right.\n\nThe topmost node is called the root, and nodes with no children are called leaves. We can visit every node in four classic orders: Inorder, Preorder, Postorder, or Level-order.\n\nLevel-order insertion fills the tree top to bottom, left to right, using a queue to find the first open child slot. Depth-first traversals use recursion or a stack, while level-order uses a queue.\n\nSearching, inserting by level-order, or traversing all nodes visits up to n nodes in O of n time. Space complexity is O of n for storing nodes, plus O of h call-stack space where h is tree height.\n\nMixing up the three depth-first traversal orders is very common—just remember where Root is placed: Pre means first, In means middle, Post means last. Also remember to return immediately on a null node.\n\nA binary tree organizes data hierarchically with up to two children per node and supports four distinct traversal orders.",
+      "publicPath": "/audio/mithi/trees-binary/explanation.mp3"
+    },
+    {
+      "algorithmId": "trees-binary",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Binary Tree in the visualizer. As you select an operation and step forward, watch both the visual nodes and the highlighted pseudocode line.\n\nSuppose root 10 has left child 20 and right child 30. Preorder visits Root, Left, Right to give 10, 20, 30. Inorder visits Left, Root, Right to give 20, 10, 30. Level-order visits row by row using a queue.\n\nLevel-order insertion fills the tree top to bottom, left to right, using a queue to find the first open child slot. Depth-first traversals use recursion or a stack, while level-order uses a queue.\n\nEach step updates the structure cleanly and records the exact state transition. A binary tree organizes data hierarchically with up to two children per node and supports four distinct traversal orders.",
+      "publicPath": "/audio/mithi/trees-binary/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "graphs-traversal",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Graph traversal visits every reachable node in a network in a systematic order. We need B F S and D F S to check connectivity, explore mazes, find unweighted shortest paths, and power many advanced graph algorithms.\n\nB F S is like ripples spreading outward on a pond, reaching closer rings before farther ones. D F S is like walking down a maze corridor as far as you can, then backtracking only when you hit a dead end.\n\nB F S uses a Queue, which is First In, First Out, so it explores nodes layer by layer. D F S uses a Stack or recursion, which is Last In, First Out, so it dives deep down one branch before returning.\n\nA visited set is essential in both traversals. Without marking nodes visited as soon as they are discovered, cycles in the graph would trap the traversal forever.\n\nIn practice, this is widely used for Social network friend suggestions (B F S), web crawlers, maze solving (D F S), and finding connected components.\n\nBoth B F S and D F S visit every vertex and edge at most once, so time complexity is O of V plus E, where V is vertices and E is edges. Space complexity is O(V) for the visited set and queue or stack.\n\nKeep its main limitation in mind: B F S uses extra memory for its queue on wide graphs; D F S does not guarantee shortest paths in unweighted graphs. Marking a node visited too late in B F S—on dequeue instead of enqueue—can add the same node to the queue multiple times. Also remember that a disconnected graph may leave unreachable nodes unvisited.\n\nB F S explores level by level with a queue, while D F S explores deep branches first with a stack, both running in O of V plus E time.",
+      "publicPath": "/audio/mithi/graphs-traversal/explanation.mp3"
+    },
+    {
+      "algorithmId": "graphs-traversal",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through B F S & D F S Graph Traversal step by step using the visualizer. Consider this concrete run: B F S on 4 vertices (1-2, 1-3, 2-4) starting at 1.\n\nInitially, the visualizer starts in this state: Queue: [1], Visited: {1}, Order: [].\n\nStep 1: Dequeue 1 to Order: [1]. Unvisited neighbors 2, 3 to Queue: [2, 3], Visited: {1, 2, 3}.\n\nStep 2: Dequeue 2 to Order: [1, 2]. Unvisited neighbor 4 to Queue: [3, 4], Visited: {1, 2, 3, 4}.\n\nStep 3: Dequeue 3 to Order: [1, 2, 3]. No unvisited neighbors.\n\nStep 4: Dequeue 4 to Order: [1, 2, 3, 4]. Queue empty.\n\nAt completion, the final result is: B F S Order: 1 to 2 to 3 to 4.\n\nSuppose node A connects to B and C, and B connects to D. Starting B F S at A, we enqueue A, visit A, and enqueue B and C. We visit B and C before D. Starting D F S at A, we go A, then B, then D deep first, and visit C only after backtracking.",
+      "publicPath": "/audio/mithi/graphs-traversal/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "graphs-topological-sort",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Topological sort arranges the nodes of a directed acyclic graph in a linear order where every prerequisite appears before the task that depends on it. We need it for course prerequisites, build systems, and task scheduling.\n\nWhen getting dressed, you must put on socks before shoes. Topological sort gives a valid order for all tasks so no dependency rule is broken.\n\nKaan's algorithm tracks each node's in-degree, which is the number of incoming prerequisites. Any node with in-degree zero has no remaining prerequisites, so we can complete it right away and reduce the in-degrees of its neighbours.\n\nA valid topological ordering exists only if the graph is a D A G, meaning it has no directed cycles. If the queue empties before all nodes are output, the remaining nodes are trapped in a cycle.\n\nIn practice, this is widely used for Build systems (Make/Webpack), course prerequisite planners, and package dependency resolution.\n\nComputing in-degrees and processing every vertex and edge once takes O of V plus E time. Space complexity is O(V) for the in-degree array and ready queue.\n\nKeep its main limitation in mind: Impossible if the graph contains a cycle (circular dependency). Trying to run topological sort on an undirected graph or a graph with a cycle will fail to include all nodes. Also remember that a graph can have more than one valid topological order.\n\nKaan's topological sort repeatedly processes zero-prerequisite nodes and updates neighbours in O of V plus E time.",
+      "publicPath": "/audio/mithi/graphs-topological-sort/explanation.mp3"
+    },
+    {
+      "algorithmId": "graphs-topological-sort",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Topological Sort step by step using the visualizer. Consider this concrete run: Edges: 1 to 3, 2 to 3, 3 to 4.\n\nInitially, the visualizer starts in this state: Indegrees: 1:0, 2:0, 3:2, 4:1 | Queue: [1, 2].\n\nStep 1: Pop 1 to Order: [1]. Decrement indegree[3] to 1.\n\nStep 2: Pop 2 to Order: [1, 2]. Decrement indegree[3] to 0 to Enqueue 3.\n\nStep 3: Pop 3 to Order: [1, 2, 3]. Decrement indegree[4] to 0 to Enqueue 4.\n\nStep 4: Pop 4 to Order: [1, 2, 3, 4]. Queue empty.\n\nAt completion, the final result is: Topological Order: 1 to 2 to 3 to 4.\n\nSuppose A to B and A to C, while B to D and C to D. Initially A has in-degree 0, B and C have 1, and D has 2. We process A first, lowering B and C to 0. Next we process B and C, lowering D to 0, and finish with D.",
+      "publicPath": "/audio/mithi/graphs-topological-sort/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "graphs-cycle-detection",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Cycle detection checks whether a graph contains a closed loop where a path leads back to a node already on the path. We need it to spot deadlocks, circular dependencies, and invalid prerequisite graphs.\n\nImagine walking through hallways and dropping breadcrumbs behind you. If you walk into a room that still has your fresh breadcrumbs from the current walk, you have walked in a circle.\n\nIn an undirected graph, seeing an already-visited neighbour that is not your immediate parent proves a cycle. In a directed graph, we track both visited nodes and nodes on the active recursion path so we do not confuse converging paths with cycles.\n\nIn directed graphs, a node whose D F S call has already finished is marked done, not active. Reaching a finished node from another branch is a harmless cross path, not a cycle.\n\nIn practice, this is widely used for Deadlock detection in operating systems, circular dependency checks, and validating DAGs.\n\nD F S inspects each vertex and edge at most once, taking O of V plus E time. Space complexity is O(V) for visited markers and the recursion stack.\n\nKeep its main limitation in mind: Directed and undirected graphs require different rules (recursion stack vs parent check). In an undirected graph, forgetting to ignore the parent node makes every single edge look like a two-node cycle. In a directed graph, using only one visited boolean causes false positives.\n\nCycle detection spots loops in O of V plus E time by checking parent links in undirected graphs and active recursion paths in directed graphs.",
+      "publicPath": "/audio/mithi/graphs-cycle-detection/explanation.mp3"
+    },
+    {
+      "algorithmId": "graphs-cycle-detection",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Cycle Detection step by step using the visualizer. Consider this concrete run: Directed graph: 1 to 2, 2 to 3, 3 to 1.\n\nInitially, the visualizer starts in this state: Visited: {}, Stack: [].\n\nStep 1: Visit 1 to Visited: {1}, Stack: [1].\n\nStep 2: Visit 2 to Visited: {1, 2}, Stack: [1, 2].\n\nStep 3: Visit 3 to Visited: {1, 2, 3}, Stack: [1, 2, 3].\n\nStep 4: Check neighbor 1 of 3 to 1 is in Stack! Back-edge 3 to 1 proves cycle.\n\nAt completion, the final result is: Cycle Found: 1 to 2 to 3 to 1.\n\nSuppose A to B, B to C, and C to A. During D F S from A, A, B, and C are all in the active recursion stack. When C inspects edge C to A, A is still active on the current path, which immediately confirms a cycle.",
+      "publicPath": "/audio/mithi/graphs-cycle-detection/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "graphs-prims",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Prim's algorithm finds a Minimum Spanning Tree, which connects every node in a weighted undirected graph with the lowest total edge cost. We need it to design cheap power grids, water pipelines, and fiber networks.\n\nPicture connecting houses in a village with cable. Start at one house, and at every step connect the nearest unconnected house to your growing network.\n\nPrim's grows one tree from a chosen starting vertex. At each step, it picks the cheapest edge that connects a node inside the tree to a node outside the tree, ensuring no cycle is ever formed.\n\nA Minimum Spanning Tree for V vertices always contains exactly V minus 1 edges and zero cycles. Prim's greedy cut property guarantees that the cheapest crossing edge is always safe to add.\n\nIn practice, this is widely used for Network design, electrical grids, road networks, and clustering.\n\nWith a binary heap priority queue, Prim's runs in O(E log V) time, or O(V squared) with a simple scan on dense graphs. Space complexity is O of V plus E.\n\nKeep its main limitation in mind: If the graph is disconnected, Prim's only builds a spanning tree for the source's connected component. Adding an edge between two nodes that are already inside the tree creates a cycle and breaks the spanning tree. Prim's also assumes the graph is connected.\n\nPrim's algorithm grows a single Minimum Spanning Tree step by step by always picking the cheapest edge to an unvisited node.",
+      "publicPath": "/audio/mithi/graphs-prims/explanation.mp3"
+    },
+    {
+      "algorithmId": "graphs-prims",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Prim's Algorithm step by step using the visualizer. Consider this concrete run: Edges: (1-2:1), (1-3:4), (2-3:2) starting at 1.\n\nInitially, the visualizer starts in this state: Visited: {1}, M S T: [], Total Weight: 0.\n\nStep 1: Candidates from {1}: (1-2:1), (1-3:4). Pick min (1-2:1) to Visited: {1, 2}, Weight: 1.\n\nStep 2: Candidates from {1, 2}: (1-3:4), (2-3:2). Pick min (2-3:2) to Visited: {1, 2, 3}, Weight: 3.\n\nAt completion, the final result is: M S T Edges: (1-2), (2-3) | Total Weight = 3.\n\nStart at node A with edges A-B weight 2 and A-C weight 5. Prim's picks A-B (cost 2) first, adding B to the tree. Now if B-C has weight 1, Prim's compares A-C (5) with B-C (1) and adds B-C, reaching all three nodes for total cost 3.",
+      "publicPath": "/audio/mithi/graphs-prims/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "graphs-kruskal",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Kruskal's algorithm builds a Minimum Spanning Tree by sorting all edges from cheapest to most expensive and adding them one by one if they do not form a cycle. We use it when edges are already listed or the graph is sparse.\n\nImagine building roads between towns on a tight budget. You sort all possible roads by cost, build the cheapest ones first, and skip any road between two towns that can already reach each other.\n\nUnlike Prim's, Kruskal's does not grow from one single root. Separate small trees merge together using a Disjoint Set Union structure until all vertices belong to one connected tree.\n\nDisjoint Set Union, with Find and Union operations, checks in nearly O of 1 time whether two endpoints are already connected. Once V minus 1 edges are accepted, we can stop early.\n\nIn practice, this is widely used for Telecom cabling, circuit wiring, and sparse graph clustering.\n\nSorting all E edges dominates the runtime at O of E log E, which is equivalent to O(E log V). Space complexity is O of V plus E for the edge list and union-find arrays.\n\nKeep its main limitation in mind: Requires sorting all E edges upfront and using Union-Find to reject cycle-forming edges. Accepting an edge whose endpoints already share the same root creates a cycle. Forgetting to sort edges before scanning them also breaks optimality.\n\nKruskal's algorithm sorts edges by weight and uses Union-Find to greedily build a cycle-free Minimum Spanning Tree in O of E log E time.",
+      "publicPath": "/audio/mithi/graphs-kruskal/explanation.mp3"
+    },
+    {
+      "algorithmId": "graphs-kruskal",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Kruskal's Algorithm step by step using the visualizer. Consider this concrete run: Edges: (1-2:1), (2-3:2), (1-3:4).\n\nInitially, the visualizer starts in this state: Components: {1}, {2}, {3} | Sorted: (1-2:1), (2-3:2), (1-3:4).\n\nStep 1: Check (1-2:1): find(1) not equal to find(2) to Accept! Components: {1,2}, {3}. Weight: 1.\n\nStep 2: Check (2-3:2): find(2) not equal to find(3) to Accept! Components: {1,2,3}. Weight: 3.\n\nStep 3: Check (1-3:4): find(1) equals find(3) to Reject (would create cycle).\n\nAt completion, the final result is: M S T Edges: (1-2), (2-3) | Total Weight = 3.\n\nSuppose edges are B-C (1), A-B (2), and A-C (5). Sorted by weight, we take B-C (cost 1) and A-B (cost 2). Next is A-C (cost 5), but A and C are already in the same component through B, so we skip it. Total cost is 3.",
+      "publicPath": "/audio/mithi/graphs-kruskal/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "graphs-dijkstra",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Suppose you want to travel from your college to the central library, and there are several roads with different travel times. How do you find the quickest route without checking every possible detour? Dyke-stra's algorithm solves this exact problem for graphs with non-negative weights.\n\nThink of finding the fastest drive from home to every landmark in your city. You always lock in the closest unvisited landmark first, because any detour through a farther landmark would only add more distance.\n\nWe set the source distance to 0 and all other distances to infinity. At each step, we pick the unvisited node with the smallest known distance, and relax its outgoing edges—meaning we update a neighbour's distance if going through the current node is shorter.\n\nEdge relaxation simply asks: is known distance(u) + weight(u, v) smaller than distance(v)? Because all edge weights are non-negative, once a node is picked as the minimum, its shortest distance is final.\n\nIn practice, this is widely used for GPS navigation, IP packet routing (OSPF), and game pathfinding.\n\nWith a binary heap priority queue, Dyke-stra's runs in O of V plus E, log V time. Without a heap, scanning for the minimum takes O(V squared) time. Space complexity is O of V plus E.\n\nKeep its main limitation in mind: Does NOT work reliably with negative edge weights. Using Dyke-stra's on graphs with negative edge weights can lock in a wrong answer, because a negative edge later could make a longer path cheaper. For negative edges, use Bellman-Ford.\n\nDyke-stra's greedily locks in the closest unvisited node and relaxes its neighbours to find shortest paths with non-negative weights.",
+      "publicPath": "/audio/mithi/graphs-dijkstra/explanation.mp3"
+    },
+    {
+      "algorithmId": "graphs-dijkstra",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Dyke-stra's Algorithm step by step using the visualizer. Consider this concrete run: Edges: 1-2(2), 1-3(5), 2-3(1) starting at 1.\n\nInitially, the visualizer starts in this state: dist: {1: 0, 2: infinity, 3: infinity}.\n\nStep 1: Pick 1 (dist 0): relax 1 to 2 (dist[2]=2) and 1 to 3 (dist[3]=5). Mark 1 visited.\n\nStep 2: Pick 2 (dist 2): relax 2 to 3: 2 + 1 = 3 < 5 to update dist[3]=3. Mark 2 visited.\n\nStep 3: Pick 3 (dist 3): mark 3 visited.\n\nAt completion, the final result is: Shortest distances from 1: 1 to 0, 2 to 2, 3 to 3.\n\nStart at A with distance 0. Edge A to B costs 4 and A to C costs 1, so we set B to 4 and C to 1. Next we pick C (distance 1). If C to B costs 2, going A to C to B totals 3, which beats 4, so we relax B down to 3.",
+      "publicPath": "/audio/mithi/graphs-dijkstra/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "graphs-bellman-ford",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Bellman-Ford finds shortest paths from a single source even when some edges have negative weights, and it can detect negative-weight cycles. We need it for currency exchange arbitrage checks and routing protocols where costs can decrease.\n\nImagine asking every airline counter for cheaper connecting flights over multiple rounds. With V cities, any simple route uses at most V minus 1 flights, so after V minus 1 rounds of updates, every best fare is settled.\n\nInstead of greedily picking the closest node like Dyke-stra's, Bellman-Ford relaxes every edge in the graph, repeating this full pass V minus 1 times. Then it runs one extra check: if any edge can still improve a distance, a negative cycle exists.\n\nSkip relaxing an edge (u, v) if distance(u) is still infinity, because an unreachable node cannot offer a valid path. Negative cycles make shortest paths undefined because looping around them shrinks cost endlessly.\n\nIn practice, this is widely used for Currency arbitrage detection, distance-vector routing (RIP), and graphs with rebates/penalties.\n\nRelaxing E edges across V minus 1 passes takes O of V times E time. Space complexity is O(V) for the distance and predecessor arrays.\n\nKeep its main limitation in mind: Slower than Dyke-stra (O(V·E)) on graphs without negative weights. Stopping after one pass misses multi-hop improvements, especially when edges are listed in reverse order. Forgetting the V-th verification pass misses negative cycles.\n\nBellman-Ford relaxes all edges V minus 1 times to handle negative weights and detect negative cycles in O of V times E time.",
+      "publicPath": "/audio/mithi/graphs-bellman-ford/explanation.mp3"
+    },
+    {
+      "algorithmId": "graphs-bellman-ford",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Bellman-Ford Algorithm step by step using the visualizer. Consider this concrete run: Edges: 1 to 2(4), 1 to 3(5), 2 to 3(-3) from source 1.\n\nInitially, the visualizer starts in this state: dist: {1: 0, 2: infinity, 3: infinity}.\n\nStep 1: Pass 1: 1 to 2 sets dist[2]=4; 1 to 3 sets dist[3]=5; 2 to 3 gives 4+(-3)=1 < 5 to dist[3]=1.\n\nStep 2: Pass 2: no edge improves any distance.\n\nStep 3: Pass V (cycle check): no edge improves to no negative cycle.\n\nAt completion, the final result is: dist: {1: 0, 2: 4, 3: 1}.\n\nWith 4 nodes, we run 3 passes over all edges. In pass 1, direct neighbours of the source update. In pass 2, two-hop paths—including ones improved by a negative edge—propagate. In pass 4, any further drop flags a negative cycle.",
+      "publicPath": "/audio/mithi/graphs-bellman-ford/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "graphs-biconnected-components",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Biconnected components split an undirected graph into resilient subgraphs that stay connected even if any single vertex fails. Finding them also reveals articulation points—critical nodes whose removal disconnects the network.\n\nThink of a city road map. If closing one central roundabout splits the city into two isolated halves, that roundabout is an articulation point, and the neighbourhoods on each side are separate biconnected components.\n\nUsing D F S, we assign each node a discovery time, disc, and a lowest reachable ancestor time, low. We push visited edges onto an edge stack; whenever a child cannot reach above its parent without going through the parent, we pop edges to form one biconnected component.\n\nA root node in D F S is an articulation point if it has two or more independent D F S children. Any non-root node u is an articulation point if some child v has low[v] greater than or equal to disc[u].\n\nIn practice, this is widely used for Network fault tolerance, bridge/cut-vertex analysis, and VLSI circuit reliability.\n\nTarjan's D F S visits every vertex and edge once, taking O of V plus E time. Space complexity is O of V plus E for the discovery arrays, recursion stack, and edge stack.\n\nKeep its main limitation in mind: Defined for undirected graphs; requires tracking discovery and low-link times carefully. Confusing articulation points (cut vertices) with bridges (cut edges), or applying the non-root rule to the D F S root without checking child count, leads to wrong results.\n\nUsing discovery and low-link values in D F S, we find critical articulation points and group resilient biconnected components in O of V plus E time.",
+      "publicPath": "/audio/mithi/graphs-biconnected-components/explanation.mp3"
+    },
+    {
+      "algorithmId": "graphs-biconnected-components",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Biconnected Components step by step using the visualizer. Consider this concrete run: Triangle (1-2-3) attached to 4 via 3-4.\n\nInitially, the visualizer starts in this state: Vertices {1, 2, 3, 4}, Edge Stack: [].\n\nStep 1: D F S visits 1(0) to 2(1) to 3(2) to 4(3). Backtrack from 4: low[4]=3 greater than or equal to disc[3]=2 to pop edge (3,4) as BCC #1; 3 is an articulation point.\n\nStep 2: Back-edge 3 to 1 sets low[3]=0, propagating low[2]=0, low[1]=0. Pop (2,3), (3,1), (1,2) as BCC #2.\n\nAt completion, the final result is: 2 BCCs: {(3,4)} and {(1,2),(2,3),(3,1)}; Articulation Point: {3}.\n\nSuppose A-B-C forms a triangle and C-D hangs off C. While exploring A-B-C, a back edge from C to A pulls C's low value up to A's discovery time, keeping A, B, and C in one component. Edge C-D cannot reach back to A or B, so C is an articulation point and C-D pops as its own component.",
+      "publicPath": "/audio/mithi/graphs-biconnected-components/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "graphs-floyd-warshall",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "What if you do not just want the shortest route from one starting point, but between every single pair of cities on a map? Floyd War-shall builds that complete distance table in one clean pass.\n\nImagine building a distance chart between every pair of cities. One by one, you ask: if we allow layovers through city k, does going from i to k and then k to j beat our current best route from i to j?\n\nIt uses dynamic programming over a 2D distance matrix. The outer loop picks an intermediate node k, and the inner loops test every pair (i, j) to see if routing through k improves matrix of i, j.\n\nThe diagonal starts at 0 because the distance from any node to itself is zero. After the algorithm finishes, any negative value on the diagonal reveals a negative-weight cycle.\n\nIn practice, this is widely used for Transitive closure, dense-graph routing tables, and detecting negative cycles anywhere in a graph.\n\nThree nested loops over V vertices give O(V cubed) time complexity. Space complexity is O(V squared) for the distance matrix.\n\nKeep its main limitation in mind: O of V cubed time makes it unsuitable for very large graphs (thousands of vertices). Putting the k loop inside the i and j loops instead of as the outermost loop breaks the dynamic programming order and produces wrong distances.\n\nFloyd War-shall tests each vertex k as a layover across all pairs (i, j) to solve all-pairs shortest paths in O(V cubed) time.",
+      "publicPath": "/audio/mithi/graphs-floyd-warshall/explanation.mp3"
+    },
+    {
+      "algorithmId": "graphs-floyd-warshall",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Floyd War-shall Algorithm step by step using the visualizer. Consider this concrete run: 3 vertices: 1 to 2(3), 2 to 3(2), 1 to 3(10).\n\nInitially, the visualizer starts in this state: dist[1][3] = 10, dist[1][2] = 3, dist[2][3] = 2.\n\nStep 1: k = 1: no shortcuts through 1.\n\nStep 2: k = 2: check (1, 3) via 2 to dist[1][2] + dist[2][3] = 3 + 2 = 5 < 10 to update dist[1][3] = 5.\n\nStep 3: k = 3: no further improvements.\n\nAt completion, the final result is: All-pairs shortest path 1 to 3 is 5.\n\nSuppose direct distance from 0 to 2 is 10, while 0 to 1 is 3 and 1 to 2 is 4. When k equals 1, we check matrix[0][1] + matrix[1][2] = 3 + 4 = 7. Since 7 is less than 10, we update matrix[0][2] to 7.",
+      "publicPath": "/audio/mithi/graphs-floyd-warshall/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "searching-sorting-linear-search",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Linear search checks elements in a list one by one from start to end until it finds the target value or reaches the end. We need it when our data is unsorted or stored in a structure without random access, like a linked list.\n\nSuppose you dropped your keys somewhere along a single hallway. You start at one end and scan every spot in order until you see them.\n\nBecause an unsorted list gives no hint about where a value might sit, we cannot safely skip any element. We compare the target against index 0, then index 1, and stop immediately as soon as we see a match.\n\nLinear search makes zero assumptions about order, so it works on any list. If the loop finishes without a match, we return -1 to indicate not found.\n\nIn practice, this is widely used for Small arrays, unsorted lists, linked lists, and one-off lookups.\n\nBest case is O of 1 when the target is at index 0. Worst and average cases are O of n when the target is at the end or missing. Space complexity is O of 1.\n\nKeep its main limitation in mind: Slow on large datasets because in the worst case it checks every single element. Forgetting to break or return immediately after finding a match wastes extra comparisons, or returns the last duplicate index instead of the first.\n\nLinear search scans elements sequentially in O of n time and works on both sorted and unsorted data.",
+      "publicPath": "/audio/mithi/searching-sorting-linear-search/explanation.mp3"
+    },
+    {
+      "algorithmId": "searching-sorting-linear-search",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Linear Search step by step using the visualizer. Consider this concrete run: Array [12, 5, 8, 20], Target = 8.\n\nInitially, the visualizer starts in this state: i = 0, Comparisons = 0.\n\nStep 1: i = 0: 12 not equal to 8 to move next.\n\nStep 2: i = 1: 5 not equal to 8 to move next.\n\nStep 3: i = 2: 8 equals 8 to Found at index 2!\n\nAt completion, the final result is: Found target 8 at index 2 (3 comparisons).\n\nSuppose the array is [14, 7, 23, 9] and the target is 23. At index 0, 14 does not match. At index 1, 7 does not match. At index 2, 23 matches, so we return index 2 right away.",
+      "publicPath": "/audio/mithi/searching-sorting-linear-search/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "searching-sorting-binary-search",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Imagine you are searching for a name in a phone book. You would not check every name one by one, right? You would open the middle and decide which half to search next. That is exactly how binary search works on sorted arrays.\n\nImagine looking up a word in a paper dictionary. You open to the middle page: if your word comes alphabetically after that page, you ignore the entire first half and search only the second half.\n\nWe maintain two boundaries: low and high. We inspect the middle element, mid. If arr[mid] matches the target, we are done; if target is larger, we move low to mid + 1; if smaller, we move high to mid - 1.\n\nSorted order is mandatory—without it, discarding half the array could throw away the answer. Using low + Math.floor((high - low) / 2) prevents integer overflow in typed languages.\n\nIn practice, this is widely used for Databases, dictionaries, version bisection (`git bisect`), and lower/upper bound queries.\n\nHalving the search space on every step gives O of log n worst-case time and O of 1 best-case time. Iterative binary search uses O of 1 extra space.\n\nKeep its main limitation in mind: Requires the input array to be sorted in ascending order. Using while (low < high) instead of while (low less than or equal to high) can skip the final single-element check, and setting low = mid instead of mid + 1 can cause an infinite loop.\n\nBinary search halves a sorted array on every comparison to locate targets in O of log n time.",
+      "publicPath": "/audio/mithi/searching-sorting-binary-search/explanation.mp3"
+    },
+    {
+      "algorithmId": "searching-sorting-binary-search",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Binary Search step by step using the visualizer. Consider this concrete run: Sorted [2, 5, 8, 12, 16], Target = 12.\n\nInitially, the visualizer starts in this state: low = 0, high = 4.\n\nStep 1: mid = 2 (value 8): 8 < 12 to low = 3, high = 4.\n\nStep 2: mid = 3 (value 12): 12 equals 12 to Found at index 3!\n\nAt completion, the final result is: Found target 12 at index 3 (2 comparisons).\n\nSuppose the sorted array is [2, 5, 8, 12, 16] and target is 12. Initially low is 0 and high is 4, so mid is 2, where value is 8. Since 12 is greater than 8, we discard indices 0 to 2 and set low to 3. Now mid is 3, value is 12, and we found it.",
+      "publicPath": "/audio/mithi/searching-sorting-binary-search/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "sorting-bubble-sort",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Bubble sort sorts an array by repeatedly comparing adjacent pairs and swapping them if they are in the wrong order. We teach it first because its pass-by-pass logic builds intuition for comparisons, swaps, and loop invariants.\n\nThink of air bubbles rising in water. In each pass, the largest unsorted number drifts steadily rightward to its final spot at the end.\n\nDuring pass i, we scan adjacent elements from left to right up to the unsorted boundary. Whenever left is greater than right, we swap them. After pass 1, the largest element is guaranteed to be at the last index.\n\nAdding an early-exit swapped flag lets Bubble Sort stop immediately after any pass with zero swaps, because the array is already sorted.\n\nIn practice, this is widely used for Educational demos and nearly-sorted tiny arrays.\n\nWorst and average cases take O(n squared) time. With the swapped flag, best case on an already-sorted array is O of n. Space complexity is O of 1 in-place.\n\nKeep its main limitation in mind: O of n squared time makes it too slow for large datasets. Forgetting to shrink the inner loop boundary by i repeats unnecessary comparisons on elements that are already sorted at the end.\n\nBubble sort swaps out-of-order neighbours pass by pass, placing one maximum element in its final position each round.",
+      "publicPath": "/audio/mithi/sorting-bubble-sort/explanation.mp3"
+    },
+    {
+      "algorithmId": "sorting-bubble-sort",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Bubble Sort step by step using the visualizer. Consider this concrete run: Array [5, 1, 4, 2].\n\nInitially, the visualizer starts in this state: Unsorted: [5, 1, 4, 2].\n\nStep 1: Pass 1: (5,1) to [1,5,4,2], (5,4) to [1,4,5,2], (5,2) to [1,4,2,5]. (5 settled)\n\nStep 2: Pass 2: (1,4) ok, (4,2) to [1,2,4,5]. (4 settled)\n\nStep 3: Pass 3: (1,2) ok to 0 swaps to early exit!\n\nAt completion, the final result is: [1, 2, 4, 5].\n\nTake [5, 1, 4, 2]. Compare 5 and 1, swap to get [1, 5, 4, 2]. Compare 5 and 4, swap to get [1, 4, 5, 2]. Compare 5 and 2, swap to get [1, 4, 2, 5]. Now 5 is locked at the end, and the next pass stops one slot earlier.",
+      "publicPath": "/audio/mithi/sorting-bubble-sort/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "sorting-selection-sort",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Selection sort divides the array into a sorted left side and an unsorted right side, repeatedly finding the smallest unsorted item and swapping it into the next sorted slot. It is useful when writes or swaps are expensive because it performs at most one swap per pass.\n\nImagine sorting playing cards laid out on a table: you scan all remaining cards to find the lowest card, then place it neatly at the front.\n\nFor position i, we assume i holds the minimum index, scan every element from i + 1 to the end to find the true minimum, and swap it once with position i.\n\nUnlike Bubble Sort, Selection Sort never swaps during the inner scan; it only tracks minIndex and performs one swap at the end of the pass.\n\nIn practice, this is widely used for Small arrays or scenarios where memory writes are costly.\n\nEvery case—best, average, and worst—takes O(n squared) comparisons because the inner loop always scans the remaining suffix. Total swaps are at most n minus 1, and space is O of 1.\n\nKeep its main limitation in mind: Always performs O of n squared comparisons even if the array is already sorted. Swapping inside the inner loop every time a smaller value appears turns Selection Sort into a slower variant with unnecessary writes.\n\nSelection sort picks the minimum from the unsorted suffix and swaps it into place once per pass.",
+      "publicPath": "/audio/mithi/sorting-selection-sort/explanation.mp3"
+    },
+    {
+      "algorithmId": "sorting-selection-sort",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Selection Sort step by step using the visualizer. Consider this concrete run: Array [6, 3, 8, 2].\n\nInitially, the visualizer starts in this state: [6, 3, 8, 2].\n\nStep 1: i = 0: min is 2 (index 3) to swap(6, 2) to [2, 3, 8, 6].\n\nStep 2: i = 1: min is 3 (index 1) to no swap to [2, 3, 8, 6].\n\nStep 3: i = 2: min is 6 (index 3) to swap(8, 6) to [2, 3, 6, 8].\n\nAt completion, the final result is: [2, 3, 6, 8].\n\nTake [29, 10, 14, 37]. For index 0, we scan 10, 14, 37 and find minimum 10 at index 1. We swap 29 and 10 to get [10, 29, 14, 37]. Next, for index 1, minimum among [29, 14, 37] is 14, so we swap 29 and 14.",
+      "publicPath": "/audio/mithi/sorting-selection-sort/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "sorting-insertion-sort",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Insertion sort builds a sorted prefix one element at a time by taking the next item and sliding it leftward into its proper spot. We use it often on small arrays or nearly sorted data—even inside hybrid algorithms like Timsort.\n\nIt works just like sorting a hand of playing cards: you pick up one new card and slide it left past any taller cards until it sits in order.\n\nWe treat index 0 as already sorted. For each index i from 1 onward, we save key = arr[i], shift any elements in the sorted prefix larger than key one step right, and drop key into the opened gap.\n\nInsertion sort is adaptive: if the array is already sorted, the inner while loop stops immediately on every element. It is also stable, preserving the relative order of equal keys.\n\nIn practice, this is widely used for Nearly sorted streams, small arrays, and online sorting.\n\nBest case on sorted input is O of n time. Average and worst cases on reverse-sorted input take O(n squared) time. Space complexity is O of 1 in-place.\n\nKeep its main limitation in mind: O of n squared shifts when input is reverse sorted. Forgetting to store key in a temporary variable before shifting elements right overwrites arr[i]. Using greater than or equal to instead of > when comparing also breaks stability.\n\nInsertion sort slides each new element into a growing sorted prefix, excelling on small and nearly sorted arrays.",
+      "publicPath": "/audio/mithi/sorting-insertion-sort/explanation.mp3"
+    },
+    {
+      "algorithmId": "sorting-insertion-sort",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Insertion Sort step by step using the visualizer. Consider this concrete run: Array [5, 2, 4, 1].\n\nInitially, the visualizer starts in this state: [5, 2, 4, 1].\n\nStep 1: i = 1 (key=2): shift 5 right to [2, 5, 4, 1].\n\nStep 2: i = 2 (key=4): shift 5 right to [2, 4, 5, 1].\n\nStep 3: i = 3 (key=1): shift 5, 4, 2 right to [1, 2, 4, 5].\n\nAt completion, the final result is: [1, 2, 4, 5].\n\nTake [12, 11, 13, 5]. At i = 1, key is 11. Since 12 > 11, we shift 12 right and place 11 at index 0, giving [11, 12, 13, 5]. At i = 2, 13 stays put. At i = 3, 5 shifts past 13, 12, and 11 to land at index 0.",
+      "publicPath": "/audio/mithi/sorting-insertion-sort/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "sorting-merge-sort",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Have you ever tried sorting a huge pile of exam papers? Instead of sorting the whole stack at once, it is much easier to split it in half, sort each smaller pile, and then zip them back together. That is the core idea behind merge sort.\n\nImagine two people each holding a sorted stack of exam papers. To combine them into one sorted stack, you simply compare the two top papers and take the smaller one repeatedly.\n\nA single-element array is already sorted by definition. Merge sort keeps splitting until size 1, and then the merge step uses two pointers to zip two sorted subarrays into one larger sorted array.\n\nDuring the merge step, when one half runs out of elements, all remaining elements in the other half are already sorted and copied straight across.\n\nIn practice, this is widely used for Sorting linked lists, external (disk) sorting, and stable library sorts.\n\nSplitting halves creates log n levels, and each level merges n elements, giving O of n log n time in best, average, and worst cases. Space complexity is O of n for the temporary merge arrays.\n\nKeep its main limitation in mind: Requires O of n auxiliary space for merging subarrays. Forgetting to copy leftover elements after one pointer reaches the end drops items from the result. Missing the base case left greater than or equal to right causes infinite recursion.\n\nMerge sort divides arrays in half and merges sorted subarrays with two pointers for guaranteed O of n log n performance.",
+      "publicPath": "/audio/mithi/sorting-merge-sort/explanation.mp3"
+    },
+    {
+      "algorithmId": "sorting-merge-sort",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Merge Sort step by step using the visualizer. Consider this concrete run: Array [4, 1, 3, 2].\n\nInitially, the visualizer starts in this state: [4, 1, 3, 2].\n\nStep 1: Split to [4, 1] and [3, 2] to [4], [1], [3], [2].\n\nStep 2: Merge [4] & [1] to [1, 4]; Merge [3] & [2] to [2, 3].\n\nStep 3: Merge [1, 4] & [2, 3] to [1, 2, 3, 4].\n\nAt completion, the final result is: [1, 2, 3, 4].\n\nSplit [38, 27, 43, 3] into [38, 27] and [43, 3]. Split further to single items, then merge [38] and [27] into [27, 38], and [43] and [3] into [3, 43]. Finally merge [27, 38] and [3, 43]: compare 27 vs 3 to take 3, then 27, then 38, then 43.",
+      "publicPath": "/audio/mithi/sorting-merge-sort/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "sorting-quick-sort",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Quick sort chooses a pivot element, partitions the array so smaller values sit left of the pivot and larger values sit right, and recursively sorts both sides. It is widely used in standard libraries because it is fast in practice and sorts in-place.\n\nThink of organizing books by height: pick one reference book, put all shorter books to its left and all taller books to its right. That reference book is now in its exact final spot.\n\nThe partition function does the heavy lifting. After partitioning around the pivot, the pivot lands at its permanent sorted index, and we never need to move it again.\n\nBalanced partitions keep recursion depth near log n. Picking a bad pivot—such as always picking the smallest element on an already-sorted array—creates lopsided partitions.\n\nIn practice, this is widely used for Systems programming, in-memory sorting, and Quickselect (k-th smallest).\n\nBest and average time complexity is O of n log n. Worst case with consistently unbalanced pivots is O(n squared). Average recursion stack space is O of log n.\n\nKeep its main limitation in mind: Worst-case O of n squared if pivots repeatedly split off only 1 element; not stable. Including the already-placed pivot index in the recursive subcalls can cause infinite recursion. Off-by-one errors on the partition boundary also misplace elements.\n\nQuick sort partitions elements around a pivot in-place and recursively sorts the left and right sides.",
+      "publicPath": "/audio/mithi/sorting-quick-sort/explanation.mp3"
+    },
+    {
+      "algorithmId": "sorting-quick-sort",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Quick Sort step by step using the visualizer. Consider this concrete run: Array [4, 2, 5, 1, 3] (pivot = 3).\n\nInitially, the visualizer starts in this state: [4, 2, 5, 1, 3].\n\nStep 1: Partition around 3 to [2, 1, 3, 5, 4] (3 is now settled at index 2).\n\nStep 2: Sort left [2, 1] to [1, 2]; sort right [5, 4] to [4, 5].\n\nAt completion, the final result is: [1, 2, 3, 4, 5].\n\nTake [10, 80, 30, 90, 40] with pivot 40. Scanning from left, 10 and 30 are less than or equal to 40 so they stay on the left; 80 and 90 are > 40 so they stay right. Swapping 40 into index 2 yields [10, 30, 40, 90, 80], locking 40 in place.",
+      "publicPath": "/audio/mithi/sorting-quick-sort/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "sorting-bucket-sort",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Bucket sort distributes elements into several value-range buckets, sorts each small bucket individually, and concatenates them in order. We use it when numbers are spread fairly evenly over a known range, where it can beat comparison-based O of n log n limits.\n\nImagine sorting mail by postal code: first drop letters into regional bins—bin 0 to 9, bin 10 to 19, and so on—then sort the few letters inside each bin and stack the bins together.\n\nBy mapping each value to a bucket index based on min and max range, every element in bucket 0 is guaranteed to be smaller than every element in bucket 1. Sorting tiny buckets with Insertion Sort is very fast.\n\nBucket sort relies on uniform distribution. If almost every value falls into a single bucket, speed drops to whatever algorithm sorts that bucket.\n\nIn practice, this is widely used for Floating-point numbers in [0, 1), histogram binning, and uniformly spread scores.\n\nAverage time with uniform spread is O(n + k), where k is the number of buckets. Worst case when all items hit one bucket is O(n squared). Space complexity is O(n + k).\n\nKeep its main limitation in mind: Degrades to O of n squared if all elements fall into a single bucket. Clamping the maximum value incorrectly can push it past the last bucket index. Also remember to handle the case where all elements in the array are equal, making max minus min zero.\n\nBucket sort scatters items into ordered range bins, sorts each small bin, and merges them for near-linear average performance.",
+      "publicPath": "/audio/mithi/sorting-bucket-sort/explanation.mp3"
+    },
+    {
+      "algorithmId": "sorting-bucket-sort",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Bucket Sort step by step using the visualizer. Consider this concrete run: Array [29, 25, 3, 49, 9] with 5 buckets.\n\nInitially, the visualizer starts in this state: Range 3..49.\n\nStep 1: Distribute to B0:[3,9], B1:[], B2:[29,25], B3:[], B4:[49].\n\nStep 2: Sort each bucket to B0:[3,9], B2:[25,29], B4:[49].\n\nStep 3: Concatenate to [3, 9, 25, 29, 49].\n\nAt completion, the final result is: [3, 9, 25, 29, 49].\n\nTake [29, 25, 3, 49, 9, 37] using 5 buckets of width 10. Bucket 0 gets [3, 9], bucket 2 gets [29, 25], bucket 3 gets [37], and bucket 4 gets [49]. Sorting bucket 2 gives [25, 29], and joining all buckets gives [3, 9, 25, 29, 37, 49].",
+      "publicPath": "/audio/mithi/sorting-bucket-sort/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "sorting-max-subarray",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Maximum Subarray finds the contiguous slice of an array with the largest possible sum. Kadane's algorithm solves it in a single pass, which is useful for stock profit windows, signal bursts, and financial gain streaks.\n\nThink of tracking your running score in a game day by day. If your past streak drops into negative points, carrying that debt into today only hurts you—so it is smarter to reset and start a fresh streak today.\n\nAt each element x, Kadane's makes one simple choice: extend the previous running sum (currentSum + x), or start fresh at x alone. Then we update bestSum whenever currentSum beats it.\n\nA subarray must be contiguous—no skipping elements. Initializing bestSum to the first element rather than 0 ensures the algorithm still works when every number is negative.\n\nIn practice, this is widely used for Financial time-series analysis, image/signal processing, and algorithm design.\n\nKadane's scans the array once in O of n linear time, beating the O(n squared) brute-force approach. Space complexity is O of 1.\n\nKeep its main limitation in mind: Divide & Conquer takes O of n log n; Kadane's DP algorithm solves the same problem in O of n. Initializing bestSum to 0 returns 0 instead of the largest negative element on all-negative arrays like [-5, -2, -8].\n\nKadane's algorithm decides at every element whether to extend or restart the subarray, finding the maximum sum in O of n time.",
+      "publicPath": "/audio/mithi/sorting-max-subarray/explanation.mp3"
+    },
+    {
+      "algorithmId": "sorting-max-subarray",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Maximum Subarray (Kadane's Algorithm) step by step using the visualizer. Consider this concrete run: Array [-2, 1, -3, 4, -1, 2, 1, -5, 4].\n\nInitially, the visualizer starts in this state: Split at mid.\n\nStep 1: Left best: [1] (sum 1); Right best: [4, -1, 2, 1] (sum 6).\n\nStep 2: Crossing sum is smaller than 6.\n\nStep 3: Winner: [4, -1, 2, 1] with sum 6.\n\nAt completion, the final result is: Max Sum = 6 ([4, -1, 2, 1]).\n\nTake [-2, 1, -3, 4, -1, 2]. Start at -2 (best -2). At 1, starting fresh at 1 beats -2 + 1 = -1, so currentSum becomes 1. At -3, currentSum drops to -2. At 4, starting fresh at 4 beats -2 + 4 = 2, so currentSum becomes 4. Extending through -1 and 2 reaches bestSum = 5.",
+      "publicPath": "/audio/mithi/sorting-max-subarray/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "sorting-heap-sort",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Heap sort builds a max-heap from the array, then repeatedly moves the largest element from the root to the end and restores the heap. We use it when we want guaranteed O of n log n worst-case time with O of 1 extra memory.\n\nImagine a knockout tournament where the strongest player always rises to the top podium. You record the champion in the final ranking, promote the next contender, and re-run only the affected matches.\n\nAn array can represent a complete binary tree where parent i has children at 2 i + 1 and 2 i + 2. First we heapify bottom-up to put the largest element at index 0. Then we swap index 0 with the last unsorted index, shrink the heap size by 1, and sift index 0 down.\n\nBuilding the initial heap bottom-up takes only O of n time, not O of n log n, because most nodes sit near the leaves and barely sift down.\n\nIn practice, this is widely used for Embedded/memory-constrained systems needing guaranteed O of n log n worst-case bounds.\n\nBest, average, and worst cases all run in O of n log n time. Space complexity is O of 1 in-place when heapify is iterative.\n\nKeep its main limitation in mind: Not stable and has poorer cache locality than Quick Sort. Using the full array length instead of the shrinking heap size during extraction pulls already-sorted elements back into the heap.\n\nHeap sort repeatedly extracts the max-heap root to the back of the array, giving guaranteed O of n log n time and O of 1 extra space.",
+      "publicPath": "/audio/mithi/sorting-heap-sort/explanation.mp3"
+    },
+    {
+      "algorithmId": "sorting-heap-sort",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Heap Sort step by step using the visualizer. Consider this concrete run: Array [4, 10, 3, 5, 1].\n\nInitially, the visualizer starts in this state: [4, 10, 3, 5, 1].\n\nStep 1: Build Max-Heap to [10, 5, 3, 4, 1].\n\nStep 2: Swap 10 & 1 to [1, 5, 3, 4 | 10], heapify to [5, 4, 3, 1 | 10].\n\nStep 3: Continue extracting max to [1, 3, 4, 5, 10].\n\nAt completion, the final result is: [1, 3, 4, 5, 10].\n\nTake [4, 10, 3, 5, 1]. Heapifying puts 10 at index 0: [10, 5, 3, 4, 1]. Next we swap 10 with the last item 1, locking 10 at index 4. We heapify the first 4 items so 5 rises to index 0, swap 5 to index 3, and repeat until sorted.",
+      "publicPath": "/audio/mithi/sorting-heap-sort/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "greedy-fractional-knapsack",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Fractional knapsack maximizes the total value you can pack into a weight-limited bag when items can be broken into fractions. We use it for divisible cargo like grains, liquids, or bandwidth allocation.\n\nImagine filling a backpack with spices at a market. Gold-grade saffron gives more value per gram than rice, so you pack as much saffron as possible first, and scoop a fraction of the next best spice to fill any leftover space.\n\nTotal value alone can mislead you if an item is very heavy. Instead, we compute each item's value-to-weight ratio, sort items from highest ratio to lowest, and pack greedily until the bag is full.\n\nBecause fractions are allowed, the greedy choice by value-per-unit-weight is always optimal. If items cannot be split, greedy fails and we need 0/1 Knapsack dynamic programming.\n\nIn practice, this is widely used for Resource allocation, bandwidth scheduling, and cargo loading of divisible goods.\n\nSorting n items by ratio takes O of n log n time, and the single greedy pass takes O of n. Extra space is O of 1 or O of n depending on sorting.\n\nKeep its main limitation in mind: Does NOT work for indivisible 0/1 items (use Dynamic Programming for 0/1 Knapsack). Sorting by raw value or raw weight instead of value divided by weight misses the true density and picks suboptimal items.\n\nFractional knapsack sorts items by value-to-weight ratio and packs whole items or fractions greedily in O of n log n time.",
+      "publicPath": "/audio/mithi/greedy-fractional-knapsack/explanation.mp3"
+    },
+    {
+      "algorithmId": "greedy-fractional-knapsack",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Fractional Knapsack step by step using the visualizer. Consider this concrete run: Capacity = 50; Items: (v=60,w=10), (v=100,w=20), (v=120,w=30).\n\nInitially, the visualizer starts in this state: Ratios: A=6.0, B=5.0, C=4.0 | Remaining Cap = 50.\n\nStep 1: Take all of A (w=10, v=60) to Cap left = 40.\n\nStep 2: Take all of B (w=20, v=100) to Cap left = 20.\n\nStep 3: Take 20/30 (2/3) of C (v=80) to Cap left = 0.\n\nAt completion, the final result is: Max Value = 60 + 100 + 80 = 240.\n\nSuppose capacity is 50, item A has value 60 and weight 10 (ratio 6), item B has value 100 and weight 20 (ratio 5), and item C has value 120 and weight 30 (ratio 4). We take all of A (weight 10, value 60), all of B (weight 20, value 100), leaving 20 capacity. We take 20/30 of C for 80 value, totaling 240.",
+      "publicPath": "/audio/mithi/greedy-fractional-knapsack/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "greedy-job-scheduling",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Job scheduling with deadlines selects a subset of unit-time tasks to maximize total profit when each job must finish before its deadline. We use it for priority task queues, freelance order selection, and CPU slot allocation.\n\nImagine you are a baker who can bake one cake per hour. If a high-paying cake is due by 3 PM, scheduling it right at 2 to 3 PM leaves the earlier 12 to 2 PM hours free for urgent noon orders.\n\nWe sort all jobs from highest profit to lowest. For each job, we look for the latest free time slot at or before its deadline so earlier slots stay open for tighter-deadline jobs.\n\nScheduling a job as late as possible before its deadline never hurts that job and maximizes flexibility for remaining jobs.\n\nIn practice, this is widely used for Task scheduling, CPU batch prioritization, and freelance/contract deadline planning.\n\nSorting takes O of n log n time, and scanning backward for free slots across D deadlines takes up to O(n * D) time. Space complexity is O(D) for the slot array.\n\nKeep its main limitation in mind: Assumes every job takes exactly 1 unit of time. Placing a deadline-2 job into slot 1 right away can block a deadline-1 job from running at all, losing profit.\n\nSort jobs by descending profit and assign each to the latest available slot before its deadline.",
+      "publicPath": "/audio/mithi/greedy-job-scheduling/explanation.mp3"
+    },
+    {
+      "algorithmId": "greedy-job-scheduling",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Job Scheduling with Deadlines step by step using the visualizer. Consider this concrete run: Jobs: a(d=2,p=100), b(d=1,p=19), c(d=2,p=27).\n\nInitially, the visualizer starts in this state: Sorted: a(100, d=2), c(27, d=2), b(19, d=1) | Slots: [_, _].\n\nStep 1: a (d=2): slot 2 free to place a in slot 2 to [_, a].\n\nStep 2: c (d=2): slot 2 taken, slot 1 free to place c in slot 1 to [c, a].\n\nStep 3: b (d=1): slot 1 taken to skip b.\n\nAt completion, the final result is: Scheduled: c, a | Total Profit = 127.\n\nSuppose Job A has profit 100 and deadline 2, Job B has profit 50 and deadline 1, and Job C has profit 40 and deadline 2. We place Job A into its latest allowed slot, slot 2. Next, Job B (deadline 1) takes slot 1. Both slots are full, so Job C is skipped, giving total profit 150.",
+      "publicPath": "/audio/mithi/greedy-job-scheduling/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "greedy-huffman-coding",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Huffman coding compresses data by assigning shorter binary codes to frequent characters and longer codes to rare characters. It powers lossless compression in formats like ZIP, GZIP, and JPEG.\n\nIn Morse code, common letters like E use a single dot, while rare letters like Q use four signals. Huffman coding automatically designs the shortest prefix-free binary codes for any text.\n\nWe put every character and its frequency into a min-priority queue. Repeatedly, we pop the two lowest-frequency nodes, combine them into a new parent whose frequency is their sum, and push the parent back until one root remains.\n\nBecause every character sits at a leaf of the tree, no character's code is ever a prefix of another character's code. That prefix-free property lets us decode bitstreams unambiguously without separators.\n\nIn practice, this is widely used for ZIP/DEFLATE, JPEG/MP3 entropy coding, and text compression.\n\nFor k distinct characters, building the tree with a min-heap takes O(k log k) time. Space complexity is O(k) for the heap and tree nodes.\n\nKeep its main limitation in mind: Requires knowing symbol frequencies (or transmitting the frequency table/tree). Merging the largest frequencies first puts common characters deep in the tree, making the compressed output longer instead of shorter.\n\nHuffman coding greedily merges the two rarest nodes bottom-up to build optimal, prefix-free binary codes.",
+      "publicPath": "/audio/mithi/greedy-huffman-coding/explanation.mp3"
+    },
+    {
+      "algorithmId": "greedy-huffman-coding",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Huffman Coding step by step using the visualizer. Consider this concrete run: Frequencies: A:5, B:2, C:1, D:1.\n\nInitially, the visualizer starts in this state: Leaves: C(1), D(1), B(2), A(5).\n\nStep 1: Merge C(1)+D(1) to CD(2).\n\nStep 2: Merge B(2)+CD(2) to BCD(4).\n\nStep 3: Merge A(5)+BCD(4) to Root(9).\n\nAt completion, the final result is: Codes: A=0 (1 bit), B=10 (2 bits), C=110 (3 bits), D=111 (3 bits).\n\nSuppose frequencies are A: 5, B: 9, C: 12, D: 13. First merge the two smallest, A (5) and B (9), into a node of weight 14. Next merge C (12) and D (13) into 25. Finally merge 14 and 25 into root 39. Left edges get 0 and right edges get 1, giving every character a unique code.",
+      "publicPath": "/audio/mithi/greedy-huffman-coding/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "dynamic-programming-knapsack",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "The 0/1 Knapsack problem maximizes total value inside a weight limit when every item must either be taken completely or left behind. We need dynamic programming because greedy ratios fail when items cannot be split.\n\nImagine packing whole gadgets into a carry-on bag. You cannot saw a laptop in half, so you compare two options for each gadget: leave it out and keep your previous best value, or include it if its weight fits.\n\nWe build a DP table where cell dp[i][w] stores the best value using the first i items within capacity w. At each cell, if item i is heavier than w we skip it; otherwise we take the maximum of skipping it or taking it plus dp[i - 1][w - weight].\n\nWe look up dp[i - 1][w - weight] in the previous row so each item is used at most once—the 0 or 1 rule. Backtracking from the bottom-right cell recovers which items were chosen.\n\nIn practice, this is widely used for Budget allocation, subset selection, and resource-constrained optimization.\n\nFilling n rows across W + 1 capacities takes O(n * W) time. A 2D table uses O(n * W) space, which can be optimized to O of w if only the final value is needed.\n\nKeep its main limitation in mind: Pseudo-polynomial O(n · W) time and space; impractical if capacity W is huge. Reading from the current row instead of row i - 1 allows the same item to be picked multiple times, turning 0/1 Knapsack into Unbounded Knapsack.\n\n0/1 Knapsack fills a DP table comparing include versus exclude decisions in O(n * W) time.",
+      "publicPath": "/audio/mithi/dynamic-programming-knapsack/explanation.mp3"
+    },
+    {
+      "algorithmId": "dynamic-programming-knapsack",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through 0/1 Knapsack (Dynamic Programming) step by step using the visualizer. Consider this concrete run: Cap = 5; Items: A(v=6,w=2), B(v=10,w=3), C(v=12,w=4).\n\nInitially, the visualizer starts in this state: Row 0 = [0, 0, 0, 0, 0, 0].\n\nStep 1: Row A(w=2,v=6): [0, 0, 6, 6, 6, 6].\n\nStep 2: Row B(w=3,v=10): at w=5, max(6, 10 + dp[1][2]=6) = 16.\n\nStep 3: Row C(w=4,v=12): at w=5, max(16, 12 + dp[2][1]=0) = 16.\n\nAt completion, the final result is: Max Value = 16 (Selected: A, B; Weight = 5/5).\n\nSuppose capacity is 4, item 1 has weight 1 and value 1, and item 2 has weight 3 and value 4. Row 1 gives value 1 for capacities 1 to 4. At item 2 and capacity 4, skipping gives 1, while taking item 2 adds value 4 to dp[1][4 - 3] = 1, giving 5.",
+      "publicPath": "/audio/mithi/dynamic-programming-knapsack/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "backtracking-n-queens",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "The N-Queens problem places N chess queens on an N by N board so that no two queens attack each other along any row, column, or diagonal. It is the classic introduction to backtracking and constraint satisfaction.\n\nThink of seating N guests who cannot share the same table row, column, or diagonal line of sight. Whenever a choice leaves no valid seat for the next guest, you step back and move the previous guest.\n\nSince each row can hold at most one queen, we place queens row by row. In row r, we test each column: if no existing queen threatens that square, we place a queen and move to row r + 1; if no column is safe, we backtrack and remove the previous queen.\n\nWe only need to check rows above the current row because rows below are still empty. Diagonal conflicts can be checked in O of 1 using row minus col and row plus col sets.\n\nIn practice, this is widely used for Constraint solvers, scheduling, register allocation, and combinatorial puzzles.\n\nPruning invalid branches early avoids checking all N^N placements, giving worst-case O(N factorial) time. Space complexity is O of n for the board columns or recursion stack, or O(N squared) if storing the grid.\n\nKeep its main limitation in mind: Exponential worst-case search space as N grows. Forgetting to remove a queen from the board and tracking sets when backtracking corrupts later branches.\n\nN-Queens places one queen per row, prunes attacked squares immediately, and backtracks cleanly whenever a row hits a dead end.",
+      "publicPath": "/audio/mithi/backtracking-n-queens/explanation.mp3"
+    },
+    {
+      "algorithmId": "backtracking-n-queens",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through N-Queens Problem step by step using the visualizer. Consider this concrete run: 4-Queens (4×4 Board).\n\nInitially, the visualizer starts in this state: Empty 4×4 board, row = 0.\n\nStep 1: Row 0: try (0, 0). Row 1: (1, 0) & (1, 1) attacked to place at (1, 2).\n\nStep 2: Row 2: all columns attacked! Backtrack to Row 1 to try (1, 3) to Row 2: (2, 1) works to Row 3 dead end to backtrack to Row 0.\n\nStep 3: Row 0: try (0, 1) to (1, 3) to (2, 0) to (3, 2): all 4 queens placed safely!\n\nAt completion, the final result is: Valid solution: [(0,1), (1,3), (2,0), (3,2)].\n\nOn a 4 by 4 board, placing a queen at row 0, column 0 forces row 1 into column 2 or 3. Trying column 2 leaves zero safe spots in row 2, so we backtrack to row 0 and try column 1 instead—which leads to the valid solution at columns 1, 3, 0, 2.",
+      "publicPath": "/audio/mithi/backtracking-n-queens/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "backtracking-knights-tour",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Knight's Tour finds a sequence of L-shaped chess knight moves that visits every square on an N by N board exactly once. It demonstrates how backtracking combined with smart move ordering can solve huge search spaces.\n\nImagine a drone that must inspect every tile in a grid warehouse without flying over the same tile twice, preferring tight corners first so it does not get stranded at the end.\n\nFrom the current square, a knight has up to 8 L-shaped jumps. We try valid unvisited squares recursively and backtrack on dead ends. Using Varns-dorf's rule, we try squares with the fewest onward moves first so corners are visited before they become unreachable.\n\nVarns-dorf's heuristic does not change correctness—it just orders candidates so backtracking almost immediately finds a full tour instead of wasting millions of dead-end moves.\n\nIn practice, this is widely used for Hamiltonian path search, puzzle solvers, and heuristic search.\n\nPlain backtracking can take exponential O(8^(N squared)) time in the worst case, while Varns-dorf's heuristic typically solves standard boards in near-linear O(N squared) steps. Board and recursion space is O(N squared).\n\nKeep its main limitation in mind: Without Varns-dorf's heuristic, plain backtracking explodes exponentially on N greater than or equal to 6. Forgetting to reset a square back to unvisited when backtracking blocks valid alternative paths.\n\nKnight's Tour visits every board square once using L-shaped moves, guided by Varns-dorf's heuristic and backtracking.",
+      "publicPath": "/audio/mithi/backtracking-knights-tour/explanation.mp3"
+    },
+    {
+      "algorithmId": "backtracking-knights-tour",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Knight's Tour step by step using the visualizer. Consider this concrete run: 5×5 Board starting at (0, 0).\n\nInitially, the visualizer starts in this state: Move 1 at (0, 0), 24 squares unvisited.\n\nStep 1: From (0, 0), valid moves are (2, 1) and (1, 2).\n\nStep 2: Step through unvisited squares stamping 2, 3, ..., 25.\n\nStep 3: Backtrack whenever a dead end leaves unvisited squares unreachable.\n\nAt completion, the final result is: 25/25 squares visited cleanly.\n\nOn a 5 by 5 board starting at (0, 0) as step 1, valid jumps are (2, 1) and (1, 2). We mark the chosen square with step 2 and repeat. If a square has no unvisited L-jumps before reaching step 25, we unmark it and try the next candidate.",
+      "publicPath": "/audio/mithi/backtracking-knights-tour/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "backtracking-tsp",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "The Travelling Salesperson Problem asks for the shortest possible round-trip route that visits every city once and returns to the starting city. It models delivery route optimization, circuit drilling, and tour planning.\n\nThink of a courier van leaving the depot, delivering packages to every neighbourhood, and returning to the depot while burning the least fuel possible.\n\nBacktracking explores partial tours from the start city, adding one unvisited city at a time and tracking the running cost. Crucially, we prune any branch whose partial cost already equals or exceeds our best complete tour found so far.\n\nBranch-and-bound pruning keeps the exact optimal answer while skipping huge portions of the search tree. Remember to include the return edge back to city 0 when all cities are visited.\n\nIn practice, this is widely used for Delivery routing, circuit board drilling, and logistics optimization.\n\nBecause T S P is NP-hard, backtracking with pruning has worst-case O(n factorial) time, though pruning makes small graphs fast. Space complexity is O of n for the visited array and current path.\n\nKeep its main limitation in mind: Exact search is O(N factorial) and practical only for small N. Forgetting to add the closing edge from the last city back to the start city produces an open path instead of a valid tour.\n\nBacktracking T S P searches city permutations and prunes expensive partial routes early using the best tour cost found so far.",
+      "publicPath": "/audio/mithi/backtracking-tsp/explanation.mp3"
+    },
+    {
+      "algorithmId": "backtracking-tsp",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Travelling Salesperson Problem (T S P) step by step using the visualizer. Consider this concrete run: 3 cities (0, 1, 2) starting at 0.\n\nInitially, the visualizer starts in this state: bestCost = infinity, path = [0].\n\nStep 1: Explore 0 to 1 to 2 to 0: suppose total cost = 12 to bestCost = 12.\n\nStep 2: Explore 0 to 2 to 1 to 0: if partial cost reaches 13 greater than or equal to 12, prune!\n\nAt completion, the final result is: Optimal Tour with minimum cost 12.\n\nSuppose we have 4 cities and already found a complete tour of cost 20. On the next branch, after visiting only 3 cities, our partial cost is already 22. Since edge weights are positive, finishing that tour cannot beat 20, so we prune it immediately and backtrack.",
+      "publicPath": "/audio/mithi/backtracking-tsp/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "backtracking-15-puzzle",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "The 15-Puzzle slides numbered tiles 1 through 15 into order on a 4 by 4 grid using one blank space. We solve it with I D A star, or Iterative Deepening A-Star, to find the shortest move sequence without running out of memory.\n\nImagine exploring a giant branching cave with a distance budget: you explore as far as budget 5 allows; if the exit is not there, you raise the budget to the smallest cost that went over 5 and search again.\n\nFor each board state, we compute f = g + h, where g is moves taken so far and h is the Manhattan distance—the sum of horizontal and vertical steps each tile still needs to reach home. I D A star runs depth-first searches bounded by an f threshold.\n\nManhattan distance is admissible, meaning it never overestimates remaining moves, so I D A star is guaranteed to find a shortest solution. Skipping the immediate reverse move avoids useless back-and-forth loops.\n\nIn practice, this is widely used for Robot path planning, game AI, and heuristic state-space search.\n\nTime grows exponentially with solution depth, O(b^d), though Manhattan pruning keeps typical puzzles fast. Space complexity is only O(d) for the recursion path, far smaller than A*.\n\nKeep its main limitation in mind: Half of all 16! tile permutations are mathematically unsolvable (checked via inversion parity). Not checking puzzle solvability before searching can trap a solver on an impossible permutation, because half of all 4 by 4 tile arrangements are unsolvable.\n\nI D A star combines depth-first backtracking with Manhattan distance bounds to solve the 15-Puzzle optimally using minimal memory.",
+      "publicPath": "/audio/mithi/backtracking-15-puzzle/explanation.mp3"
+    },
+    {
+      "algorithmId": "backtracking-15-puzzle",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through 15-Puzzle (I D A star Search) step by step using the visualizer. Consider this concrete run: Board 2 moves away from goal.\n\nInitially, the visualizer starts in this state: g = 0, h = 2 to threshold = 2.\n\nStep 1: Slide tile toward goal: g = 1, h = 1 (f = 2 less than or equal to 2).\n\nStep 2: Slide final tile into place: g = 2, h = 0 to Goal reached!\n\nAt completion, the final result is: Solved in 2 moves.\n\nSuppose only tile 15 is one slot left of home, so h is 1 and g is 0, giving threshold 1. Sliding the blank into tile 15's spot gives g = 1 and h = 0, so f = 1 less than or equal to threshold, and we reach the solved board in 1 move.",
+      "publicPath": "/audio/mithi/backtracking-15-puzzle/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "strings-brute-force",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Brute-force string matching finds every position where a pattern appears inside a longer text by testing every alignment one character at a time. It is the baseline for Ctrl+F text search and helps explain why smarter algorithms like K M P exist.\n\nThink of sliding a transparent stencil over a sentence one letter at a time, checking from left to right whether every letter through the stencil matches.\n\nFor each starting index i from 0 to n minus m, we compare pattern[j] with text[i + j]. On any mismatch we stop that alignment and slide i forward by exactly 1.\n\nBrute-force resets the pattern pointer to 0 on every mismatch and moves text index i by just 1, even if characters already matched earlier.\n\nIn practice, this is widely used for Short texts, simple string utilities, and baseline correctness testing.\n\nWorst-case time is O(n * m) when text and pattern share long repeating prefixes, like searching AAAAB in AAAAAAAAB. Space complexity is O of 1.\n\nKeep its main limitation in mind: Re-checks characters on mismatches, causing O(n · m) worst-case work. Running the outer loop up to n instead of n minus m reads past the end of the text when the pattern no longer fits.\n\nBrute-force string matching checks every alignment character by character in O(n * m) worst-case time and O of 1 space.",
+      "publicPath": "/audio/mithi/strings-brute-force/explanation.mp3"
+    },
+    {
+      "algorithmId": "strings-brute-force",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Brute-Force String Matching step by step using the visualizer. Consider this concrete run: Text = 'ABABA', Pattern = 'ABA'.\n\nInitially, the visualizer starts in this state: n = 5, m = 3.\n\nStep 1: i = 0: A=A, B=B, A=A to Match at index 0!\n\nStep 2: i = 1: B not equal to A to Mismatch, shift to i = 2.\n\nStep 3: i = 2: A=A, B=B, A=A to Match at index 2!\n\nAt completion, the final result is: Matches at indices [0, 2].\n\nSearch for ABC in ABABABC. At i = 0, A and B match, then A vs C mismatches, so we shift to i = 1. At i = 1, B vs A mismatches right away. At i = 4, A, B, and C all match, reporting a match at index 4.",
+      "publicPath": "/audio/mithi/strings-brute-force/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "strings-boyer-moore",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "Boy-er Moore searches for a pattern in text by comparing characters from right to left and jumping ahead by multiple positions on a mismatch. Because it skips large chunks of text, it is one of the fastest practical search algorithms.\n\nSuppose you look for the word PYTHON and check the 6th letter first. If that text letter is Z, and Z does not appear anywhere in PYTHON, you can jump the whole 6-letter window right past Z.\n\nBefore searching, we build a bad-character table recording the last index of each character in the pattern. When a mismatch happens at text character c while matching right-to-left, we shift the pattern so the last occurrence of c aligns, or jump past it completely.\n\nAlways ensure the shift amount is at least 1, because if the last occurrence of the mismatched character sits to the right of the current pattern index, aligning it directly would shift backward.\n\nIn practice, this is widely used for Text editors (Ctrl+F), grep-style search tools, and DNA/byte scanning.\n\nAverage and sublinear practical runtime is around O(n / m) on large alphabets. Worst-case time with only bad-character shifts is O(n * m). Space for the table is O(alphabet size).\n\nKeep its main limitation in mind: Worst-case O(n · m) with bad-character rule alone if many matches repeat. Forgetting max(1, j - lastIndex) can cause a negative or zero shift and trap the search in an infinite loop.\n\nBoy-er Moore compares right to left and uses mismatched characters to leap across the text.",
+      "publicPath": "/audio/mithi/strings-boyer-moore/explanation.mp3"
+    },
+    {
+      "algorithmId": "strings-boyer-moore",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through Boy-er Moore String Matching step by step using the visualizer. Consider this concrete run: Text = 'HERE IS A SIMPLE', Pattern = 'SIMPLE'.\n\nInitially, the visualizer starts in this state: Compare from right end of 'SIMPLE' ('E').\n\nStep 1: s = 0: text[5] is 'I', last['I'] = 1 to jump forward by 5 - 1 = 4!\n\nStep 2: Continue skipping large chunks until 'SIMPLE' aligns and matches.\n\nAt completion, the final result is: Finds 'SIMPLE' with far fewer comparisons than Brute Force.\n\nSearch for CODE in HELLO_CODE. At alignment 0, we compare E (index 3 of CODE) with L (index 3 of HELLO_CODE). Since L is not in CODE at all, we skip straight to index 4 instead of checking indices 1, 2, and 3.",
+      "publicPath": "/audio/mithi/strings-boyer-moore/walkthrough.mp3"
+    },
+    {
+      "algorithmId": "strings-kmp",
+      "clipId": "explanation",
+      "manifestKey": "explanationAudio",
+      "text": "The Kuh-nooth Morris Pratt algorithm, or K M P, finds all occurrences of a pattern in linear time without ever moving backward in the text. We use it when worst-case speed must stay fast even on repetitive strings like DNA sequences.\n\nIf you already matched ABAB and the next letter fails, you do not throw away everything you saw—you notice that the end AB is also the start AB of your pattern, so you keep that overlap and continue.\n\nK M P precomputes an L P S array—Longest Proper Prefix which is also a Suffix—for every position in the pattern. On a mismatch at pattern index j, instead of resetting j to 0 and backing up in the text, we jump j to L P S of j minus 1.\n\nBecause the text pointer i never moves backward, every character of the text is processed in strict forward order. Precomputing L P S takes only O(m) time.\n\nIn practice, this is widely used for Streaming text search, DNA motif matching, and guaranteed linear-time substring search.\n\nBuilding L P S takes O(m) and scanning the text takes O of n, giving guaranteed O(n + m) linear time in every case. Space complexity is O(m) for the L P S array.\n\nKeep its main limitation in mind: Requires O(m) preprocessing space for the L P S (Longest Prefix Suffix) table. Resetting j to 0 after finding a full match instead of setting j = lps[j - 1] misses overlapping occurrences like finding AA twice inside AAA.\n\nK M P uses the L P S prefix-suffix table so the text pointer never backtracks, guaranteeing O(n + m) string matching.",
+      "publicPath": "/audio/mithi/strings-kmp/explanation.mp3"
+    },
+    {
+      "algorithmId": "strings-kmp",
+      "clipId": "walkthrough",
+      "manifestKey": "visualizationWalkthroughAudio",
+      "text": "Let us walk through K M P (Kuh-nooth Morris Pratt) Algorithm step by step using the visualizer. Consider this concrete run: Text = 'ABABDABAB', Pattern = 'ABAB'.\n\nInitially, the visualizer starts in this state: lps = [0, 0, 1, 2].\n\nStep 1: i=0..3 matches 'ABAB' to Match at 0! j falls back to lps[3] = 2.\n\nStep 2: i=4 ('D') mismatches pattern[2] ('A') to j = lps[1] = 0 to i advances to 5.\n\nStep 3: i=5..8 matches 'ABAB' to Match at 5!\n\nAt completion, the final result is: Matches at indices [0, 5] in linear time.\n\nFor pattern ABABC, the L P S array is [0, 0, 1, 2, 0]. Suppose text has ABABD and matches A, B, A, B before failing at C vs D (j = 4). Instead of backing up in the text, we look up lps[3] = 2 and resume comparing pattern[2] (A) against D.",
+      "publicPath": "/audio/mithi/strings-kmp/walkthrough.mp3"
+    }
+  ]
+}

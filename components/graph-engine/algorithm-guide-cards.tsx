@@ -1,5 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
+import { useOptionalVoice } from "@/components/voice/voice-provider";
+
 export interface GraphAlgorithmGuideCardsProps {
   operation: string;
   concept: string;
@@ -10,6 +13,7 @@ export interface GraphAlgorithmGuideCardsProps {
   examNote: string;
   pseudocode: readonly string[];
   activeLine?: number | null;
+  stepId?: string;
 }
 
 export function GraphAlgorithmGuideCards({
@@ -22,7 +26,22 @@ export function GraphAlgorithmGuideCards({
   examNote,
   pseudocode,
   activeLine = null,
+  stepId,
 }: GraphAlgorithmGuideCardsProps) {
+  const voice = useOptionalVoice();
+  const latestStep = steps.length > 0 ? steps[steps.length - 1] : "";
+
+  useEffect(() => {
+    if (!voice || activeLine === null || !latestStep) return;
+    voice.reportStepEvent({
+      key: `graph-${activeLine}-${latestStep}`,
+      stepId,
+      title: operation,
+      text: latestStep,
+      source: "graph",
+    });
+  }, [voice, activeLine, stepId, operation, latestStep]);
+
   return (
     <section className="mx-auto mt-6 grid w-full max-w-7xl grid-cols-1 gap-4 lg:grid-cols-2">
       <div className="min-w-0 rounded-3xl border border-[#D8CCA3] bg-[#F7F1DD]/90 p-6 shadow-[0_10px_30px_rgba(75,83,32,0.08)]">

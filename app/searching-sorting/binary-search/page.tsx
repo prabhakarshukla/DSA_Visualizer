@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Shuffle } from "lucide-react";
 import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { useVoiceStepSync } from "@/components/voice/voice-provider";
 import { SEARCHING_SORTING_BEGINNER_GUIDES } from "@/lib/learning/searching-sorting";
 import { useCallback, useRef, useState } from "react";
 
@@ -246,6 +247,15 @@ export default function BinarySearchPage() {
   const isRunning = algorithmState === "running";
   const isPaused = algorithmState === "paused";
   const isLocked = isRunning || isPaused;
+
+  useVoiceStepSync({
+    key: currentStep ? `bs-${currentStepIndex}-${currentStep.explanation}` : null,
+    title: "Binary Search",
+    text: currentStep?.explanation,
+    source: "step-card",
+    isPaused,
+    isIdle: algorithmState === "idle" && steps.length === 0,
+  });
 
   const speedSleep = (ms: number) =>
     new Promise((resolve) => setTimeout(resolve, ms));

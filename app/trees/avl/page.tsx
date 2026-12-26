@@ -113,16 +113,16 @@ export default function AvlPage() {
 
   const [explanation, setExplanation] = useState<ExplanationData>({
     operation: "Overview",
-    concept: "AVL Tree self-balancing BST hota hai jaha har node ka balance factor -1, 0, +1 ke range me maintain kiya jata hai.",
+    concept: "An AVL Tree is a self-balancing Binary Search Tree where every node keeps a balance factor of -1, 0, or +1.",
     steps: [
-      "BST insertion/deletion ke baad height update hoti hai.",
-      "BF = height(left) - height(right) compute hota hai.",
-      "Imbalance aane par LL/RR/LR/RL rotations apply hoti hain.",
+      "Node heights update after BST insertion or deletion.",
+      "Balance factor BF = height(left) - height(right) is computed.",
+      "LL, RR, LR, or RL rotations restore balance whenever an imbalance occurs.",
     ],
     rotationExplanation: "No rotation yet.",
     finalTree: serializeTree(createDefaultTree()),
     timeComplexity: "O(log n)",
-    examNote: "AVL balancing ki wajah se worst-case search/insert/delete O(log n) maintain rehta hai.",
+    examNote: "AVL balancing keeps worst-case search, insert, and delete at O(log n).",
   });
 
   const traversalTokenRef = useRef(0);
@@ -389,12 +389,12 @@ export default function AvlPage() {
     if (!root) {
       setExplanation({
         operation: `${type.toUpperCase()} (Validation)`,
-        concept: "AVL tree empty hai.",
-        steps: ["Traversal ke liye nodes required hote hain.", "Tree currently empty hai.", "Pehle insert operation try karo."],
+        concept: "The AVL tree is empty.",
+        steps: ["Traversal requires at least one node.", "The tree is currently empty.", "Try inserting a node first."],
         rotationExplanation: "No rotation.",
         finalTree: "EMPTY",
         timeComplexity: "O(1)",
-        examNote: "Empty tree edge case handle karna important hota hai.",
+        examNote: "Always handle the empty-tree edge case before traversing.",
       });
       return;
     }
@@ -420,20 +420,20 @@ export default function AvlPage() {
       levelorder: "Level Order Traversal",
     };
     const concept: Record<TraversalType, string> = {
-      inorder: "Inorder traversal me Left -> Root -> Right follow hota hai, AVL/BST me sorted output deta hai.",
-      preorder: "Preorder traversal Root -> Left -> Right follow karta hai.",
-      postorder: "Postorder traversal Left -> Right -> Root follow karta hai.",
-      levelorder: "Level Order traversal breadth-first style me level-by-level nodes visit karta hai.",
+      inorder: "Inorder traversal visits Left -> Root -> Right, producing sorted values in an AVL or BST.",
+      preorder: "Preorder traversal visits Root -> Left -> Right.",
+      postorder: "Postorder traversal visits Left -> Right -> Root.",
+      levelorder: "Level Order traversal visits nodes level by level from top to bottom.",
     };
 
     setExplanation({
       operation: label[type],
       concept: concept[type],
-      steps: ["Traversal root se start hui.", `${label[type]} sequence apply hua.`, `Visited order: ${values.join(" -> ")}`],
-      rotationExplanation: "Traversal operation me rotation apply nahi hoti.",
+      steps: ["Started traversal at the root.", `Applied ${label[type]} order.`, `Visited order: ${values.join(" -> ")}`],
+      rotationExplanation: "No rotations are needed during traversal.",
       finalTree: serializeTree(root),
       timeComplexity: "O(n)",
-      examNote: "Inorder output sorted hone ki wajah se AVL validation me useful hota hai.",
+      examNote: "Sorted Inorder output is a great way to verify BST ordering.",
     });
 
     if (!isStepMode) await playTraversal(ids, 0, token);
@@ -483,7 +483,7 @@ export default function AvlPage() {
       setExplanation({
         operation: "INSERT (Validation)",
         concept: "Please enter a valid numeric value first.",
-        steps: ["Input validate hua.", "Invalid number detect hua.", "Valid number enter karke retry karo."],
+        steps: ["Validated input.", "Detected an invalid number.", "Enter a valid number and try again."],
         rotationExplanation: "No rotation.",
         finalTree: serializeTree(root),
         timeComplexity: "O(1)",
@@ -502,12 +502,12 @@ export default function AvlPage() {
     setLastRotation(meta.rotations[meta.rotations.length - 1] ?? "None");
     setExplanation({
       operation: "Insert Node",
-      concept: "AVL insertion me pehle BST insertion hota hai, fir balance factor check karke required rotation apply hoti hai.",
+      concept: "AVL insertion first places the node like a standard BST, then checks balance factors and applies any required rotation.",
       steps: meta.steps,
       rotationExplanation: rotation,
       finalTree: serializeTree(res.next),
       timeComplexity: "O(log n)",
-      examNote: "AVL balancing ki wajah se insert worst-case me bhi efficient rehta hai.",
+      examNote: "Rebalancing keeps insertion fast even in the worst case.",
     });
   };
 
@@ -521,11 +521,11 @@ export default function AvlPage() {
       setExplanation({
         operation: "SEARCH (Validation)",
         concept: "Please enter a valid numeric value first.",
-        steps: ["Input validate hua.", "Invalid number detect hua.", "Valid number enter karo."],
+        steps: ["Validated input.", "Detected an invalid number.", "Enter a valid number to continue."],
         rotationExplanation: "No rotation.",
         finalTree: serializeTree(root),
         timeComplexity: "O(1)",
-        examNote: "Validation safe comparison flow ke liye important hai.",
+        examNote: "Input validation prevents invalid comparisons.",
       });
       return;
     }
@@ -533,12 +533,12 @@ export default function AvlPage() {
     if (!result.found) setShowNotFound(true);
     setExplanation({
       operation: "Search Node",
-      concept: "AVL/BST property use karke unnecessary subtree skip hota hai, isliye search fast hoti hai.",
+      concept: "Using the BST ordering property skips entire subtrees at each step, making search fast.",
       steps: result.steps,
-      rotationExplanation: "Search operation me rotation apply nahi hoti.",
+      rotationExplanation: "No rotations are needed during search.",
       finalTree: serializeTree(root),
       timeComplexity: "O(log n)",
-      examNote: "Balanced AVL me search worst-case height bounded rehta hai.",
+      examNote: "A balanced AVL tree keeps worst-case search height logarithmic.",
     });
   };
 
@@ -551,11 +551,11 @@ export default function AvlPage() {
       setExplanation({
         operation: "DELETE (Validation)",
         concept: "Please enter a valid numeric value first.",
-        steps: ["Input validate hua.", "Invalid number detect hua.", "Valid number enter karo."],
+        steps: ["Validated input.", "Detected an invalid number.", "Enter a valid number to continue."],
         rotationExplanation: "No rotation.",
         finalTree: serializeTree(root),
         timeComplexity: "O(1)",
-        examNote: "Validation delete path errors avoid karta hai.",
+        examNote: "Validation prevents delete errors on invalid input.",
       });
       return;
     }
@@ -567,12 +567,12 @@ export default function AvlPage() {
       setComparisonLog(meta.steps);
       setExplanation({
         operation: "Delete Node",
-        concept: "Delete me pehle target node locate hota hai, agar na mile to tree same rehta hai.",
+        concept: "Deletion first searches for the target node; if it is not found, the tree stays unchanged.",
         steps: [...meta.steps, `Node ${value} not found.`],
         rotationExplanation: "No rotation.",
         finalTree: serializeTree(root),
         timeComplexity: "O(log n)",
-        examNote: "Deletion search-path based hota hai.",
+        examNote: "Deletion follows a single search path from root to target.",
       });
       return;
     }
@@ -584,12 +584,12 @@ export default function AvlPage() {
     setLastRotation(meta.rotations[meta.rotations.length - 1] ?? "None");
     setExplanation({
       operation: "Delete Node",
-      concept: "AVL delete me node remove karne ke baad heights update hoti hain aur rebalance apply hota hai.",
+      concept: "After removing the node, AVL delete updates heights along the ancestor path and rebalances with rotations if needed.",
       steps: meta.steps,
       rotationExplanation: rotation,
       finalTree: serializeTree(res.next),
       timeComplexity: "O(log n)",
-      examNote: "Deletion ke baad rebalance AVL ka core difference hai normal BST se.",
+      examNote: "Automatic rebalancing after deletion is what distinguishes AVL from a plain BST.",
     });
   };
 
@@ -607,7 +607,7 @@ export default function AvlPage() {
     setExplanation({
       operation: "Reset Tree",
       concept: "AVL default tree par reset hui aur saare highlights/playback states clear ho gaye.",
-      steps: ["Default nodes 20, 10, 30 restore hue.", "Traversal states clear hue.", "Rotation log reset hua."],
+      steps: ["Restored default nodes 20, 10, 30.", "Cleared traversal states.", "Reset the rotation log."],
       rotationExplanation: "No rotation.",
       finalTree: serializeTree(next),
       timeComplexity: "O(n)",
@@ -742,19 +742,19 @@ export default function AvlPage() {
             <div className="mt-4 rounded-2xl border border-[#AAB76A] bg-[#F7F1DD] p-4">
               <p className="text-sm font-semibold text-[#556B2F]">Key Concept</p>
               <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-[#556B2F]">
-                <li>AVL ek self-balancing BST hai.</li>
-                <li>Balance factor (left height - right height) se balance track hota hai.</li>
-                <li>LL, RR, LR, RL rotations balance restore karti hain.</li>
-                <li>Search/insert/delete operations O(log n) maintain karte hain.</li>
+                <li>AVL is a self-balancing Binary Search Tree.</li>
+                <li>Balance factor (left height - right height) tracks node balance.</li>
+                <li>LL, RR, LR, and RL rotations restore balance.</li>
+                <li>Search, insert, and delete stay O(log n).</li>
               </ul>
             </div>
 
             <div className="mt-4 rounded-2xl border border-[#AAB76A] bg-[#F7F1DD] p-4">
               <p className="text-sm font-semibold text-[#4B5320]">BST vs AVL</p>
               <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-[#556B2F]">
-                <li>BST skew ho sakta hai, AVL actively balance maintain karta hai.</li>
-                <li>AVL ka worst-case height low rehta hai.</li>
-                <li>Isliye AVL me search typically faster and predictable hoti hai.</li>
+                <li>A plain BST can become skewed, while AVL actively maintains balance.</li>
+                <li>AVL keeps worst-case tree height logarithmic.</li>
+                <li>This makes AVL search consistently fast and predictable.</li>
               </ul>
             </div>
 

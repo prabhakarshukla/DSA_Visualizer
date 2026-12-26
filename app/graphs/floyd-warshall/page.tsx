@@ -1454,7 +1454,9 @@ export default function FloydWarshallPage() {
           concept="Uses dynamic programming over intermediate vertices k = 1..V to iteratively refine the shortest distance between every pair (i, j)."
           steps={
             steps.length > 0
-              ? steps.slice(-5).map((step) => step.explanation)
+              ? steps
+                  .slice(Math.max(0, currentStepIndex - 4), currentStepIndex + 1)
+                  .map((step) => step.explanation)
               : [
                   "Initialize dist[i][j] from direct edge weights (0 on diagonal, ∞ if no edge).",
                   "For each intermediate vertex k, test every pair (i, j).",

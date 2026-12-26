@@ -36,36 +36,36 @@ const explanationMap: Record<
 > = {
   insert: {
     concept:
-      "Insert me naya node end me add hota hai, phir upward heapify se parent-child compare karke swap hota hai jab tak heap property restore ho.",
-    examNote: "Insert ka time complexity O(log n) hota hai, exams me frequently poocha jata hai.",
+      "Insert appends the new node at the end, then runs upward heapify by comparing parent and child and swapping until the heap property is restored.",
+    examNote: "Heap insertion takes O(log n) time in the worst case.",
     timeComplexity: "O(log n)",
   },
   delete: {
     concept:
-      "Delete Root me root remove hota hai, last node root par aata hai, aur downward heapify se heap property restore hoti hai.",
-    examNote: "Delete Root ka time complexity O(log n) hota hai.",
+      "Delete Root removes the root, moves the last node to the root, and runs downward heapify to restore the heap property.",
+    examNote: "Deleting the root takes O(log n) time.",
     timeComplexity: "O(log n)",
   },
   extract: {
     concept:
-      "Extract Min/Max me root remove hota hai, last node root par shift hota hai aur heap reorder hota hai.",
-    examNote: "Extract operation bhi O(log n) hoti hai.",
+      "Extract Min/Max removes the root, moves the last node to the root, and reorders the heap downward.",
+    examNote: "Extract also runs in O(log n) time.",
     timeComplexity: "O(log n)",
   },
   heapify: {
     concept:
-      "Heapify me parent aur children ko compare karke heap property ke according swaps kiye jate hain.",
-    examNote: "Heapify logic insert/delete dono me use hoti hai.",
+      "Heapify compares each parent with its children and swaps whenever the heap property is violated.",
+    examNote: "Heapify is used in both insert and delete operations.",
     timeComplexity: "O(log n)",
   },
   reset: {
-    concept: "Reset se heap default state me wapas aa jata hai.",
-    examNote: "Reset ke baad fresh operations easy hote hain.",
+    concept: "Reset restores the heap to its default state.",
+    examNote: "Resetting makes it easy to test fresh operations.",
     timeComplexity: "O(1)",
   },
   idle: {
-    concept: "Koi operation select karo, yahan detailed explanation dikhegi.",
-    examNote: "Heap operations ki complexity yaad rakho.",
+    concept: "Select an operation to see its detailed step-by-step explanation here.",
+    examNote: "Remember that heap insert and extract both run in O(log n).",
     timeComplexity: "-",
   },
 };
@@ -220,8 +220,8 @@ export default function HeapPage() {
     idRef.current += 1;
     const nextHeap = [...heapData, newNode];
     setHeapData(nextHeap);
-    setHeapifySteps([`Node end me add hota hai (value: ${parsed}).`, "Upward heapify start hoti hai."]);
-    setPropertyChanges(["Heap property check start hua."]);
+    setHeapifySteps([`Added node at the end (value: ${parsed}).`, "Starting upward heapify."]);
+    setPropertyChanges(["Checking the heap property."]);
     let index = nextHeap.length - 1;
     setHighlightIndices([index]);
 
@@ -257,8 +257,8 @@ export default function HeapPage() {
       setSwapIndices([]);
     }
 
-    setHeapifySteps((prev) => [...prev, "Heap property restore ho gayi."]);
-    setPropertyChanges((prev) => [...prev, "Heap property restore ho gayi."]);
+    setHeapifySteps((prev) => [...prev, "Heap property restored."]);
+    setPropertyChanges((prev) => [...prev, "Heap property restored."]);
     setHighlightIndices([]);
     setSwapIndices([]);
     setNodeValue("");
@@ -284,7 +284,7 @@ export default function HeapPage() {
     if (nextHeap.length === 1) {
       setHeapData([]);
       setHeapifySteps([`Removed root ${rootValue}.`, "Heap Empty"]);
-      setPropertyChanges(["Root remove hua.", "Heap Empty"]);
+      setPropertyChanges(["Root removed.", "Heap Empty"]);
       setHighlightIndices([]);
       setSwapIndices([]);
       setIsAnimating(false);
@@ -295,16 +295,16 @@ export default function HeapPage() {
     nextHeap[0] = last;
     setHeapData([...nextHeap]);
     setHeapifySteps([
-      "Root remove hota hai.",
-      `Last node ${last.value} root par aata hai.`,
-      "Downward heapify start hoti hai.",
+      "Removed the root.",
+      `Moved last node ${last.value} to the root.`,
+      "Starting downward heapify.",
     ]);
-    setPropertyChanges(["Root remove hua.", "Heap property check start hua."]);
+    setPropertyChanges(["Root removed.", "Checking the heap property."]);
     setHighlightIndices([0]);
     await sleep(550);
     await runHeapifyDown(nextHeap, 0, mode);
-    setHeapifySteps((prev) => [...prev, "Heap property restore ho gayi."]);
-    setPropertyChanges((prev) => [...prev, "Heap property restore ho gayi."]);
+    setHeapifySteps((prev) => [...prev, "Heap property restored."]);
+    setPropertyChanges((prev) => [...prev, "Heap property restored."]);
     setHighlightIndices([]);
     setSwapIndices([]);
     setIsAnimating(false);
@@ -330,7 +330,7 @@ export default function HeapPage() {
     if (nextHeap.length === 1) {
       setHeapData([]);
       setHeapifySteps([`Extracted ${rootValue}.`, "Heap Empty"]);
-      setPropertyChanges([`Root remove hua (${rootValue}).`, "Heap Empty"]);
+      setPropertyChanges([`Removed root (${rootValue}).`, "Heap Empty"]);
       setHighlightIndices([]);
       setSwapIndices([]);
       setIsAnimating(false);
@@ -341,16 +341,16 @@ export default function HeapPage() {
     nextHeap[0] = last;
     setHeapData([...nextHeap]);
     setHeapifySteps([
-      `Root remove hota hai (${rootValue}).`,
-      `Last node ${last.value} root par shift hota hai.`,
-      "Heap reorder hota hai with downward heapify.",
+      `Removed root (${rootValue}).`,
+      `Moved last node ${last.value} to the root.`,
+      "Reordering heap with downward heapify.",
     ]);
-    setPropertyChanges(["Root remove hua.", "Heap property check start hua."]);
+    setPropertyChanges(["Root removed.", "Checking the heap property."]);
     setHighlightIndices([0]);
     await sleep(550);
     await runHeapifyDown(nextHeap, 0, mode);
-    setHeapifySteps((prev) => [...prev, "Heap property restore ho gayi."]);
-    setPropertyChanges((prev) => [...prev, "Heap property restore ho gayi."]);
+    setHeapifySteps((prev) => [...prev, "Heap property restored."]);
+    setPropertyChanges((prev) => [...prev, "Heap property restored."]);
     setHighlightIndices([]);
     setSwapIndices([]);
     setIsAnimating(false);

@@ -6,6 +6,7 @@ import { useCallback, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 import { BeginnerGuidePanel } from "@/components/learning/beginner-guide-panel";
+import { useVoiceStepSync } from "@/components/voice/voice-provider";
 import { GRAPH_BEGINNER_GUIDES } from "@/lib/learning/graphs";
 
 const MAX_NODES = 12;
@@ -626,6 +627,14 @@ export default function BCCPage() {
 
   // Derived display data from current step
   const bccs = currentStep?.bccs ?? [];
+  useVoiceStepSync({
+    key: currentStep ? `bcc-${currentStep.phase}-${currentStep.explanation}` : null,
+    title: "Biconnected Components",
+    text: currentStep?.explanation,
+    source: "graph",
+    isPaused,
+    isIdle: algorithmState === "idle" && !currentStep,
+  });
   const articulationPoints = currentStep?.articulationPoints ?? new Set<number>();
   const discovery = currentStep?.discovery ?? {};
   const low = currentStep?.low ?? {};
