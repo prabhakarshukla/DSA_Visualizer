@@ -23,6 +23,11 @@ export const metadata: Metadata = {
   description:
     'Master DSA concepts through beautiful interactive animations. Visualize sorting, graphs, trees, stacks, queues and arrays step-by-step.',
   generator: 'v0.app',
+  icons: {
+    icon: '/icon.png',
+    shortcut: '/icon.png',
+    apple: '/icon.png',
+  },
 }
 
 export const viewport: Viewport = {

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="public/logo.png" alt="DSA Visualizer Logo" width="112" />
+</p>
+
 # DSA Visualizer
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-4B5320?style=flat-square&logo=vercel)](https://dsa-visualizer-three-mauve.vercel.app)

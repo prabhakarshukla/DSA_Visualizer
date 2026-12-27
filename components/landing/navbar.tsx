@@ -7,11 +7,11 @@ import {
   LogIn,
   LogOut,
   Menu,
-  Play,
   Star,
   UserPlus,
   X,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
@@ -95,9 +95,14 @@ export function Navbar() {
           className="flex items-center gap-2.5"
           onClick={() => setOpen(false)}
         >
-          <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-            <Play className="size-5" />
-          </span>
+          <Image
+            src="/logo.png"
+            alt="DSA Visualizer logo"
+            width={36}
+            height={36}
+            className="size-9 rounded-xl object-contain"
+            priority
+          />
           <span className="font-heading text-[15px] font-extrabold tracking-tight text-foreground">
             DSA Visualizer
           </span>

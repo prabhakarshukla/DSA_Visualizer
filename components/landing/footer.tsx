@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 const GITHUB_PROFILE_URL = "https://github.com/prabhakarshukla";
 const GITHUB_REPO_URL = "https://github.com/prabhakarshukla/DSA_Visualizer";
 
@@ -7,13 +9,13 @@ export function Footer() {
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-6 border-b border-border pb-8">
           <div className="flex items-center gap-2.5">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                <path d="M2 17l10 5 10-5" />
-                <path d="M2 12l10 5 10-5" />
-              </svg>
-            </span>
+            <Image
+              src="/logo.png"
+              alt="DSA Visualizer logo"
+              width={36}
+              height={36}
+              className="size-9 rounded-xl object-contain"
+            />
             <span className="font-heading text-[15px] font-extrabold tracking-tight text-foreground">
               DSA Visualizer
             </span>
