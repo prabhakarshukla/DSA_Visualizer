@@ -37,6 +37,7 @@ type VoiceContextValue = {
   script: AlgorithmNarrationScript | undefined;
   voiceEnabled: boolean;
   playbackState: VoicePlaybackState;
+  playbackProgress: number;
   activeClipId: NarrationClipId;
   speed: VoiceSpeed;
   muted: boolean;
@@ -101,6 +102,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
   );
   const [voiceEnabled, setVoiceEnabledState] = useState(false);
   const [playbackState, setPlaybackState] = useState<VoicePlaybackState>("idle");
+  const [playbackProgress, setPlaybackProgress] = useState(0);
   const [activeClipId, setActiveClipId] = useState<NarrationClipId>("explanation");
   const [speed, setSpeedState] = useState<VoiceSpeed>(DEFAULT_VOICE_SPEED);
   const [muted, setMuted] = useState(false);
@@ -251,6 +253,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
   if (prevPathname !== pathname) {
     setPrevPathname(pathname);
     setPlaybackState("idle");
+    setPlaybackProgress(0);
     setIsPreviewing(false);
     setActiveClipId("explanation");
     setLiveStepText(null);
@@ -281,6 +284,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
       setIsPreviewing(false);
       setActiveClipId(clipId);
       activeClipIdRef.current = clipId;
+      setPlaybackProgress(0);
       setPlaybackState("loading");
 
       const textToSpeak = clip.pronunciationText ?? clip.text;
@@ -294,10 +298,15 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
         onStart: () => {
           setPlaybackState("playing");
         },
+        onProgress: (progress) => {
+          setPlaybackProgress(progress);
+        },
         onEnd: () => {
+          setPlaybackProgress(0);
           setPlaybackState("idle");
         },
         onError: (msg) => {
+          setPlaybackProgress(0);
           setPlaybackState("error");
           setErrorMessage(msg);
         },
@@ -317,6 +326,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
     if (!enabled) {
       engineRef.current?.cancel();
       setPlaybackState("idle");
+      setPlaybackProgress(0);
       setIsPreviewing(false);
       setLiveStepText(null);
       setErrorMessage(null);
@@ -350,6 +360,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
       if (clipId === activeClipIdRef.current) return;
       engineRef.current?.cancel();
       setPlaybackState("idle");
+      setPlaybackProgress(0);
       setIsPreviewing(false);
       setLiveStepText(null);
       setActiveClipId(clipId);
@@ -367,6 +378,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
   const stop = useCallback(() => {
     engineRef.current?.cancel();
     setPlaybackState("idle");
+    setPlaybackProgress(0);
     setIsPreviewing(false);
     setLiveStepText(null);
     setErrorMessage(null);
@@ -527,6 +539,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
       script,
       voiceEnabled,
       playbackState,
+      playbackProgress,
       activeClipId,
       speed,
       muted,
@@ -563,6 +576,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
       script,
       voiceEnabled,
       playbackState,
+      playbackProgress,
       activeClipId,
       speed,
       muted,

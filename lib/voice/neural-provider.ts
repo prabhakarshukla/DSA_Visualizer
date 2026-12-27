@@ -96,6 +96,10 @@ export class NeuralTtsProvider implements TtsProviderAdapter {
       this.abortController = null;
     }
     if (this.activeAudio) {
+      this.activeAudio.onplay = null;
+      this.activeAudio.ontimeupdate = null;
+      this.activeAudio.onended = null;
+      this.activeAudio.onerror = null;
       this.activeAudio.pause();
       this.activeAudio.src = "";
       this.activeAudio = null;
@@ -153,8 +157,15 @@ export class NeuralTtsProvider implements TtsProviderAdapter {
         audio.onplay = () => {
           if (this.activeRunId === runId) request.onStart?.();
         };
+        audio.ontimeupdate = () => {
+          if (this.activeRunId !== runId || this.paused) return;
+          if (Number.isFinite(audio.duration) && audio.duration > 0) {
+            request.onProgress?.(Math.min(1, Math.max(0, audio.currentTime / audio.duration)));
+          }
+        };
         audio.onended = () => {
           if (this.activeRunId !== runId) return;
+          request.onProgress?.(1);
           this.cleanupAudio();
           request.onEnd?.();
         };

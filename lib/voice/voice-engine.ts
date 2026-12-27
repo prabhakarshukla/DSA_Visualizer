@@ -297,6 +297,75 @@ export type SpokenChunk = {
   pauseAfterMs: number;
 };
 
+export type ScriptLine = {
+  index: number;
+  text: string;
+  paragraphBreakBefore: boolean;
+  startRatio: number;
+  endRatio: number;
+};
+
+/**
+ * Splits a clip's readable script into sentence-level lines with weighted timing ratios
+ * matching the synthesized sentence & paragraph pause structure.
+ */
+export function splitScriptIntoLines(raw: string): ScriptLine[] {
+  const paragraphs = raw
+    .split(/\n\s*\n/)
+    .map((p) => p.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+
+  const rawItems: Array<{ text: string; paragraphBreakBefore: boolean; weight: number }> = [];
+
+  for (let pIdx = 0; pIdx < paragraphs.length; pIdx++) {
+    const paragraph = paragraphs[pIdx];
+    const sentences = paragraph
+      .split(/(?<=[.!?])\s+(?=[A-Z0-9"'])/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const lines = sentences.length > 0 ? sentences : [paragraph];
+
+    lines.forEach((line, sIdx) => {
+      const pauseWeight = line.endsWith("?") ? 6 : 4;
+      const paragraphWeight = sIdx === lines.length - 1 && pIdx < paragraphs.length - 1 ? 7 : 0;
+      rawItems.push({
+        text: line,
+        paragraphBreakBefore: pIdx > 0 && sIdx === 0,
+        weight: Math.max(8, line.length) + pauseWeight + paragraphWeight,
+      });
+    });
+  }
+
+  const totalWeight = rawItems.reduce((sum, item) => sum + item.weight, 0) || 1;
+  let acc = 0;
+  return rawItems.map((item, index) => {
+    const startRatio = acc / totalWeight;
+    acc += item.weight;
+    const endRatio = index === rawItems.length - 1 ? 1 : acc / totalWeight;
+    return {
+      index,
+      text: item.text,
+      paragraphBreakBefore: item.paragraphBreakBefore,
+      startRatio,
+      endRatio,
+    };
+  });
+}
+
+/**
+ * Maps normalized playback progress [0, 1] to the active ScriptLine index.
+ */
+export function getActiveScriptLineIndex(lines: ScriptLine[], progress: number): number {
+  if (lines.length === 0) return -1;
+  const clamped = Math.min(1, Math.max(0, Number.isFinite(progress) ? progress : 0));
+  for (let i = 0; i < lines.length; i++) {
+    if (clamped <= lines[i].endRatio || i === lines.length - 1) {
+      return i;
+    }
+  }
+  return lines.length - 1;
+}
+
 /**
  * Splits normalized narration into natural spoken chunks with calm pauses
  * between sentences and slightly longer pauses after key concepts or examples.
@@ -462,12 +531,14 @@ export class BrowserSpeechProvider implements TtsProviderAdapter {
           started = true;
           request.onStart?.();
         }
+        request.onProgress?.(chunks.length > 0 ? index / chunks.length : 0);
       };
 
       utterance.onend = () => {
         if (this.activeRunId !== runId) return;
         if (index + 1 >= chunks.length) {
           this.pendingNextChunk = null;
+          request.onProgress?.(1);
           request.onEnd?.();
           return;
         }

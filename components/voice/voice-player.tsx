@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
   ChevronDown,
@@ -15,6 +15,10 @@ import {
   VolumeX,
 } from "lucide-react";
 import { VOICE_SPEEDS } from "@/lib/voice/voice-types";
+import {
+  getActiveScriptLineIndex,
+  splitScriptIntoLines,
+} from "@/lib/voice/voice-engine";
 import { useVoice } from "./voice-provider";
 import { VoiceSettings } from "./voice-settings";
 
@@ -23,6 +27,7 @@ export function VoicePlayer() {
     script,
     voiceEnabled,
     playbackState,
+    playbackProgress,
     activeClipId,
     speed,
     muted,
@@ -54,6 +59,31 @@ export function VoicePlayer() {
 
   const [expanded, setExpanded] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const activeLineRef = useRef<HTMLParagraphElement | null>(null);
+
+  const currentClipText = script?.clips[activeClipId]?.text ?? "";
+  const scriptLines = useMemo(
+    () => splitScriptIntoLines(currentClipText),
+    [currentClipText]
+  );
+
+  const isClipActive =
+    !liveStepText &&
+    (playbackState === "playing" ||
+      playbackState === "paused" ||
+      playbackState === "loading");
+  const activeLineIndex = isClipActive
+    ? getActiveScriptLineIndex(scriptLines, playbackProgress)
+    : -1;
+
+  useEffect(() => {
+    if (expanded && activeLineIndex >= 0) {
+      activeLineRef.current?.scrollIntoView({
+        block: "nearest",
+        behavior: "smooth",
+      });
+    }
+  }, [expanded, activeLineIndex]);
 
   if (!script) {
     return null;
@@ -234,15 +264,78 @@ export function VoicePlayer() {
                   : currentClip.label}
               </span>
               <span className="text-[11px] uppercase">
-                {playbackState}
+                {!liveStepText && activeLineIndex >= 0
+                  ? `Line ${activeLineIndex + 1} / ${scriptLines.length}`
+                  : playbackState}
               </span>
             </div>
 
-            <p className="mt-2 line-clamp-3 text-xs leading-5 text-[#4B5320]">
-              {!voiceEnabled
-                ? "Voice is OFF. Choose Understand Algorithm or Visualization Walkthrough above to listen with Mithi Anirban."
-                : (liveStepText ?? currentClip.text)}
-            </p>
+            {!liveStepText && (
+              <div
+                className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#D8CCA3]"
+                aria-hidden="true"
+              >
+                <div
+                  className="h-full rounded-full bg-[#4B5320] transition-[width] duration-200"
+                  style={{
+                    width: `${isClipActive ? Math.round(playbackProgress * 100) : 0}%`,
+                  }}
+                />
+              </div>
+            )}
+
+            {!voiceEnabled ? (
+              <div className="mt-2 max-h-44 overflow-y-auto pr-1 text-xs leading-5 text-[#4B5320]">
+                <p className="mb-2 font-medium text-[#556B2F]">
+                  Voice is OFF. Choose Understand Algorithm or Visualization Walkthrough above to listen with Mithi Anirban:
+                </p>
+                <div className="space-y-1.5 opacity-80">
+                  {scriptLines.map((line) => (
+                    <p
+                      key={`script-line-${line.index}`}
+                      className={line.paragraphBreakBefore ? "pt-1.5" : undefined}
+                    >
+                      {line.text}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            ) : liveStepText ? (
+              <div className="mt-2 max-h-44 overflow-y-auto pr-1 text-xs leading-5 text-[#4B5320]">
+                <p className="rounded-xl bg-[#4B5320] px-2.5 py-1.5 font-medium text-[#F7F1DD]">
+                  {liveStepText}
+                </p>
+              </div>
+            ) : (
+              <div
+                role="region"
+                aria-label={`${currentClip.label} full script`}
+                className="mt-2 max-h-44 space-y-1 overflow-y-auto pr-1 text-xs leading-5"
+              >
+                {scriptLines.map((line) => {
+                  const isActive = line.index === activeLineIndex;
+                  const isPast = activeLineIndex >= 0 && line.index < activeLineIndex;
+                  return (
+                    <p
+                      key={`script-line-${line.index}`}
+                      ref={isActive ? activeLineRef : undefined}
+                      data-active-line={isActive ? "true" : "false"}
+                      className={`transition-colors ${
+                        line.paragraphBreakBefore ? "mt-2" : ""
+                      } ${
+                        isActive
+                          ? "rounded-xl bg-[#4B5320] px-2.5 py-1.5 font-medium text-[#F7F1DD] shadow-sm"
+                          : isPast
+                            ? "px-1.5 py-0.5 text-[#4B5320]/65"
+                            : "px-1.5 py-0.5 text-[#4B5320]"
+                      }`}
+                    >
+                      {line.text}
+                    </p>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">

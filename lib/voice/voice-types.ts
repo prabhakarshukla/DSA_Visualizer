@@ -46,6 +46,7 @@ export type VoiceSpeakRequest = {
   algorithmId?: string;
   stepId?: string;
   onStart?: () => void;
+  onProgress?: (progress: number) => void;
   onEnd?: () => void;
   onError?: (message: string) => void;
 };
