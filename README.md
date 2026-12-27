@@ -210,6 +210,21 @@ proxy.ts        Next.js 16 session refresh and /my-progress route protection
 
 ---
 
+## Planned Features
+
+> _The following feature is planned for a future release and is **not yet implemented**._
+
+### Coding Practice Platform
+
+A LeetCode/NeetCode-inspired coding practice environment integrated into each algorithm topic, allowing users to learn an algorithm through visualization first and then strengthen their understanding by implementing it themselves.
+
+- **Structured Coding Problems:** Problem statements with examples, constraints, and difficulty levels (`Easy`, `Medium`, `Hard`).
+- **In-Browser Code Editor:** Multi-language support (`C++`, `Java`, `Python`).
+- **Custom Test Cases & Execution:** Run user code against sample and custom test inputs with pass/fail feedback.
+- **Submission & Progress Tracking:** User-wise solved problem history integrated with the existing progress tracker.
+
+---
+
 ## Contributing
 
 1. Fork the repository and create a feature branch from `main`.
